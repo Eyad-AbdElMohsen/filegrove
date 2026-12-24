@@ -648,6 +648,51 @@ filegrove.close();
 - Never keep a client in a variable that several users share, such as at the top of a module that also runs on a server.
 - A closed client cannot be used again. An upload that it stopped holds its space for 7 days, or until the user cancels it: `GET /v1/uploads` lists it.
 
+In React, an effect has to create the client that it closes. Strict mode runs each effect twice, so a client from `useState` or `useMemo` would be closed from the start:
+
+```tsx
+// filegrove-client-provider.tsx
+import { createContext, useContext, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { FilegroveClient } from './filegrove-client';
+
+const FilegroveClientContext = createContext<FilegroveClient | null>(null);
+
+/** Give it the user's id as `key`, so the next user gets a new client. */
+export function FilegroveClientProvider({ children }: { children: ReactNode }) {
+  const [client, setClient] = useState<FilegroveClient | null>(null);
+
+  useEffect(() => {
+    const newClient = new FilegroveClient();
+    setClient(newClient);
+
+    return () => {
+      newClient.close();
+    };
+  }, []);
+
+  return (
+    client && (
+      <FilegroveClientContext.Provider value={client}>
+        {children}
+      </FilegroveClientContext.Provider>
+    )
+  );
+}
+
+export function useFilegroveClient(): FilegroveClient {
+  const client = useContext(FilegroveClientContext);
+
+  if (!client) {
+    throw new Error('Use it inside FilegroveClientProvider');
+  }
+
+  return client;
+}
+```
+
+Put `<FilegroveClientProvider key={user.id}>` around the signed-in part of the app, and render it only while a user is signed in.
+
 To list a folder, call `GET /nodes?section=myFiles` for the top of the drive and `GET /nodes/:id/children` below it. Send `nextCursor` back as `cursor` until it is `null`.
 
 A backend uses the same routes through `callFilegroveAsUser` from step 2. The signed URLs lead to the public address of storage, so the backend must reach that address too.
