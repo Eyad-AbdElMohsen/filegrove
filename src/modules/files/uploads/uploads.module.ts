@@ -22,6 +22,7 @@ import { CompleteUploadService } from './services/complete-upload.service.js';
 import { CreateUploadService } from './services/create-upload.service.js';
 import { OpenUploadsService } from './services/open-uploads.service.js';
 import { ReplaceContentService } from './services/replace-content.service.js';
+import { RepeatedUploadsService } from './services/repeated-uploads.service.js';
 import { StartUploadService } from './services/start-upload.service.js';
 import { StorageCleanupScheduleService } from './services/storage-cleanup-schedule.service.js';
 import { StorageCleanupService } from './services/storage-cleanup.service.js';
@@ -51,6 +52,7 @@ import { UploadRulesService } from './services/upload-rules.service.js';
     CloseUploadsQuery,
     CompleteUploadService,
     OpenUploadsService,
+    RepeatedUploadsService,
     StartUploadService,
     StorageCleanupJob,
     StorageCleanupScheduleService,

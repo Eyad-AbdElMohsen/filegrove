@@ -73,9 +73,12 @@ The type is what the client says about the file. Filegrove does not look inside,
      "fileName": "photo.jpg",
      "sizeBytes": 20971520,
      "mimeType": "image/jpeg",
-     "parentId": "the id of a folder"
+     "parentId": "the id of a folder",
+     "requestId": "a new UUID for each upload"
    }
    ```
+
+   `requestId` is optional. With it, you can send the same request again when no answer arrives: you get the same upload, and it takes no space twice.
 
 2. The answer has the `id` of the upload, `partSizeBytes`, `partCount`, and signed URLs for the first 100 `parts`. Cut the file into parts of that size and send each one with `PUT` to its `url`. The bytes go straight to storage.
 3. For the other parts, or when a URL has expired after an hour, call `POST /v1/uploads/:id/parts` with `{ "partNumbers": [101, 102] }`, up to 100 at a time.

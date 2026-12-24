@@ -39,7 +39,7 @@ export class ReplaceContentService {
   async start(
     userId: string,
     nodeId: string,
-    { fileId, mimeType, sizeBytes }: ReplaceContentDto,
+    { fileId, mimeType, sizeBytes, requestId }: ReplaceContentDto,
   ): Promise<UploadWithParts> {
     const node = await this.dataSource.transaction(
       'REPEATABLE READ',
@@ -55,6 +55,7 @@ export class ReplaceContentService {
         fileName: node.name,
         mimeType,
         sizeBytes,
+        requestId: requestId ?? null,
       },
       async (manager) => {
         await this.driveLocksService.lockForNodes(manager, [nodeId]);

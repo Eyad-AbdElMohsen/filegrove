@@ -10,4 +10,5 @@ export type NewUpload = Pick<
   | 'fileName'
   | 'mimeType'
   | 'sizeBytes'
+  | 'requestId'
 >;

@@ -17,7 +17,7 @@ export class StartUploadService {
   /** The file joins the tree when the upload is complete. */
   async start(
     userId: string,
-    { fileName, parentId, mimeType, sizeBytes }: StartUploadDto,
+    { fileName, parentId, mimeType, sizeBytes, requestId }: StartUploadDto,
   ): Promise<UploadWithParts> {
     if (parentId) {
       await this.requireEditableFolder(userId, parentId);
@@ -31,6 +31,7 @@ export class StartUploadService {
       fileName,
       mimeType,
       sizeBytes,
+      requestId: requestId ?? null,
     });
   }
 

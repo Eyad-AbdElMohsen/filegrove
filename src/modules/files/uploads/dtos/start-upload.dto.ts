@@ -39,4 +39,12 @@ export class StartUploadDto {
   @MaxLength(MAX_MIME_TYPE_LENGTH)
   @Matches(MIME_TYPE_PATTERN)
   mimeType: string = DEFAULT_MIME_TYPE;
+
+  /**
+   * A new UUID for each upload. When no answer arrives, send the same request
+   * again: it returns the same upload and takes no space twice.
+   */
+  @IsOptional()
+  @IsId()
+  requestId?: string | null;
 }

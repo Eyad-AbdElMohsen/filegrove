@@ -16,6 +16,7 @@ import type { UploadWithParts } from '../types/upload-with-parts.type.js';
 import { choosePartSize } from '../utilities/choose-part-size.utility.js';
 import { countParts } from '../utilities/count-parts.utility.js';
 import { getFileKey } from '../../data/utilities/get-file-key.utility.js';
+import { RepeatedUploadsService } from './repeated-uploads.service.js';
 import { UploadPartsService } from './upload-parts.service.js';
 import { UploadRulesService } from './upload-rules.service.js';
 
@@ -26,14 +27,16 @@ export class CreateUploadService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly quotaService: QuotaService,
+    private readonly repeatedUploadsService: RepeatedUploadsService,
     private readonly storageProvider: StorageProvider,
     private readonly uploadPartsService: UploadPartsService,
     private readonly uploadRulesService: UploadRulesService,
   ) {}
 
   /**
-   * Reserves the space of the payer. The caller checks permissions first, and
-   * can pass a check to repeat after the slow request to the storage.
+   * Reserves the space of the payer, or returns the upload that the same
+   * request started before. The caller checks permissions first, and can pass a
+   * check to repeat after the slow request to the storage.
    */
   async create(
     newUpload: NewUpload,
@@ -46,15 +49,37 @@ export class CreateUploadService {
       getFileKey(id),
     );
     const upload = this.buildUpload(id, newUpload, storageUpload);
+    // TypeScript does not see that the callback below changes it.
+    let isInserted = false as boolean;
 
     try {
       const parts = await this.signFirstParts(upload);
-      await this.save(upload, checkAgain);
+      const earlierUpload = await this.dataSource.transaction(
+        async (manager) => {
+          await checkAgain?.(manager);
+          const earlier = await this.insertOnce(manager, upload);
+          isInserted = earlier === null;
 
-      return { upload, parts };
-    } catch (error) {
-      // Nothing points to the upload in storage, so nobody could clean it up.
+          return earlier;
+        },
+      );
+
+      if (!earlierUpload) {
+        return { upload, parts };
+      }
+
       await this.storageProvider.abortUpload(storageUpload);
+
+      return {
+        upload: earlierUpload,
+        parts: await this.signFirstParts(earlierUpload),
+      };
+    } catch (error) {
+      // After the insert only the commit can fail, and it may have worked with
+      // its answer lost. A repeated request must then find a usable upload.
+      if (!isInserted) {
+        await this.storageProvider.abortUpload(storageUpload);
+      }
 
       throw error;
     }
@@ -76,19 +101,28 @@ export class CreateUploadService {
     });
   }
 
-  private async save(
+  /** Returns the upload of an earlier request, or null after the insert. */
+  private async insertOnce(
+    manager: EntityManager,
     upload: Upload,
-    checkAgain?: (manager: EntityManager) => Promise<void>,
-  ): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
-      await checkAgain?.(manager);
-      await this.quotaService.requireSpace(
-        manager,
-        upload.payerId,
-        upload.sizeBytes,
-      );
-      await manager.insert(Upload, upload);
-    });
+  ): Promise<Upload | null> {
+    const earlierUpload = await this.repeatedUploadsService.findEarlier(
+      manager,
+      upload,
+    );
+
+    if (earlierUpload) {
+      return earlierUpload;
+    }
+
+    await this.quotaService.requireSpace(
+      manager,
+      upload.payerId,
+      upload.sizeBytes,
+    );
+    await manager.insert(Upload, upload);
+
+    return null;
   }
 
   private signFirstParts(upload: Upload): Promise<SignedPart[]> {
