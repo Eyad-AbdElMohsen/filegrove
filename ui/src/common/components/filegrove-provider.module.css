@@ -1,0 +1,54 @@
+/*
+ * An app can set the --fg variables on any element around the drive. The
+ * variables that start with an underscore are ours, so they can change.
+ */
+.root {
+  --_background: var(--fg-background, light-dark(#fff, #16181c));
+  --_surface: var(--fg-surface, light-dark(#fff, #212429));
+  --_text: var(--fg-text, light-dark(#1c1f23, #eceef1));
+  --_text-muted: var(--fg-text-muted, light-dark(#5b636d, #a3abb6));
+  --_border: var(--fg-border, light-dark(#dfe3e8, #363b43));
+  --_accent: var(--fg-accent, light-dark(#176b47, #63c79a));
+  --_on-accent: var(--fg-on-accent, light-dark(#fff, #0d2318));
+  --_hover: var(--fg-hover, light-dark(#f2f4f6, #282c32));
+  --_selected: var(--fg-selected, light-dark(#e1f1e9, #1f3a2d));
+  --_danger: var(--fg-danger, light-dark(#b3261e, #f2938c));
+  --_radius: var(--fg-radius, 8px);
+
+  background: var(--_background);
+  block-size: 100%;
+  box-sizing: border-box;
+  color: var(--_text);
+  color-scheme: light dark;
+  container: filegrove / inline-size;
+  font-family: var(--fg-font, system-ui, sans-serif);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  min-inline-size: 0;
+  outline: none;
+}
+
+.root[data-theme='light'] {
+  color-scheme: light;
+}
+
+.root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/*
+ * Undoes what apps do to every element, such as p { color: red }. This file
+ * comes first in the bundle, so the classes of our components win over it.
+ */
+
+/* stylelint-disable-next-line selector-max-type -- only here, on purpose */
+.root :where(button, h2, input, ol, p, table, td, th) {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  margin: 0;
+  padding: 0;
+  text-transform: none;
+}
