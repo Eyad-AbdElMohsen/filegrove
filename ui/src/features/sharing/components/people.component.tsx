@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { Button } from '../../../common/components/button.component.js';
+import { ShowMoreButton } from '../../../common/components/show-more-button.component.js';
 import { ErrorText } from '../../../common/components/error-text.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import type { AppUser } from '../../../types/app-user.type.js';
@@ -36,6 +36,7 @@ export function People({ nodeId }: { nodeId: string }): ReactElement {
     <>
       {searchUsers && !person && (
         <PersonPicker
+          // The list below changes the role of those who are in it.
           excludedIds={(members.data ?? [])
             .filter(
               ({ role, sourceNodeId }) =>
@@ -43,6 +44,7 @@ export function People({ nodeId }: { nodeId: string }): ReactElement {
             )
             .map(({ externalId }) => externalId)
             .concat(user?.externalId ?? [])}
+          label={messages.addPerson}
           onPick={setPerson}
         />
       )}
@@ -69,15 +71,7 @@ export function People({ nodeId }: { nodeId: string }): ReactElement {
           />
         ))}
       </ul>
-      {members.hasNextPage && (
-        <Button
-          isPending={members.isFetchingNextPage}
-          onPress={() => void members.fetchNextPage()}
-          variant="quiet"
-        >
-          {messages.showMore}
-        </Button>
-      )}
+      {members.hasNextPage && <ShowMoreButton list={members} />}
     </>
   );
 }

@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { GroupDialog } from '../../organizing/components/group-dialog.component.js';
 import { MoveDialog } from '../../organizing/components/move-dialog.component.js';
 import { RenameDialog } from '../../organizing/components/rename-dialog.component.js';
+import { OfferDialog } from '../../ownership/components/offer-dialog.component.js';
 import { ShareDialog } from '../../sharing/components/share-dialog.component.js';
 import { DeleteDialog } from '../../trash/components/delete-dialog.component.js';
 import { LeaveDialog } from '../../trash/components/leave-dialog.component.js';
@@ -31,6 +32,11 @@ export function NodeDialog({
     case 'share':
       return firstNode ? (
         <ShareDialog node={firstNode} onClose={onClose} />
+      ) : null;
+
+    case 'offer':
+      return firstNode ? (
+        <OfferDialog node={firstNode} onClose={onClose} />
       ) : null;
 
     case 'move':

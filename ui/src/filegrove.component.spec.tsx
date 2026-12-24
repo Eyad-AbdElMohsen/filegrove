@@ -60,7 +60,7 @@ describe('Filegrove', () => {
     );
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Your account is suspended.',
+      'This account is suspended.',
     );
     expect(onError).toHaveBeenCalledExactlyOnceWith({
       code: 'USER_SUSPENDED',

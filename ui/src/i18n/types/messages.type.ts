@@ -75,6 +75,17 @@ export interface Messages extends Record<Section, string> {
   replaceExplanation: string;
   chooseFile: string;
   done: string;
+  offerTitle: (name: string) => string;
+  newOwner: string;
+  chooseSomeoneElse: string;
+  offerExplanation: string;
+  offerFolderNote: string;
+  sendOffer: string;
+  acceptTitle: (name: string) => string;
+  acceptExplanation: string;
+  offers: Record<'received' | 'sent', string>;
+  offerNotes: Record<'received' | 'sent', string>;
+  offerAnswers: Record<'accept' | 'cancel' | 'decline', string>;
   sharedLabel: string;
   linkIncomplete: string;
   linkNeedsPassword: string;
@@ -160,6 +171,10 @@ export interface Messages extends Record<Section, string> {
   userNotFound: string;
   ownerRoleFixed: string;
   shareLinkGone: string;
+  offerPending: string;
+  offerGone: string;
+  alreadyOwner: string;
+
   wrongPassword: string;
   tooManyAttempts: string;
   visitEnded: string;
@@ -195,6 +210,9 @@ export type ErrorMessageKey =
   | 'userNotFound'
   | 'ownerRoleFixed'
   | 'shareLinkGone'
+  | 'offerPending'
+  | 'offerGone'
+  | 'alreadyOwner'
   | 'wrongPassword'
   | 'tooManyAttempts'
   | 'visitEnded'

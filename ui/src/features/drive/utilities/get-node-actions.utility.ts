@@ -23,6 +23,12 @@ const RULES: NodeActionRule[] = [
       !isInTrash && (ownRole === 'owner' || ownRole === 'editor'),
   },
   {
+    // The next owner has to agree.
+    action: 'offer',
+    isForMany: false,
+    isAllowed: ({ isInTrash, role }) => !isInTrash && role === 'owner',
+  },
+  {
     // Whoever has only the link cannot star.
     action: 'star',
     isForMany: false,

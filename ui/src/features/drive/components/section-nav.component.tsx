@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { Button } from 'react-aria-components';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import type { Section } from '../../../types/filegrove-location.type.js';
+import { OfferMark } from '../../ownership/components/offer-mark.component.js';
 import styles from './section-nav.module.css';
 
 const SECTIONS: [section: Section, icon: LucideIcon][] = [
@@ -39,6 +40,7 @@ export function SectionNav({
             >
               <Icon className={styles.icon} />
               {messages[section]}
+              {section === 'sharedWithMe' && <OfferMark />}
             </Button>
           </li>
         ))}

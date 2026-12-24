@@ -5,6 +5,7 @@ export type NodeAction =
   | 'open'
   | 'download'
   | 'share'
+  | 'offer'
   | 'star'
   | 'unstar'
   | 'rename'

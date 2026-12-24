@@ -12,6 +12,7 @@ import {
   StarOff,
   Trash2,
   Undo2,
+  UserCheck,
   UserPlus,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -28,6 +29,7 @@ import { getNodeActions } from '../utilities/get-node-actions.utility.js';
 const ACTION_ICONS: Record<NodeAction, LucideIcon> = {
   open: Eye,
   share: UserPlus,
+  offer: UserCheck,
   trash: Trash2,
   restore: ArchiveRestore,
   delete: Trash2,
@@ -55,8 +57,11 @@ export function NodeMenu({
     nodes: Schemas['NodeViewResponseDto'][],
   ) => void;
 }): ReactElement | null {
-  const { messages } = useFilegrove();
-  const actions = getNodeActions(nodes);
+  const { messages, searchUsers } = useFilegrove();
+  // Without a search there is nobody to offer an item to.
+  const actions = getNodeActions(nodes).filter(
+    (action) => action !== 'offer' || searchUsers,
+  );
   const isStarChanging = useIsStarChanging(nodes);
   const isTrashChanging = useIsTrashChanging(nodes);
 

@@ -10,4 +10,7 @@ export const mockCore = setupServer(
   http.get(`${API_URL}/v1/nodes`, () =>
     HttpResponse.json({ items: [], nextCursor: null }),
   ),
+  http.get(`${API_URL}/v1/ownership-invitations`, () =>
+    HttpResponse.json({ items: [], nextCursor: null }),
+  ),
 );

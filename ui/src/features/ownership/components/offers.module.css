@@ -1,0 +1,24 @@
+.offers {
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0 1rem 0.75rem;
+  max-block-size: 40%;
+  overflow: auto;
+  padding: 0.75rem;
+}
+
+.heading {
+  font-weight: 600;
+}
+
+.note {
+  color: var(--_text-muted);
+}
+
+.list {
+  list-style: none;
+}

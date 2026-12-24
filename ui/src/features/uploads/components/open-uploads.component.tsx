@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { ReactElement } from 'react';
-import { Button } from '../../../common/components/button.component.js';
+import { ShowMoreButton } from '../../../common/components/show-more-button.component.js';
 import { ErrorText } from '../../../common/components/error-text.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useAbortUpload } from '../hooks/use-abort-upload.hook.js';
@@ -52,15 +52,7 @@ export function OpenUploads(): ReactElement | null {
           />
         ))}
       </ul>
-      {list.hasNextPage && (
-        <Button
-          isPending={list.isFetchingNextPage}
-          onPress={() => void list.fetchNextPage()}
-          variant="quiet"
-        >
-          {messages.showMore}
-        </Button>
-      )}
+      {list.hasNextPage && <ShowMoreButton list={list} />}
     </section>
   );
 }

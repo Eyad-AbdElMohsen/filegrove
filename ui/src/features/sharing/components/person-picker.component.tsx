@@ -18,10 +18,12 @@ import styles from './person-picker.module.css';
 /** Finds people of the app while the user types. */
 export function PersonPicker({
   excludedIds,
+  label,
   onPick,
 }: {
-  /** Whoever is in the list of members, where their role is changed. */
+  /** People who cannot be picked here. */
   excludedIds: string[];
+  label: string;
   onPick: (person: AppUser) => void;
 }): ReactElement {
   const { messages } = useFilegrove();
@@ -40,7 +42,7 @@ export function PersonPicker({
       return messages.nobodyFound;
     }
 
-    return text.trim() ? messages.loading : messages.addPerson;
+    return text.trim() ? messages.loading : label;
   }
 
   return (
@@ -61,7 +63,7 @@ export function PersonPicker({
       }}
       onInputChange={setText}
     >
-      <Label>{messages.addPerson}</Label>
+      <Label>{label}</Label>
       <Input className={styles.input} dir="auto" />
       <Popover className={styles.popover}>
         <ListBox<AppUser>

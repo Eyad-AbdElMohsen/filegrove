@@ -48,7 +48,7 @@ Change the `key` when another user signs in. That removes everything the last us
 
 Without `location`, the drive navigates by itself. With it, the drive shows what you pass, so change it in `onLocationChange`. It is an object with a `section`, and sometimes a `folderId` and a `search`. All are strings, so they fit in the address of your page.
 
-`searchUsers` gets what the user types and a signal that ends the search, and returns people as `{ externalId, name, details }`. `details` is optional and tells people with the same name apart. Return only people whom the user may find, and whom your backend has saved in core with `PUT /v1/users/:id`. Without `searchUsers`, users can change who has access but add nobody.
+`searchUsers` gets what the user types and a signal that ends the search, and returns people as `{ externalId, name, details }`. `details` is optional and tells people with the same name apart. Return only people whom the user may find, and whom your backend has saved in core with `PUT /v1/users/:id`. Without `searchUsers`, users can change who has access, but cannot add anyone or offer an item to a new owner.
 
 `sharePageUrl` is where links lead. What to show comes after a `#`, which browsers do not send to servers, so the address cannot have a `#` of its own. Without it, users can only turn links off.
 

@@ -60,6 +60,7 @@ export const ENGLISH: Messages = {
     open: 'Open',
     download: 'Download',
     share: 'Share',
+    offer: 'Change owner',
     star: 'Add star',
     unstar: 'Remove star',
     rename: 'Rename',
@@ -141,6 +142,28 @@ export const ENGLISH: Messages = {
   openUploadsExplanation:
     'They stopped before the end, or still run on another page or device. Cancel them to free their space.',
   done: 'Done',
+  offerTitle: (name) => `Offer “\u2068${name}\u2069” to a new owner`,
+  newOwner: 'Find the new owner by name',
+  chooseSomeoneElse: 'Choose someone else',
+  offerExplanation:
+    'This person can edit it at once, and keeps that if they decline. When they accept, they become the owner and it uses their space. You can still edit it.',
+  offerFolderNote:
+    'Items inside that belong to someone keep their owner, also yours.',
+  sendOffer: 'Send offer',
+  acceptTitle: (name) => `Become the owner of “\u2068${name}\u2069”?`,
+  acceptExplanation:
+    'It uses your space from now on. The owner before you can still edit it.',
+  offers: { received: 'Offered to you', sent: 'Your offers' },
+  offerNotes: {
+    received:
+      'When you accept, you become the owner and the item uses your space. When you decline, you can still edit it.',
+    sent: 'You stay the owner until someone accepts. Whoever gets an offer can edit the item, also after you take it back. To end that, use “Share”.',
+  },
+  offerAnswers: {
+    accept: 'Accept',
+    cancel: 'Take back',
+    decline: 'Decline',
+  },
   sharedLabel: 'Shared files',
   linkIncomplete: 'This link is not complete. Ask for it again.',
   linkNeedsPassword: 'This link needs a password',
@@ -205,7 +228,7 @@ export const ENGLISH: Messages = {
   networkFailed: 'No connection. Check your network and try again.',
   notFound: 'This item is gone, or you no longer have access to it.',
   tokenFailed: 'You could not be signed in. Reload the page.',
-  userSuspended: 'Your account is suspended.',
+  userSuspended: 'This account is suspended.',
   insufficientRole: 'You are not allowed to do this here.',
   movedIntoItself: 'A folder cannot be moved into itself.',
   differentDrives: 'Items cannot be moved to the drive of someone else.',
@@ -215,6 +238,10 @@ export const ENGLISH: Messages = {
   userNotFound:
     'This person has not used the files yet, so nothing can be shared with them.',
   ownerRoleFixed: 'This person owns the item, so their role cannot change.',
+  offerPending:
+    'This item is already offered to someone. Take that offer back in “My files” first.',
+  offerGone: 'This offer has ended.',
+  alreadyOwner: 'This person already owns the item.',
   shareLinkGone: 'This link does not work any more.',
   wrongPassword: 'The password is wrong.',
   tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
