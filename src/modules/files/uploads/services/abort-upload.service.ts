@@ -1,26 +1,24 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { StorageProvider } from '../../../storage/providers/storage.provider.js';
-import { Upload } from '../entities/upload.entity.js';
-import { OpenUploadsService } from './open-uploads.service.js';
+import { DataSource } from 'typeorm';
+import { CloseUploadsQuery } from '../queries/close-uploads.query.js';
+import { createUploadNotFoundException } from '../utilities/create-upload-not-found-exception.utility.js';
 
 @Injectable()
 export class AbortUploadService {
   constructor(
-    @InjectRepository(Upload) private readonly uploads: Repository<Upload>,
-    private readonly openUploadsService: OpenUploadsService,
-    private readonly storageProvider: StorageProvider,
+    private readonly dataSource: DataSource,
+    private readonly closeUploadsQuery: CloseUploadsQuery,
   ) {}
 
   async abort(userId: string, uploadId: string): Promise<void> {
-    const upload = await this.openUploadsService.require(userId, uploadId);
+    const isClosed = await this.closeUploadsQuery.closeOne(
+      this.dataSource.manager,
+      userId,
+      uploadId,
+    );
 
-    // Storage goes first. If it fails, the row stays and the client can retry.
-    await this.storageProvider.abortUpload({
-      key: upload.storageKey,
-      uploadId: upload.storageUploadId,
-    });
-    await this.uploads.delete({ id: upload.id });
+    if (!isClosed) {
+      throw createUploadNotFoundException();
+    }
   }
 }

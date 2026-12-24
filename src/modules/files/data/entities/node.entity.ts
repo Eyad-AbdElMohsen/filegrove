@@ -7,6 +7,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Unique,
   UpdateDateColumn,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
@@ -29,6 +30,18 @@ import { NodeType } from '../enums/node-type.enum.js';
   'CHK_nodes_containerId',
   `"containerId" = COALESCE("parentId", "treeOwnerId")`,
 )
+@Index('IDX_nodes_ownerId_sizeBytes_id', ['ownerId', 'sizeBytes', 'id'], {
+  where: `"type" = 'file'`,
+})
+@Unique('UQ_nodes_fileId', ['fileId'])
+@Check(
+  'CHK_nodes_file',
+  `CASE "type"
+     WHEN 'file' THEN num_nulls("fileId", "mimeType", "sizeBytes") = 0
+     ELSE num_nonnulls("fileId", "mimeType", "sizeBytes") = 0
+   END`,
+)
+@Check('CHK_nodes_sizeBytes', `"sizeBytes" >= 0`)
 @Check('CHK_nodes_type', `"type" IN ('folder', 'file')`)
 @Check(
   'CHK_nodes_depth',
@@ -91,6 +104,17 @@ export class Node {
    */
   @Column({ type: 'timestamptz', precision: 3, nullable: true })
   trashedAt: Date | null;
+
+  /** Names the bytes in storage. Null for folders, like the next two. */
+  @Column({ type: 'uuid', nullable: true })
+  fileId: string | null;
+
+  /** What the uploader said. Never trust it when serving the file. */
+  @Column({ type: 'text', nullable: true })
+  mimeType: string | null;
+
+  @Column({ type: 'bigint', nullable: true })
+  sizeBytes: number | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

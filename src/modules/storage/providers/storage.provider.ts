@@ -31,4 +31,9 @@ export abstract class StorageProvider {
 
   /** Deletes the parts. Does nothing when the upload is gone already. */
   abstract abortUpload(upload: StorageUpload): Promise<void>;
+
+  abstract hasObject(key: string): Promise<boolean>;
+
+  /** Does nothing when there is no object. */
+  abstract deleteObject(key: string): Promise<void>;
 }

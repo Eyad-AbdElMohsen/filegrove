@@ -10,12 +10,14 @@ import {
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator.js';
 import type { User } from '../../../users/entities/user.entity.js';
+import { NodeResponseDto } from '../../nodes/dtos/node-response.dto.js';
 import { SignPartsDto } from '../dtos/sign-parts.dto.js';
 import { SignedPartListResponseDto } from '../dtos/signed-part-list-response.dto.js';
 import { StartUploadDto } from '../dtos/start-upload.dto.js';
 import { UploadParamsDto } from '../dtos/upload-params.dto.js';
 import { UploadResponseDto } from '../dtos/upload-response.dto.js';
 import { AbortUploadService } from '../services/abort-upload.service.js';
+import { CompleteUploadService } from '../services/complete-upload.service.js';
 import { StartUploadService } from '../services/start-upload.service.js';
 import { UploadPartsService } from '../services/upload-parts.service.js';
 
@@ -25,6 +27,7 @@ export class UploadsController {
   constructor(
     private readonly startUploadService: StartUploadService,
     private readonly uploadPartsService: UploadPartsService,
+    private readonly completeUploadService: CompleteUploadService,
     private readonly abortUploadService: AbortUploadService,
   ) {}
 
@@ -56,7 +59,19 @@ export class UploadsController {
     return SignedPartListResponseDto.fromParts(parts);
   }
 
-  /** Cancels an upload and deletes the parts that were sent. */
+  /** Adds the file to its folder, once every part is sent. Safe to repeat. */
+  @Post(':uploadId/complete')
+  @HttpCode(HttpStatus.OK)
+  async complete(
+    @CurrentUser() user: User,
+    @Param() { uploadId }: UploadParamsDto,
+  ): Promise<NodeResponseDto> {
+    const file = await this.completeUploadService.complete(user.id, uploadId);
+
+    return NodeResponseDto.fromNode(file);
+  }
+
+  /** Cancels an upload and frees its space. */
   @Delete(':uploadId')
   @HttpCode(HttpStatus.NO_CONTENT)
   abort(

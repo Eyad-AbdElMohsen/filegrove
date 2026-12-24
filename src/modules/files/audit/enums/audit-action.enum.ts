@@ -1,5 +1,6 @@
 export enum AuditAction {
   FolderCreated = 'folderCreated',
+  FileUploaded = 'fileUploaded',
   NodeRenamed = 'nodeRenamed',
   NodesMoved = 'nodesMoved',
   GrantSet = 'grantSet',

@@ -6,10 +6,10 @@ import { AppException } from '../../../../common/exceptions/app.exception.js';
 import { AuditAction } from '../../audit/enums/audit-action.enum.js';
 import { AuditService } from '../../audit/services/audit.service.js';
 import { MAX_FOLDER_DEPTH } from '../../data/constants/node-limits.constant.js';
-import { Node } from '../../data/entities/node.entity.js';
+import type { Node } from '../../data/entities/node.entity.js';
 import { NodeType } from '../../data/enums/node-type.enum.js';
 import { DriveLocksService } from '../../data/services/drive-locks.service.js';
-import { NodeNamesService } from '../../data/services/node-names.service.js';
+import { InsertNodeService } from '../../data/services/insert-node.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import type { CreateFolderDto } from '../dtos/create-folder.dto.js';
@@ -20,7 +20,7 @@ export class CreateFolderService {
     private readonly dataSource: DataSource,
     private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
-    private readonly nodeNamesService: NodeNamesService,
+    private readonly insertNodeService: InsertNodeService,
     private readonly auditService: AuditService,
   ) {}
 
@@ -64,7 +64,7 @@ export class CreateFolderService {
   private async insert(
     manager: EntityManager,
     userId: string,
-    wantedName: string,
+    name: string,
     parent: Node | null,
   ): Promise<Node> {
     const depth = (parent?.depth ?? 0) + 1;
@@ -77,22 +77,10 @@ export class CreateFolderService {
       );
     }
 
-    const treeOwnerId = parent?.treeOwnerId ?? userId;
-    const containerId = parent?.id ?? treeOwnerId;
-    const [name] = await this.nodeNamesService.findAvailableNames(manager, [
-      { containerId, type: NodeType.Folder, name: wantedName },
-    ]);
-
-    return manager.save(
-      manager.create(Node, {
-        treeOwnerId,
-        containerId,
-        parentId: parent?.id ?? null,
-        ownerId: userId,
-        type: NodeType.Folder,
-        name,
-        depth,
-      }),
+    return this.insertNodeService.insert(
+      manager,
+      { ownerId: userId, type: NodeType.Folder, name },
+      parent,
     );
   }
 }

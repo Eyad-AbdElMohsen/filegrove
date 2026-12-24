@@ -27,5 +27,7 @@ export enum ErrorCode {
   OwnItem = 'OWN_ITEM',
   UploadNotFound = 'UPLOAD_NOT_FOUND',
   PartNotFound = 'PART_NOT_FOUND',
+  UploadIncomplete = 'UPLOAD_INCOMPLETE',
+  QuotaExceeded = 'QUOTA_EXCEEDED',
   InternalError = 'INTERNAL_ERROR',
 }

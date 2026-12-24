@@ -1,6 +1,7 @@
 import type { DataSourceOptions } from 'typeorm';
 import { AuditEvent } from '../../modules/files/audit/entities/audit-event.entity.js';
 import { Node } from '../../modules/files/data/entities/node.entity.js';
+import { StorageDeletion } from '../../modules/files/data/entities/storage-deletion.entity.js';
 import { NodeGrant } from '../../modules/files/permissions/entities/node-grant.entity.js';
 import { Upload } from '../../modules/files/uploads/entities/upload.entity.js';
 import { User } from '../../modules/users/entities/user.entity.js';
@@ -10,13 +11,18 @@ import { CreateAuditEvents1798106460000 } from './migrations/1798106460000-creat
 import { CreateNodeGrants1798110000000 } from './migrations/1798110000000-create-node-grants.migration.js';
 import { AddTrash1798113600000 } from './migrations/1798113600000-add-trash.migration.js';
 import { CreateUploads1798117200000 } from './migrations/1798117200000-create-uploads.migration.js';
+import { AddFiles1798120800000 } from './migrations/1798120800000-add-files.migration.js';
+
+const CONNECT_TIMEOUT_MILLISECONDS = 10_000;
 
 export function createDatabaseOptions(url: string): DataSourceOptions {
   return {
     type: 'postgres',
     url,
+    // Otherwise a request waits forever for a database that does not answer.
+    connectTimeoutMS: CONNECT_TIMEOUT_MILLISECONDS,
     synchronize: false,
-    entities: [User, Node, NodeGrant, AuditEvent, Upload],
+    entities: [User, Node, NodeGrant, AuditEvent, Upload, StorageDeletion],
     migrations: [
       CreateUsers1798102800000,
       CreateNodes1798106400000,
@@ -24,6 +30,7 @@ export function createDatabaseOptions(url: string): DataSourceOptions {
       CreateNodeGrants1798110000000,
       AddTrash1798113600000,
       CreateUploads1798117200000,
+      AddFiles1798120800000,
     ],
     migrationsTransactionMode: 'each',
     // Makes ids with gen_random_uuid(), which PostgreSQL has built in.

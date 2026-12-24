@@ -1,25 +1,48 @@
+import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { SchedulesModule } from '../../schedules/schedules.module.js';
 import { StorageModule } from '../../storage/storage.module.js';
+import { AuditModule } from '../audit/audit.module.js';
+import { DataModule } from '../data/data.module.js';
 import { PermissionsModule } from '../permissions/permissions.module.js';
+import { QuotaModule } from '../quota/quota.module.js';
+import { STORAGE_CLEANUP_QUEUE } from './constants/storage-cleanup.constant.js';
 import { UploadsController } from './controllers/uploads.controller.js';
 import { Upload } from './entities/upload.entity.js';
+import { StorageCleanupJob } from './jobs/storage-cleanup.job.js';
+import { CloseUploadsQuery } from './queries/close-uploads.query.js';
 import { AbortUploadService } from './services/abort-upload.service.js';
+import { AssembleUploadService } from './services/assemble-upload.service.js';
+import { CompleteUploadService } from './services/complete-upload.service.js';
 import { OpenUploadsService } from './services/open-uploads.service.js';
 import { StartUploadService } from './services/start-upload.service.js';
+import { StorageCleanupScheduleService } from './services/storage-cleanup-schedule.service.js';
+import { StorageCleanupService } from './services/storage-cleanup.service.js';
 import { UploadPartsService } from './services/upload-parts.service.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Upload]),
+    AuditModule,
+    DataModule,
     PermissionsModule,
+    QuotaModule,
+    SchedulesModule,
     StorageModule,
+    TypeOrmModule.forFeature([Upload]),
+    BullModule.registerQueue({ name: STORAGE_CLEANUP_QUEUE }),
   ],
   controllers: [UploadsController],
   providers: [
     AbortUploadService,
+    AssembleUploadService,
+    CloseUploadsQuery,
+    CompleteUploadService,
     OpenUploadsService,
     StartUploadService,
+    StorageCleanupJob,
+    StorageCleanupScheduleService,
+    StorageCleanupService,
     UploadPartsService,
   ],
 })

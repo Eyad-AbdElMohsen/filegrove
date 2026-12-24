@@ -2,8 +2,11 @@ import {
   AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
   CreateMultipartUploadCommand,
+  DeleteObjectCommand,
+  HeadObjectCommand,
   ListPartsCommand,
   NoSuchUpload,
+  NotFound,
   S3Client,
   UploadPartCommand,
 } from '@aws-sdk/client-s3';
@@ -129,6 +132,28 @@ export class S3StorageProvider
         throw error;
       }
     }
+  }
+
+  async hasObject(key: string): Promise<boolean> {
+    try {
+      await this.client.send(
+        new HeadObjectCommand({ Bucket: this.bucket, Key: key }),
+      );
+
+      return true;
+    } catch (error) {
+      if (error instanceof NotFound) {
+        return false;
+      }
+
+      throw error;
+    }
+  }
+
+  async deleteObject(key: string): Promise<void> {
+    await this.client.send(
+      new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
+    );
   }
 
   private toRequest({ key, uploadId }: StorageUpload): {

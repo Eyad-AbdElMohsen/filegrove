@@ -10,9 +10,10 @@ import {
   it,
   vi,
 } from 'vitest';
+import { InsertNodeService } from '../../src/modules/files/data/services/insert-node.service.js';
 import type { NodeResponseDto } from '../../src/modules/files/nodes/dtos/node-response.dto.js';
+import { QuotaService } from '../../src/modules/files/quota/services/quota.service.js';
 import type { SignedPartListResponseDto } from '../../src/modules/files/uploads/dtos/signed-part-list-response.dto.js';
-import type { UploadResponseDto } from '../../src/modules/files/uploads/dtos/upload-response.dto.js';
 import { Upload } from '../../src/modules/files/uploads/entities/upload.entity.js';
 import { StorageProvider } from '../../src/modules/storage/providers/storage.provider.js';
 import { createFilesClient } from '../utilities/create-files-client.utility.js';
@@ -21,6 +22,8 @@ import type { FilesClient } from '../utilities/files-client.utility.js';
 import { sendPart } from '../utilities/send-part.utility.js';
 
 const MEBIBYTE = 1024 ** 2;
+/** Needs 101 parts. */
+const LARGE_FILE_SIZE = 1601 * MEBIBYTE;
 
 /** Ali owns the folder. */
 describe('Uploads', () => {
@@ -42,24 +45,13 @@ describe('Uploads', () => {
       createFilesClient(app),
       createFilesClient(app),
     ]);
+    await ali.setStorageLimit(LARGE_FILE_SIZE);
     folder = await ali.createFolder('Folder');
   });
 
-  async function startUpload(
-    client: FilesClient,
-    sizeBytes: number,
-    parentId?: string,
-  ): Promise<UploadResponseDto> {
-    const response = await client
-      .post('/uploads', { fileName: 'report.pdf', sizeBytes, parentId })
-      .expect(201);
-
-    return response.body as UploadResponseDto;
-  }
-
   describe('start', () => {
     it('gives a URL that takes the file', async () => {
-      const upload = await startUpload(ali, 10, folder.id);
+      const upload = await ali.startUpload(10, folder.id);
 
       expect(upload).toMatchObject({
         partCount: 1,
@@ -72,7 +64,7 @@ describe('Uploads', () => {
     });
 
     it('splits a large file, and signs the first 100 parts', async () => {
-      const upload = await startUpload(ali, 1601 * MEBIBYTE);
+      const upload = await ali.startUpload(LARGE_FILE_SIZE);
 
       expect(upload.partCount).toBe(101);
       expect(upload.parts).toHaveLength(100);
@@ -118,21 +110,21 @@ describe('Uploads', () => {
 
     it('leaves nothing in storage when saving fails', async () => {
       const abortUpload = vi.spyOn(app.get(StorageProvider), 'abortUpload');
-      const save = vi
-        .spyOn(app.get(DataSource).getRepository(Upload), 'save')
+      const requireSpace = vi
+        .spyOn(app.get(QuotaService), 'requireSpace')
         .mockRejectedValueOnce(new Error('No database'));
 
       await ali.post('/uploads', { fileName: 'a', sizeBytes: 1 }).expect(500);
 
       expect(abortUpload).toHaveBeenCalledOnce();
       abortUpload.mockRestore();
-      save.mockRestore();
+      requireSpace.mockRestore();
     });
   });
 
   describe('sign parts', () => {
     it('gives URLs for the parts that were asked for', async () => {
-      const { id } = await startUpload(ali, 1601 * MEBIBYTE);
+      const { id } = await ali.startUpload(LARGE_FILE_SIZE);
 
       const response = await ali
         .post(`/uploads/${id}/parts`, { partNumbers: [101, 2] })
@@ -147,7 +139,7 @@ describe('Uploads', () => {
     });
 
     it('refuses a part that the file does not have', async () => {
-      const { id } = await startUpload(ali, 10);
+      const { id } = await ali.startUpload(10);
 
       const response = await ali
         .post(`/uploads/${id}/parts`, { partNumbers: [2] })
@@ -161,45 +153,195 @@ describe('Uploads', () => {
     it.each([[[]], [[0]], [[1, 1]], [[1001]], [['1']]])(
       'refuses the part numbers %j',
       async (partNumbers) => {
-        const { id } = await startUpload(ali, 10);
+        const { id } = await ali.startUpload(10);
 
         await ali.post(`/uploads/${id}/parts`, { partNumbers }).expect(400);
       },
     );
   });
 
-  describe('abort', () => {
-    it('ends the upload', async () => {
-      const { id, parts } = await startUpload(ali, 10);
+  describe('complete', () => {
+    it('adds the file to the folder', async () => {
+      const file = await ali.uploadFile('report.pdf', 10, folder.id);
 
-      await ali.abortUpload(id).expect(204);
-
-      expect(await sendPart(parts[0]?.url ?? '', 10)).toBe(404);
-      await ali.abortUpload(id).expect(404);
+      expect(file).toMatchObject({
+        type: 'file',
+        name: 'report.pdf',
+        parentId: folder.id,
+        ownerId: folder.ownerId,
+        sizeBytes: 10,
+        mimeType: 'application/octet-stream',
+      });
+      expect(await ali.listNames(folder.id)).toEqual(['report.pdf']);
     });
 
-    it('can be repeated when storage fails', async () => {
-      const { id } = await startUpload(ali, 10);
-      vi.spyOn(app.get(StorageProvider), 'abortUpload').mockRejectedValueOnce(
-        new Error('No storage'),
+    it('adds an empty file to the drive root', async () => {
+      await ali.uploadFile('empty.txt', 0);
+
+      expect(await ali.listNames(null)).toEqual(['Folder', 'empty.txt']);
+    });
+
+    it('numbers a name that is taken', async () => {
+      await ali.uploadFile('report.pdf', 1, folder.id);
+
+      const file = await ali.uploadFile('report.pdf', 1, folder.id);
+
+      expect(file.name).toBe('report (1).pdf');
+    });
+
+    it('makes the uploader the owner in the folder of someone else', async () => {
+      await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+      const own = await mona.createFolder('Mona');
+
+      const file = await mona.uploadFile('a.txt', 1, folder.id);
+
+      expect(file.ownerId).toBe(own.ownerId);
+      expect(await ali.listNames(folder.id)).toEqual(['a.txt']);
+    });
+
+    it('names the parts that are missing', async () => {
+      const upload = await ali.startUpload(17 * MEBIBYTE);
+      await sendPart(upload.parts[1]?.url ?? '', MEBIBYTE);
+
+      const response = await ali.completeUpload(upload.id).expect(409);
+
+      expect(response.body).toMatchObject({
+        error: { code: 'UPLOAD_INCOMPLETE', details: ['1'] },
+      });
+    });
+
+    it('returns the same file when repeated, also at the same time', async () => {
+      const upload = await ali.startUpload(10, folder.id);
+      await sendPart(upload.parts[0]?.url ?? '', 10);
+
+      const responses = await Promise.all([
+        ali.completeUpload(upload.id),
+        ali.completeUpload(upload.id),
+        ali.completeUpload(upload.id),
+      ]);
+      const repeated = await ali.completeUpload(upload.id).expect(200);
+
+      expect(responses.map(({ status }) => status)).toEqual([200, 200, 200]);
+      const { id } = repeated.body as NodeResponseDto;
+      for (const { body } of responses) {
+        expect(body).toMatchObject({ id });
+      }
+      expect(await ali.listNames(folder.id)).toEqual(['report.pdf']);
+    });
+
+    it('goes on when an earlier request stopped halfway', async () => {
+      const upload = await ali.startUpload(10, folder.id);
+      await sendPart(upload.parts[0]?.url ?? '', 10);
+      vi.spyOn(app.get(InsertNodeService), 'insert').mockRejectedValueOnce(
+        new Error('No database'),
       );
 
-      await ali.abortUpload(id).expect(500);
+      await ali.completeUpload(upload.id).expect(500);
+      await ali.completeUpload(upload.id).expect(200);
+
+      expect(await ali.listNames(folder.id)).toEqual(['report.pdf']);
+    });
+
+    it('is not found when the upload ended while it was assembled', async () => {
+      const upload = await ali.startUpload(10);
+      const storage = app.get(StorageProvider);
+      const listParts = storage.listParts.bind(storage);
+      vi.spyOn(storage, 'listParts').mockImplementationOnce(
+        async (storageUpload) => {
+          await ali.abortUpload(upload.id).expect(204);
+          await storage.abortUpload(storageUpload);
+
+          return listParts(storageUpload);
+        },
+      );
+
+      await ali.completeUpload(upload.id).expect(404);
+    });
+
+    it('is not found when the upload expired while it was assembled', async () => {
+      const upload = await ali.startUpload(10);
+      await sendPart(upload.parts[0]?.url ?? '', 10);
+      const storage = app.get(StorageProvider);
+      const completeUpload = storage.completeUpload.bind(storage);
+      vi.spyOn(storage, 'completeUpload').mockImplementationOnce(
+        async (...parameters) => {
+          await completeUpload(...parameters);
+          await app
+            .get(DataSource)
+            .getRepository(Upload)
+            .update({ id: upload.id }, { expiresAt: new Date(0) });
+        },
+      );
+
+      await ali.completeUpload(upload.id).expect(404);
+      expect(await ali.listNames(null)).toEqual(['Folder']);
+    });
+
+    it('checks access again', async () => {
+      await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+      const upload = await mona.startUpload(10, folder.id);
+      await sendPart(upload.parts[0]?.url ?? '', 10);
+
+      await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+      await mona.completeUpload(upload.id).expect(403);
+      await ali.removeGrant(folder.id, mona.externalId).expect(200);
+      await mona.completeUpload(upload.id).expect(404);
+
+      expect(await ali.listNames(folder.id)).toEqual([]);
+    });
+  });
+
+  describe('abort', () => {
+    it('ends the upload', async () => {
+      const { id } = await ali.startUpload(10);
+
       await ali.abortUpload(id).expect(204);
+
+      await ali.abortUpload(id).expect(404);
+      await ali.completeUpload(id).expect(404);
+    });
+
+    it('does not touch a complete file', async () => {
+      const upload = await ali.startUpload(10);
+      await sendPart(upload.parts[0]?.url ?? '', 10);
+      await ali.completeUpload(upload.id).expect(200);
+
+      await ali.abortUpload(upload.id).expect(404);
+
+      expect(await ali.listNames(null)).toEqual(['Folder', 'report.pdf']);
+    });
+
+    it('lets either the abort or the completion win, never both', async () => {
+      const upload = await ali.startUpload(10);
+      await sendPart(upload.parts[0]?.url ?? '', 10);
+
+      const [completion, abort] = await Promise.all([
+        ali.completeUpload(upload.id),
+        ali.abortUpload(upload.id),
+      ]);
+
+      expect([
+        [200, 404],
+        [404, 204],
+      ]).toContainEqual([completion.status, abort.status]);
+      expect(await ali.listNames(null)).toHaveLength(
+        completion.status === 200 ? 2 : 1,
+      );
     });
   });
 
   it('is only for the uploader', async () => {
     await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
-    const { id } = await startUpload(mona, 10, folder.id);
+    const { id } = await mona.startUpload(10, folder.id);
 
     await ali.post(`/uploads/${id}/parts`, { partNumbers: [1] }).expect(404);
+    await ali.completeUpload(id).expect(404);
     await ali.abortUpload(id).expect(404);
     await mona.abortUpload(id).expect(204);
   });
 
   it('is closed after it expires', async () => {
-    const { id } = await startUpload(ali, 10);
+    const { id } = await ali.startUpload(10);
     await app
       .get(DataSource)
       .getRepository(Upload)

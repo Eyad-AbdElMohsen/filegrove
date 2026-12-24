@@ -3,6 +3,9 @@ import request from 'supertest';
 import type { Response, Test } from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { NodeResponseDto } from '../../src/modules/files/nodes/dtos/node-response.dto.js';
+import type { UploadResponseDto } from '../../src/modules/files/uploads/dtos/upload-response.dto.js';
+import { TEST_API_KEY } from '../constants/test-environment.constant.js';
+import { sendPart } from './send-part.utility.js';
 
 /** Calls the files API as one user. */
 export class FilesClient {
@@ -50,6 +53,46 @@ export class FilesClient {
 
   remove(...nodeIds: string[]): Test {
     return this.post('/nodes/remove', { nodeIds });
+  }
+
+  /** The host app does this, with its API key. */
+  async setStorageLimit(storageLimitBytes: number): Promise<void> {
+    await request(this.app.getHttpServer())
+      .put(`/v1/users/${this.externalId}`)
+      .set('X-API-Key', TEST_API_KEY)
+      .send({ name: 'Mona', storageLimitBytes })
+      .expect(200);
+  }
+
+  async startUpload(
+    sizeBytes: number,
+    parentId?: string,
+    fileName = 'report.pdf',
+  ): Promise<UploadResponseDto> {
+    const response = await this.post('/uploads', {
+      fileName,
+      sizeBytes,
+      parentId,
+    }).expect(201);
+
+    return response.body as UploadResponseDto;
+  }
+
+  completeUpload(uploadId: string): Test {
+    return this.post(`/uploads/${uploadId}/complete`, {});
+  }
+
+  /** Uploads a file of one part, from start to end. */
+  async uploadFile(
+    name: string,
+    sizeBytes: number,
+    parentId?: string,
+  ): Promise<NodeResponseDto> {
+    const { id, parts } = await this.startUpload(sizeBytes, parentId, name);
+    await sendPart(parts[0]?.url ?? '', sizeBytes);
+    const response = await this.completeUpload(id).expect(200);
+
+    return response.body as NodeResponseDto;
   }
 
   abortUpload(uploadId: string): Test {

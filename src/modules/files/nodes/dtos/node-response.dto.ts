@@ -13,6 +13,12 @@ export class NodeResponseDto {
 
   name: string;
 
+  /** Null for folders. */
+  sizeBytes: number | null;
+
+  /** What the uploader said, or null for folders. */
+  mimeType: string | null;
+
   /** Set when this item itself was moved to trash. */
   trashedAt: Date | null;
 
@@ -27,6 +33,8 @@ export class NodeResponseDto {
       ownerId: node.ownerId,
       type: node.type,
       name: node.name,
+      sizeBytes: node.sizeBytes,
+      mimeType: node.mimeType,
       trashedAt: node.trashedAt,
       createdAt: node.createdAt,
       updatedAt: node.updatedAt,

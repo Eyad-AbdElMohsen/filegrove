@@ -7,6 +7,7 @@ import { RelatedDrivesQuery } from './queries/related-drives.query.js';
 import { SiblingNamesQuery } from './queries/sibling-names.query.js';
 import { UpdateSubtreesQuery } from './queries/update-subtrees.query.js';
 import { DriveLocksService } from './services/drive-locks.service.js';
+import { InsertNodeService } from './services/insert-node.service.js';
 import { NodeNamesService } from './services/node-names.service.js';
 import { PlaceNodesService } from './services/place-nodes.service.js';
 
@@ -14,6 +15,7 @@ import { PlaceNodesService } from './services/place-nodes.service.js';
   providers: [
     DriveLocksService,
     FolderPageQuery,
+    InsertNodeService,
     LockDrivesQuery,
     NodeAncestorIdsQuery,
     NodeNamesService,
@@ -26,6 +28,7 @@ import { PlaceNodesService } from './services/place-nodes.service.js';
   exports: [
     DriveLocksService,
     FolderPageQuery,
+    InsertNodeService,
     NodeNamesService,
     PlaceNodesService,
   ],

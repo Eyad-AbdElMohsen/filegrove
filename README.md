@@ -40,13 +40,15 @@ If a port is taken, set `API_PORT`, `DATABASE_PORT` or `STORAGE_PORT`.
 1. `POST /v1/uploads` with the name and the exact size. The answer has a part size and a signed URL for each part.
 2. Cut the file into parts and send each one with `PUT` to its URL. The bytes go straight to storage.
 3. For more than 100 parts, or when a URL has expired, call `POST /v1/uploads/:id/parts`.
+4. Call `POST /v1/uploads/:id/complete`. The file appears in its folder. You can repeat the call safely.
 
 ## Storage
 
 Filegrove keeps files in Amazon S3, or in a server with the same API. Docker Compose starts [SeaweedFS](https://github.com/seaweedfs/seaweedfs). For your own bucket:
 
 - Set the `STORAGE_*` variables from [.env.example](.env.example).
-- Keep the bucket private.
+- Use a private bucket without versioning. Otherwise storage keeps the bytes of deleted files.
+- On Amazon S3, allow these actions: `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`, `s3:ListBucket`, `s3:AbortMultipartUpload` and `s3:ListMultipartUploadParts`.
 - Allow `PUT` from your web origins in the CORS rules of the bucket.
 - Add a lifecycle rule that deletes incomplete multipart uploads after 8 days. An upload lasts 7 days.
 

@@ -95,4 +95,15 @@ describe('Storage provider', () => {
 
     expect(await sendPart(url, 10)).toBe(404);
   });
+
+  it('deletes an object, which can be repeated', async () => {
+    await sendPart(await signPart(1, 10), 10);
+    await storage.completeUpload(upload, await storage.listParts(upload));
+    expect(await storage.hasObject(upload.key)).toBe(true);
+
+    await storage.deleteObject(upload.key);
+    await storage.deleteObject(upload.key);
+
+    expect(await storage.hasObject(upload.key)).toBe(false);
+  });
 });

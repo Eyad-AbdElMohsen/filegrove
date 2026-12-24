@@ -183,8 +183,8 @@ describe('Move', () => {
     const folder = await client.createFolder('Work');
     const [file] = await dataSource.query<[{ id: string }]>(
       `INSERT INTO "nodes"
-         ("treeOwnerId", "ownerId", "parentId", "containerId", "type", "name", "depth")
-       VALUES ($1, $1, $2, $2, 'file', 'a.txt', 2)
+         ("treeOwnerId", "ownerId", "parentId", "containerId", "type", "name", "depth", "fileId", "mimeType", "sizeBytes")
+       VALUES ($1, $1, $2, $2, 'file', 'a.txt', 2, gen_random_uuid(), 'text/plain', 1)
        RETURNING "id"`,
       [folder.ownerId, folder.id],
     );

@@ -2,6 +2,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    // Docker Desktop can stall when many files connect at once.
+    maxWorkers: 4,
     projects: [
       {
         test: {

@@ -23,6 +23,8 @@ export async function createTestApplication(
 
   // AppModule reads the environment when it is imported.
   const { AppModule } = await import('../../src/app.module.js');
+  const { StorageCleanupJob } =
+    await import('../../src/modules/files/uploads/jobs/storage-cleanup.job.js');
   const { TrashCleanupJob } =
     await import('../../src/modules/files/trash/jobs/trash-cleanup.job.js');
 
@@ -39,9 +41,10 @@ export async function createTestApplication(
 
   await app.init();
 
-  // The files share one queue, so a job from one test would run in the app of
+  // The files share the queues, so a job from one test would run in the app of
   // another and disturb it. A test that needs the worker resumes it.
   await app.get(TrashCleanupJob).worker.pause();
+  await app.get(StorageCleanupJob).worker.pause();
 
   return app;
 }

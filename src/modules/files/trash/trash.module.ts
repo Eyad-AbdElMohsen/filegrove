@@ -1,5 +1,6 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
+import { SchedulesModule } from '../../schedules/schedules.module.js';
 import { AuditModule } from '../audit/audit.module.js';
 import { DataModule } from '../data/data.module.js';
 import { PermissionsModule } from '../permissions/permissions.module.js';
@@ -24,6 +25,7 @@ import { TrashScheduleService } from './services/trash-schedule.service.js';
     AuditModule,
     DataModule,
     PermissionsModule,
+    SchedulesModule,
     BullModule.registerQueue({ name: TRASH_QUEUE }),
   ],
   controllers: [TrashController],

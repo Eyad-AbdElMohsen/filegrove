@@ -4,7 +4,10 @@ import { MAX_FILE_DEPTH } from '../../data/constants/node-limits.constant.js';
 
 @Injectable()
 export class DeleteSubtreesQuery {
-  /** Deletes the nodes and everything inside them. */
+  /**
+   * Deletes the nodes and everything inside them, and leaves the bytes of the
+   * files to the storage cleanup job.
+   */
   async execute(manager: EntityManager, nodeIds: string[]): Promise<void> {
     // One statement, because the parent key is checked when it ends.
     await manager.query(
@@ -17,8 +20,14 @@ export class DeleteSubtreesQuery {
          FROM "subtree"
          JOIN "nodes" "child" ON "child"."parentId" = "subtree"."id"
          WHERE "subtree"."level" < $2
+       ),
+       "deleted" AS (
+         DELETE FROM "nodes"
+         WHERE "id" IN (SELECT "id" FROM "subtree")
+         RETURNING "fileId"
        )
-       DELETE FROM "nodes" WHERE "id" IN (SELECT "id" FROM "subtree")`,
+       INSERT INTO "storageDeletions" ("fileId")
+       SELECT "fileId" FROM "deleted" WHERE "fileId" IS NOT NULL`,
       [nodeIds, MAX_FILE_DEPTH],
     );
   }

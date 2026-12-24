@@ -101,8 +101,8 @@ describe('Folders', () => {
       await client.createFolder('z', folder.id);
       await app.get(DataSource).query(
         `INSERT INTO "nodes"
-           ("treeOwnerId", "ownerId", "parentId", "containerId", "type", "name", "depth")
-         SELECT $1, $1, $2, $2, 'file', "name", 2
+           ("treeOwnerId", "ownerId", "parentId", "containerId", "type", "name", "depth", "fileId", "mimeType", "sizeBytes")
+         SELECT $1, $1, $2, $2, 'file', "name", 2, gen_random_uuid(), 'text/plain', 1
          FROM unnest(ARRAY['b', 'a']) AS "name"`,
         [folder.ownerId, folder.id],
       );

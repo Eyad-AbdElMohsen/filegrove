@@ -3,21 +3,23 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
-  PrimaryGeneratedColumn,
-  Unique,
+  PrimaryColumn,
 } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { User } from '../../../users/entities/user.entity.js';
 
-/** A file on its way to storage. It is not in the tree yet. */
+/** A file on its way to storage. It holds space, but is not in the tree yet. */
 @Entity('uploads')
-@Unique('UQ_uploads_storageKey', ['storageKey'])
+@Index('IDX_uploads_userId', ['userId'])
+@Index('IDX_uploads_expiresAt', ['expiresAt'])
 @Check('CHK_uploads_sizeBytes', `"sizeBytes" >= 0`)
 @Check('CHK_uploads_partSizeBytes', `"partSizeBytes" > 0`)
 export class Upload {
-  @PrimaryGeneratedColumn('uuid', { primaryKeyConstraintName: 'PK_uploads' })
+  /** Becomes the file id, so it also names the bytes in storage. */
+  @PrimaryColumn({ type: 'uuid', primaryKeyConstraintName: 'PK_uploads' })
   id: string;
 
   /** The uploader, who will own the file. */
@@ -51,9 +53,6 @@ export class Upload {
   /** The size of every part but the last. */
   @Column({ type: 'bigint' })
   partSizeBytes: number;
-
-  @Column({ type: 'text' })
-  storageKey: string;
 
   @Column({ type: 'text' })
   storageUploadId: string;
