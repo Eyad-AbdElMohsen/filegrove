@@ -101,6 +101,40 @@ describe('Previewing', () => {
     expect(dialog).not.toBeInTheDocument();
   });
 
+  it('leaves nothing selected, so new files can be added after it', async () => {
+    await openFile('sea.png');
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(await screen.findByRole('button', { name: 'Upload' })).toBeVisible();
+    expect(screen.queryByText('1 selected')).not.toBeInTheDocument();
+    expect(screen.getByRole('row', { name: 'sea.png' })).toHaveFocus();
+  });
+
+  it('keeps the focus when it was opened from the bar of the selection', async () => {
+    await openFile('sea.png');
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('row', { name: 'sea.png' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Actions for the selection' }),
+    );
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Open' }));
+    await screen.findByRole('dialog', { name: 'sea.png' });
+
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(
+        screen
+          .getByRole('region', { name: 'Files' })
+          .contains(document.activeElement),
+      ).toBe(true);
+    });
+    // This selection was made on purpose.
+    expect(screen.getByText('1 selected')).toBeVisible();
+  });
+
   it('gets a new URL when the browser could not load the file', async () => {
     const dialog = await openFile('sea.png');
 

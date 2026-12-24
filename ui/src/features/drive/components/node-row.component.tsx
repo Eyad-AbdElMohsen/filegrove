@@ -16,6 +16,7 @@ export function NodeRow({
   columns,
   node,
   onAction,
+  onOpen,
   userId,
 }: {
   columns: NodeColumn[];
@@ -24,6 +25,7 @@ export function NodeRow({
     action: NodeAction,
     nodes: Schemas['NodeViewResponseDto'][],
   ) => void;
+  onOpen: (node: Schemas['NodeViewResponseDto']) => void;
   userId: string;
 }): ReactElement {
   const { messages } = useFilegrove();
@@ -35,7 +37,7 @@ export function NodeRow({
       onAction={
         getNodeActions([node]).includes('open')
           ? () => {
-              onAction('open', [node]);
+              onOpen(node);
             }
           : undefined
       }

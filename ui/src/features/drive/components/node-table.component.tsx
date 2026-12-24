@@ -16,6 +16,7 @@ import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Checkbox } from '../../../common/components/checkbox.component.js';
 import { useElementWidth } from '../../../common/hooks/use-element-width.hook.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
+import { useLatestCallback } from '../../../common/hooks/use-latest-callback.hook.js';
 import { remToPixels } from '../../../common/utilities/rem-to-pixels.utility.js';
 import { NodeTableLayout } from '../layouts/node-table.layout.js';
 import { useRowDrag } from '../hooks/use-row-drag.hook.js';
@@ -64,6 +65,20 @@ export function NodeTable({
   const [isTouch, setIsTouch] = useState(false);
   // On a touch screen, a long press starts a selection and not a drag.
   const dragAndDropHooks = useRowDrag(nodes, drag, isTouch);
+
+  /**
+   * A double click also selects. After the preview, that would still hide the
+   * buttons that add new items.
+   */
+  const openRow = useLatestCallback(
+    (node: Schemas['NodeViewResponseDto']): void => {
+      if (selectedIds.size === 1) {
+        onSelect(new Set());
+      }
+
+      onAction('open', [node]);
+    },
+  );
 
   return (
     <div
@@ -126,7 +141,7 @@ export function NodeTable({
             renderEmptyState={() => <p className={styles.empty}>{emptyText}</p>}
           >
             <Collection
-              dependencies={[columns, onAction, userId]}
+              dependencies={[columns, onAction, openRow, userId]}
               items={nodes}
             >
               {(node) => (
@@ -134,6 +149,7 @@ export function NodeTable({
                   columns={columns}
                   node={node}
                   onAction={onAction}
+                  onOpen={openRow}
                   userId={userId}
                 />
               )}
