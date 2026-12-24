@@ -1,0 +1,58 @@
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import type { Response, Test } from 'supertest';
+import type { App } from 'supertest/types.js';
+import type { NodeResponseDto } from '../../src/modules/files/nodes/dtos/node-response.dto.js';
+
+/** Calls the files API as one user. */
+export class FilesClient {
+  constructor(
+    private readonly app: INestApplication<App>,
+    private readonly token: string,
+  ) {}
+
+  get(path: string): Test {
+    return this.authorize(request(this.app.getHttpServer()).get(`/v1${path}`));
+  }
+
+  post(path: string, body: object): Test {
+    return this.authorize(
+      request(this.app.getHttpServer()).post(`/v1${path}`),
+    ).send(body);
+  }
+
+  rename(nodeId: string, name: string): Test {
+    return this.authorize(
+      request(this.app.getHttpServer()).patch(`/v1/nodes/${nodeId}`),
+    ).send({ name });
+  }
+
+  move(nodeIds: string[], destinationId: string | null): Test {
+    return this.post('/nodes/move', { nodeIds, destinationId });
+  }
+
+  async createFolder(
+    name: string,
+    parentId?: string | null,
+  ): Promise<NodeResponseDto> {
+    const response = await this.post('/folders', { name, parentId }).expect(
+      201,
+    );
+
+    return response.body as NodeResponseDto;
+  }
+
+  async listNames(folderId: string | null): Promise<string[]> {
+    const response: Response = await this.get(
+      folderId ? `/nodes/${folderId}/children` : '/nodes?section=myFiles',
+    ).expect(200);
+
+    return (response.body as { items: NodeResponseDto[] }).items.map(
+      ({ name }) => name,
+    );
+  }
+
+  private authorize(test: Test): Test {
+    return test.set('Authorization', `Bearer ${this.token}`);
+  }
+}

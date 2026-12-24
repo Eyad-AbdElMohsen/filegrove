@@ -9,5 +9,10 @@ export enum ErrorCode {
   InvalidUserToken = 'INVALID_USER_TOKEN',
   UserNotFound = 'USER_NOT_FOUND',
   UserSuspended = 'USER_SUSPENDED',
+  InvalidCursor = 'INVALID_CURSOR',
+  NodeNotFound = 'NODE_NOT_FOUND',
+  NotAFolder = 'NOT_A_FOLDER',
+  TooDeep = 'TOO_DEEP',
+  MoveIntoItself = 'MOVE_INTO_ITSELF',
   InternalError = 'INTERNAL_ERROR',
 }

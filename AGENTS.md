@@ -34,6 +34,8 @@ test/          tests that need the running app or a real database
 
 Create a folder only when it has a file to hold.
 
+`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/nodes` browses and organizes, and `files/audit` records history.
+
 | Layer      | Does                                                             | Never does                             |
 | ---------- | ---------------------------------------------------------------- | -------------------------------------- |
 | Controller | Accepts a validated DTO, calls one service, returns the response | Business rules, SQL, repository access |
@@ -82,7 +84,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 ## Validation
 
 - Check the shape of input in DTOs with `class-validator`: format, length, range, array size, uniqueness, allowed values. The global pipe rejects unknown fields.
-- Every array in a DTO has a maximum size. Every Filegrove id is validated as a UUID. Only `externalId`, which the host app chooses, is free text.
+- Every array in a DTO has a maximum size. Every Filegrove id is validated with `@IsId()` or `@IsIdList()`. Only `externalId`, which the host app chooses, is free text.
 - Services check only what needs data: permissions, quota, conflicts, current state. Do not repeat a DTO check in a service.
 - Database constraints protect every invariant that must hold under concurrency.
 

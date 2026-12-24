@@ -173,7 +173,7 @@ export default tseslint.config(
           '*.filter.ts': '**/filters/',
           '*.guard.ts': '**/guards/',
           '*.job.ts': '**/jobs/',
-          '*.module.ts': 'src/modules/*/',
+          '*.module.ts': 'src/modules/{*,files/*}/',
           '*.provider.ts': '**/providers/',
           '*.query.ts': '**/queries/',
           '*.service.ts': '**/services/',

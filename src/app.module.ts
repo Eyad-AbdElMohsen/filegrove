@@ -5,6 +5,7 @@ import { createDatabaseOptions } from './config/database/database.config.js';
 import { EnvironmentConfig } from './config/environment/environment.config.js';
 import { validateEnvironment } from './config/environment/validate-environment.utility.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { FilesModule } from './modules/files/files.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 
@@ -18,6 +19,7 @@ import { UsersModule } from './modules/users/users.module.js';
     }),
     AuthModule,
     UsersModule,
+    FilesModule,
     HealthModule,
   ],
 })

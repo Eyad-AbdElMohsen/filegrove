@@ -1,0 +1,96 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { PageQueryDto } from '../../../../common/dtos/page-query.dto.js';
+import { CurrentUser } from '../../../auth/decorators/current-user.decorator.js';
+import type { User } from '../../../users/entities/user.entity.js';
+import { MoveNodesDto } from '../dtos/move-nodes.dto.js';
+import { NodeListResponseDto } from '../dtos/node-list-response.dto.js';
+import { NodePageResponseDto } from '../dtos/node-page-response.dto.js';
+import { NodeParamsDto } from '../dtos/node-params.dto.js';
+import { NodeResponseDto } from '../dtos/node-response.dto.js';
+import { RenameNodeDto } from '../dtos/rename-node.dto.js';
+import { SectionQueryDto } from '../dtos/section-query.dto.js';
+import { BrowseNodesService } from '../services/browse-nodes.service.js';
+import { MoveNodesService } from '../services/move-nodes.service.js';
+import { RenameNodeService } from '../services/rename-node.service.js';
+
+@Controller('nodes')
+@ApiBearerAuth()
+export class NodesController {
+  constructor(
+    private readonly browseNodesService: BrowseNodesService,
+    private readonly renameNodeService: RenameNodeService,
+    private readonly moveNodesService: MoveNodesService,
+  ) {}
+
+  /** Lists a section, folders first and then by name. */
+  @Get()
+  async listSection(
+    @CurrentUser() user: User,
+    @Query() query: SectionQueryDto,
+  ): Promise<NodePageResponseDto> {
+    const page = await this.browseNodesService.listDriveRoot(user.id, query);
+
+    return NodePageResponseDto.fromPage(page);
+  }
+
+  @Get(':nodeId')
+  async getNode(
+    @CurrentUser() user: User,
+    @Param() { nodeId }: NodeParamsDto,
+  ): Promise<NodeResponseDto> {
+    const node = await this.browseNodesService.getNode(user.id, nodeId);
+
+    return NodeResponseDto.fromNode(node);
+  }
+
+  /** Lists what is directly inside a folder. */
+  @Get(':nodeId/children')
+  async listChildren(
+    @CurrentUser() user: User,
+    @Param() { nodeId }: NodeParamsDto,
+    @Query() query: PageQueryDto,
+  ): Promise<NodePageResponseDto> {
+    const page = await this.browseNodesService.listFolder(
+      user.id,
+      nodeId,
+      query,
+    );
+
+    return NodePageResponseDto.fromPage(page);
+  }
+
+  /** Renames a file or folder. A taken name becomes `name (1)`. */
+  @Patch(':nodeId')
+  async rename(
+    @CurrentUser() user: User,
+    @Param() { nodeId }: NodeParamsDto,
+    @Body() { name }: RenameNodeDto,
+  ): Promise<NodeResponseDto> {
+    const node = await this.renameNodeService.rename(user.id, nodeId, name);
+
+    return NodeResponseDto.fromNode(node);
+  }
+
+  /** Moves all the items or none of them. */
+  @Post('move')
+  @HttpCode(HttpStatus.OK)
+  async move(
+    @CurrentUser() user: User,
+    @Body() input: MoveNodesDto,
+  ): Promise<NodeListResponseDto> {
+    const nodes = await this.moveNodesService.move(user.id, input);
+
+    return NodeListResponseDto.fromNodes(nodes);
+  }
+}
