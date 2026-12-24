@@ -6,8 +6,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { NodePageResponseDto } from '../../src/modules/files/nodes/dtos/node-page-response.dto.js';
 import { countQueries } from '../utilities/count-queries.utility.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';
-import { createUserToken } from '../utilities/create-user-token.utility.js';
-import { FilesClient } from '../utilities/files-client.utility.js';
+import { createFilesClient } from '../utilities/create-files-client.utility.js';
+import type { FilesClient } from '../utilities/files-client.utility.js';
 
 describe('Folders', () => {
   let app: INestApplication<App>;
@@ -22,7 +22,7 @@ describe('Folders', () => {
   });
 
   beforeEach(async () => {
-    client = new FilesClient(app, await createUserToken(app));
+    client = await createFilesClient(app);
   });
 
   describe('create', () => {
@@ -194,7 +194,7 @@ describe('Folders', () => {
 
   it('hides everything from other users', async () => {
     const folder = await client.createFolder('Work');
-    const other = new FilesClient(app, await createUserToken(app));
+    const other = await createFilesClient(app);
 
     const responses = await Promise.all([
       other.get(`/nodes/${folder.id}`),

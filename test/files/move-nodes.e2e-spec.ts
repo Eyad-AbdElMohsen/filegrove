@@ -6,8 +6,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { countQueries } from '../utilities/count-queries.utility.js';
 import { createFolderChain } from '../utilities/create-folder-chain.utility.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';
-import { createUserToken } from '../utilities/create-user-token.utility.js';
-import { FilesClient } from '../utilities/files-client.utility.js';
+import { createFilesClient } from '../utilities/create-files-client.utility.js';
+import type { FilesClient } from '../utilities/files-client.utility.js';
 
 const MAX_FOLDER_DEPTH = 31;
 
@@ -26,7 +26,7 @@ describe('Move', () => {
   });
 
   beforeEach(async () => {
-    client = new FilesClient(app, await createUserToken(app));
+    client = await createFilesClient(app);
   });
 
   async function findDepth(nodeId: string): Promise<number | undefined> {

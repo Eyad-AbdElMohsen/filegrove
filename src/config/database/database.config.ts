@@ -1,21 +1,24 @@
 import type { DataSourceOptions } from 'typeorm';
 import { AuditEvent } from '../../modules/files/audit/entities/audit-event.entity.js';
 import { Node } from '../../modules/files/data/entities/node.entity.js';
+import { NodeGrant } from '../../modules/files/permissions/entities/node-grant.entity.js';
 import { User } from '../../modules/users/entities/user.entity.js';
 import { CreateUsers1798102800000 } from './migrations/1798102800000-create-users.migration.js';
 import { CreateNodes1798106400000 } from './migrations/1798106400000-create-nodes.migration.js';
 import { CreateAuditEvents1798106460000 } from './migrations/1798106460000-create-audit-events.migration.js';
+import { CreateNodeGrants1798110000000 } from './migrations/1798110000000-create-node-grants.migration.js';
 
 export function createDatabaseOptions(url: string): DataSourceOptions {
   return {
     type: 'postgres',
     url,
     synchronize: false,
-    entities: [User, Node, AuditEvent],
+    entities: [User, Node, NodeGrant, AuditEvent],
     migrations: [
       CreateUsers1798102800000,
       CreateNodes1798106400000,
       CreateAuditEvents1798106460000,
+      CreateNodeGrants1798110000000,
     ],
     migrationsTransactionMode: 'each',
     // Makes ids with gen_random_uuid(), which PostgreSQL has built in.

@@ -9,6 +9,7 @@ export class FilesClient {
   constructor(
     private readonly app: INestApplication<App>,
     private readonly token: string,
+    readonly externalId: string,
   ) {}
 
   get(path: string): Test {
@@ -29,6 +30,26 @@ export class FilesClient {
 
   move(nodeIds: string[], destinationId: string | null): Test {
     return this.post('/nodes/move', { nodeIds, destinationId });
+  }
+
+  group(name: string, nodeIds: string[]): Test {
+    return this.post('/nodes/group', { name, nodeIds });
+  }
+
+  setGrant(nodeId: string, externalId: string, role: string): Test {
+    return this.authorize(
+      request(this.app.getHttpServer()).put(
+        `/v1/nodes/${nodeId}/grants/${externalId}`,
+      ),
+    ).send({ role });
+  }
+
+  removeGrant(nodeId: string, externalId: string): Test {
+    return this.authorize(
+      request(this.app.getHttpServer()).delete(
+        `/v1/nodes/${nodeId}/grants/${externalId}`,
+      ),
+    );
   }
 
   async createFolder(

@@ -4,7 +4,8 @@ import { AuditAction } from '../../audit/enums/audit-action.enum.js';
 import { AuditService } from '../../audit/services/audit.service.js';
 import type { Node } from '../../data/entities/node.entity.js';
 import { LockDriveQuery } from '../../data/queries/lock-drive.query.js';
-import { NodeLookupService } from './node-lookup.service.js';
+import { NodeRole } from '../../permissions/enums/node-role.enum.js';
+import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import { NodeNamesService } from './node-names.service.js';
 
 @Injectable()
@@ -12,19 +13,20 @@ export class RenameNodeService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly lockDriveQuery: LockDriveQuery,
-    private readonly nodeLookupService: NodeLookupService,
+    private readonly nodeAccessService: NodeAccessService,
     private readonly nodeNamesService: NodeNamesService,
     private readonly auditService: AuditService,
   ) {}
 
   rename(userId: string, nodeId: string, wantedName: string): Promise<Node> {
     return this.dataSource.transaction(async (manager) => {
-      await this.lockDriveQuery.execute(manager, userId);
+      await this.lockDriveQuery.executeForNode(manager, nodeId);
 
-      const node = await this.nodeLookupService.getNode(
+      const node = await this.nodeAccessService.requireNode(
         manager,
         userId,
         nodeId,
+        NodeRole.Editor,
       );
       const previousName = node.name;
 

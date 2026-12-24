@@ -14,5 +14,11 @@ export enum ErrorCode {
   NotAFolder = 'NOT_A_FOLDER',
   TooDeep = 'TOO_DEEP',
   MoveIntoItself = 'MOVE_INTO_ITSELF',
+  DifferentDrives = 'DIFFERENT_DRIVES',
+  DifferentFolders = 'DIFFERENT_FOLDERS',
+  InsufficientRole = 'INSUFFICIENT_ROLE',
+  OwnerRoleFixed = 'OWNER_ROLE_FIXED',
+  InheritedRole = 'INHERITED_ROLE',
+  GrantNotFound = 'GRANT_NOT_FOUND',
   InternalError = 'INTERNAL_ERROR',
 }

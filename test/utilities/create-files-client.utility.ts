@@ -3,12 +3,14 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { TEST_API_KEY } from '../constants/test-environment.constant.js';
+import { FilesClient } from './files-client.utility.js';
 
-/** Creates a new user and returns a token for them. */
-export async function createUserToken(
+/** Creates a new user and returns a client that acts as them. */
+export async function createFilesClient(
   app: INestApplication<App>,
-): Promise<string> {
-  const path = `/v1/users/${randomUUID()}`;
+): Promise<FilesClient> {
+  const externalId = randomUUID();
+  const path = `/v1/users/${externalId}`;
 
   await request(app.getHttpServer())
     .put(path)
@@ -21,5 +23,7 @@ export async function createUserToken(
     .set('X-API-Key', TEST_API_KEY)
     .expect(201);
 
-  return (response.body as { token: string }).token;
+  const { token } = response.body as { token: string };
+
+  return new FilesClient(app, token, externalId);
 }

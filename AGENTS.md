@@ -34,7 +34,7 @@ test/          tests that need the running app or a real database
 
 Create a folder only when it has a file to hold.
 
-`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/nodes` browses and organizes, and `files/audit` records history.
+`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages who has access, and `files/audit` records history.
 
 | Layer      | Does                                                             | Never does                             |
 | ---------- | ---------------------------------------------------------------- | -------------------------------------- |
@@ -98,6 +98,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Always pass values as parameters. Never build SQL from input.
 - A write that touches more than one row or table runs in one transaction, opened in the service. No storage, Redis or HTTP call happens inside it.
 - Lock order is always: drives sorted by tree owner id, then user quotas sorted by id, then rows. Read state again after waiting for a lock.
+- A read that checks a role and then loads data runs both in one `REPEATABLE READ` transaction.
 - Schema changes go through migrations only. `synchronize` stays off. Never edit a released migration. Name every constraint and index, and give each foreign key an index when it is queried or cascades.
 - A large new query comes with `EXPLAIN (ANALYZE, BUFFERS)` output from a large dataset.
 

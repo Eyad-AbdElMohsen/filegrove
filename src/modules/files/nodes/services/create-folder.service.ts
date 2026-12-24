@@ -9,8 +9,9 @@ import { MAX_FOLDER_DEPTH } from '../../data/constants/node-limits.constant.js';
 import { Node } from '../../data/entities/node.entity.js';
 import { NodeType } from '../../data/enums/node-type.enum.js';
 import { LockDriveQuery } from '../../data/queries/lock-drive.query.js';
+import { NodeRole } from '../../permissions/enums/node-role.enum.js';
+import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import type { CreateFolderDto } from '../dtos/create-folder.dto.js';
-import { NodeLookupService } from './node-lookup.service.js';
 import { NodeNamesService } from './node-names.service.js';
 
 @Injectable()
@@ -18,32 +19,46 @@ export class CreateFolderService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly lockDriveQuery: LockDriveQuery,
-    private readonly nodeLookupService: NodeLookupService,
+    private readonly nodeAccessService: NodeAccessService,
     private readonly nodeNamesService: NodeNamesService,
     private readonly auditService: AuditService,
   ) {}
 
   create(userId: string, input: CreateFolderDto): Promise<Node> {
     return this.dataSource.transaction(async (manager) => {
-      await this.lockDriveQuery.execute(manager, userId);
+      if (input.parentId) {
+        await this.lockDriveQuery.executeForNode(manager, input.parentId);
+      } else {
+        await this.lockDriveQuery.execute(manager, userId);
+      }
 
-      const parent = input.parentId
-        ? await this.nodeLookupService.getFolder(
-            manager,
-            userId,
-            input.parentId,
-          )
-        : null;
-      const folder = await this.insert(manager, userId, input.name, parent);
-
-      await this.auditService.record(manager, {
-        action: AuditAction.FolderCreated,
-        actorId: userId,
-        nodeIds: [folder.id],
-      });
-
-      return folder;
+      return this.createInTransaction(manager, userId, input);
     });
+  }
+
+  /** The caller must hold the drive lock. */
+  async createInTransaction(
+    manager: EntityManager,
+    userId: string,
+    { name, parentId }: CreateFolderDto,
+  ): Promise<Node> {
+    const parent = parentId
+      ? await this.nodeAccessService.requireFolder(
+          manager,
+          userId,
+          parentId,
+          NodeRole.Editor,
+        )
+      : null;
+    const folder = await this.insert(manager, userId, name, parent);
+
+    await this.auditService.record(manager, {
+      action: AuditAction.FolderCreated,
+      actorId: userId,
+      nodeIds: [folder.id],
+    });
+
+    return folder;
   }
 
   private async insert(
@@ -62,7 +77,10 @@ export class CreateFolderService {
       );
     }
 
-    const location = { treeOwnerId: userId, parentId: parent?.id ?? null };
+    const location = {
+      treeOwnerId: parent?.treeOwnerId ?? userId,
+      parentId: parent?.id ?? null,
+    };
     const [name] = await this.nodeNamesService.findAvailableNames(
       manager,
       location,

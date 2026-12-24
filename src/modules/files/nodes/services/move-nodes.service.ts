@@ -7,116 +7,97 @@ import { AuditAction } from '../../audit/enums/audit-action.enum.js';
 import { AuditService } from '../../audit/services/audit.service.js';
 import type { Node } from '../../data/entities/node.entity.js';
 import { LockDriveQuery } from '../../data/queries/lock-drive.query.js';
-import { NodeAncestorIdsQuery } from '../../data/queries/node-ancestor-ids.query.js';
-import { PlaceNodesQuery } from '../../data/queries/place-nodes.query.js';
-import { UpdateSubtreeDepthsQuery } from '../../data/queries/update-subtree-depths.query.js';
+import { NodeRole } from '../../permissions/enums/node-role.enum.js';
+import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import type { MoveNodesDto } from '../dtos/move-nodes.dto.js';
-import { NodeLookupService } from './node-lookup.service.js';
-import { NodeNamesService } from './node-names.service.js';
+import { MovePermissionsService } from './move-permissions.service.js';
+import { PlaceNodesService } from './place-nodes.service.js';
 
 @Injectable()
 export class MoveNodesService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly lockDriveQuery: LockDriveQuery,
-    private readonly nodeAncestorIdsQuery: NodeAncestorIdsQuery,
-    private readonly placeNodesQuery: PlaceNodesQuery,
-    private readonly updateSubtreeDepthsQuery: UpdateSubtreeDepthsQuery,
-    private readonly nodeLookupService: NodeLookupService,
-    private readonly nodeNamesService: NodeNamesService,
+    private readonly nodeAccessService: NodeAccessService,
+    private readonly movePermissionsService: MovePermissionsService,
+    private readonly placeNodesService: PlaceNodesService,
     private readonly auditService: AuditService,
   ) {}
 
   /** Moves every node or none, and returns them as they are afterwards. */
   move(userId: string, input: MoveNodesDto): Promise<Node[]> {
-    const { nodeIds, destinationId } = input;
-
     return this.dataSource.transaction(async (manager) => {
-      await this.lockDriveQuery.execute(manager, userId);
+      const [firstNodeId = ''] = input.nodeIds;
+      await this.lockDriveQuery.executeForNode(manager, firstNodeId);
 
-      const nodes = await this.nodeLookupService.getNodes(
-        manager,
-        userId,
-        nodeIds,
-      );
-      const destination = destinationId
-        ? await this.nodeLookupService.getFolder(manager, userId, destinationId)
-        : null;
-      // Nodes that are already there keep their names.
-      const movingNodes = nodes.filter(
-        ({ parentId }) => parentId !== destinationId,
-      );
-
-      if (movingNodes.length === 0) {
-        return nodes;
-      }
-
-      await this.assertNotInsideMovedNode(manager, destination, movingNodes);
-      await this.place(manager, userId, destination, movingNodes);
-      await this.auditService.record(manager, {
-        action: AuditAction.NodesMoved,
-        actorId: userId,
-        nodeIds: movingNodes.map(({ id }) => id),
-        metadata: { destinationId },
-      });
-
-      return this.nodeLookupService.getNodes(manager, userId, nodeIds);
+      return this.moveInTransaction(manager, userId, input);
     });
   }
 
-  private async assertNotInsideMovedNode(
-    manager: EntityManager,
-    destination: Node | null,
-    movingNodes: Node[],
-  ): Promise<void> {
-    if (!destination) {
-      return;
-    }
-
-    const destinationPath = new Set(
-      await this.nodeAncestorIdsQuery.execute(manager, destination.id),
-    );
-
-    if (movingNodes.some(({ id }) => destinationPath.has(id))) {
-      throw new AppException(
-        HttpStatus.CONFLICT,
-        ErrorCode.MoveIntoItself,
-        'A folder cannot move into itself or a folder inside it.',
-      );
-    }
-  }
-
-  private async place(
+  /** The caller must hold the lock of the drive the nodes live in. */
+  async moveInTransaction(
     manager: EntityManager,
     userId: string,
-    destination: Node | null,
-    movingNodes: Node[],
-  ): Promise<void> {
-    const parentId = destination?.id ?? null;
-    const names = await this.nodeNamesService.findAvailableNames(
+    { nodeIds, destinationId }: MoveNodesDto,
+  ): Promise<Node[]> {
+    const nodes = await this.nodeAccessService.requireNodes(
       manager,
-      { treeOwnerId: userId, parentId },
-      movingNodes,
+      userId,
+      nodeIds,
+      NodeRole.Editor,
     );
-    const placements = movingNodes.map(({ id, name }, index) => ({
-      id,
-      name: names[index] ?? name,
-    }));
+    const destination = destinationId
+      ? await this.nodeAccessService.requireFolder(
+          manager,
+          userId,
+          destinationId,
+          NodeRole.Editor,
+        )
+      : null;
 
-    await this.placeNodesQuery.execute(manager, parentId, placements);
+    this.assertOneDrive(destination ? [...nodes, destination] : nodes);
 
-    const fits = await this.updateSubtreeDepthsQuery.execute(
+    await this.movePermissionsService.assertCanMove(
       manager,
-      movingNodes.map(({ id }) => id),
-      (destination?.depth ?? 0) + 1,
+      userId,
+      nodes,
+      destination,
     );
 
-    // The exception also rolls back the new parents.
-    if (!fits) {
+    // Nodes that are already there keep their names.
+    const movingNodes = nodes.filter(
+      ({ parentId }) => parentId !== destinationId,
+    );
+
+    if (movingNodes.length === 0) {
+      return nodes;
+    }
+
+    await this.placeNodesService.place(manager, movingNodes, destination);
+    await this.auditService.record(manager, {
+      action: AuditAction.NodesMoved,
+      actorId: userId,
+      nodeIds: movingNodes.map(({ id }) => id),
+      metadata: { destinationId },
+    });
+
+    // A viewer role is enough, because the new folder may give a lower role.
+    return this.nodeAccessService.requireNodes(
+      manager,
+      userId,
+      nodeIds,
+      NodeRole.Viewer,
+    );
+  }
+
+  private assertOneDrive(nodes: Node[]): void {
+    const treeOwnerIds = new Set(nodes.map(({ treeOwnerId }) => treeOwnerId));
+
+    if (treeOwnerIds.size > 1) {
       throw new AppException(
         HttpStatus.CONFLICT,
-        ErrorCode.TooDeep,
-        'The move would nest folders too deep.',
+        ErrorCode.DifferentDrives,
+        "Items cannot move to another user's drive.",
       );
     }
   }

@@ -1,0 +1,155 @@
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import type { EntityManager } from 'typeorm';
+import { ErrorCode } from '../../../../common/enums/error-code.enum.js';
+import { AppException } from '../../../../common/exceptions/app.exception.js';
+import type { User } from '../../../users/entities/user.entity.js';
+import { UsersService } from '../../../users/services/users.service.js';
+import { AuditAction } from '../../audit/enums/audit-action.enum.js';
+import { AuditService } from '../../audit/services/audit.service.js';
+import { LockDriveQuery } from '../../data/queries/lock-drive.query.js';
+import { NodeGrant } from '../../permissions/entities/node-grant.entity.js';
+import { NodeRole } from '../../permissions/enums/node-role.enum.js';
+import { NodeAccessQuery } from '../../permissions/queries/node-access.query.js';
+import { NodeAccessService } from '../../permissions/services/node-access.service.js';
+import type { NodeAccess } from '../../permissions/types/node-access.type.js';
+import type { GrantParamsDto } from '../dtos/grant-params.dto.js';
+
+@Injectable()
+export class GrantsService {
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly lockDriveQuery: LockDriveQuery,
+    private readonly nodeAccessService: NodeAccessService,
+    private readonly nodeAccessQuery: NodeAccessQuery,
+    private readonly usersService: UsersService,
+    private readonly auditService: AuditService,
+  ) {}
+
+  /** Gives a user a direct role, or changes the one they have. */
+  set(
+    actor: User,
+    { nodeId, externalId }: GrantParamsDto,
+    role: NodeRole,
+  ): Promise<NodeAccess | null> {
+    return this.dataSource.transaction(async (manager) => {
+      await this.lockDriveQuery.executeForNode(manager, nodeId);
+      await this.nodeAccessService.requireNode(
+        manager,
+        actor.id,
+        nodeId,
+        NodeRole.Editor,
+      );
+
+      const { id: userId } = await this.usersService.getByExternalId(
+        externalId,
+        manager,
+      );
+      const currentAccess = await this.findAccess(manager, nodeId, userId);
+
+      if (currentAccess?.isFromOwnership) {
+        throw this.createOwnerRoleException();
+      }
+
+      await manager.upsert(NodeGrant, { nodeId, userId, role }, [
+        'nodeId',
+        'userId',
+      ]);
+      await this.auditService.record(manager, {
+        action: AuditAction.GrantSet,
+        actorId: actor.id,
+        nodeIds: [nodeId],
+        metadata: { userId, role, previousRole: currentAccess?.role ?? null },
+      });
+
+      return this.findAccess(manager, nodeId, userId);
+    });
+  }
+
+  /**
+   * Removes a direct role and returns the access that is left, which can come
+   * from a folder above. Users can also remove their own role.
+   */
+  remove(
+    actor: User,
+    { nodeId, externalId }: GrantParamsDto,
+  ): Promise<NodeAccess | null> {
+    const requiredRole =
+      externalId === actor.externalId ? NodeRole.Viewer : NodeRole.Editor;
+
+    return this.dataSource.transaction(async (manager) => {
+      await this.lockDriveQuery.executeForNode(manager, nodeId);
+      await this.nodeAccessService.requireNode(
+        manager,
+        actor.id,
+        nodeId,
+        requiredRole,
+      );
+
+      const { id: userId } = await this.usersService.getByExternalId(
+        externalId,
+        manager,
+      );
+      const grant = await manager.findOneBy(NodeGrant, { nodeId, userId });
+
+      if (!grant) {
+        const access = await this.findAccess(manager, nodeId, userId);
+
+        throw this.createNoDirectRoleException(access);
+      }
+
+      await manager.delete(NodeGrant, { nodeId, userId });
+      await this.auditService.record(manager, {
+        action: AuditAction.GrantRemoved,
+        actorId: actor.id,
+        nodeIds: [nodeId],
+        metadata: { userId, previousRole: grant.role },
+      });
+
+      return this.findAccess(manager, nodeId, userId);
+    });
+  }
+
+  private async findAccess(
+    manager: EntityManager,
+    nodeId: string,
+    userId: string,
+  ): Promise<NodeAccess | null> {
+    const [access] = await this.nodeAccessQuery.findForUser(
+      manager,
+      [nodeId],
+      userId,
+    );
+
+    return access ?? null;
+  }
+
+  private createNoDirectRoleException(access: NodeAccess | null): AppException {
+    if (!access) {
+      return new AppException(
+        HttpStatus.NOT_FOUND,
+        ErrorCode.GrantNotFound,
+        'The user has no role on this item.',
+      );
+    }
+
+    if (access.isFromOwnership) {
+      return this.createOwnerRoleException();
+    }
+
+    return new AppException(
+      HttpStatus.CONFLICT,
+      ErrorCode.InheritedRole,
+      'The role comes from the folder in the details. Remove it there.',
+      [access.sourceNodeId],
+    );
+  }
+
+  private createOwnerRoleException(): AppException {
+    return new AppException(
+      HttpStatus.CONFLICT,
+      ErrorCode.OwnerRoleFixed,
+      'The role of an owner cannot change.',
+    );
+  }
+}
