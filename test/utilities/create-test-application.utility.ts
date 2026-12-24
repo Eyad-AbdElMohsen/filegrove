@@ -1,0 +1,29 @@
+import { Test } from '@nestjs/testing';
+import type { INestApplication, Type } from '@nestjs/common';
+import type { App } from 'supertest/types.js';
+import { inject } from 'vitest';
+import { configureApplication } from '../../src/config/application/application.config.js';
+import '../types/provided-context.type.js';
+
+/** Starts the real app on the test database. */
+export async function createTestApplication(
+  extraControllers: Type[] = [],
+): Promise<INestApplication<App>> {
+  process.env.DATABASE_URL = inject('databaseUrl');
+
+  // AppModule reads the environment when it is imported.
+  const { AppModule } = await import('../../src/app.module.js');
+
+  const testingModule = await Test.createTestingModule({
+    imports: [AppModule],
+    controllers: extraControllers,
+  }).compile();
+
+  const app = testingModule.createNestApplication<INestApplication<App>>({
+    logger: false,
+  });
+
+  configureApplication(app);
+
+  return app.init();
+}
