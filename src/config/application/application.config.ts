@@ -2,6 +2,8 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { NextFunction, Request, Response } from 'express';
+import { KEEP_NO_COPY } from '../../common/constants/http-cache.constant.js';
 import { ErrorResponseDto } from '../../common/dtos/error-response.dto.js';
 import { AppExceptionFilter } from '../../common/filters/app-exception.filter.js';
 import { createValidationException } from '../../common/utilities/create-validation-exception.utility.js';
@@ -15,6 +17,12 @@ export function configureApplication(app: NestExpressApplication): void {
   app.setGlobalPrefix('v1');
 
   app.set('trust proxy', config.get('TRUSTED_PROXY_COUNT', { infer: true }));
+
+  // Answers hold names of files and URLs that open them without a token.
+  app.use((_request: Request, response: Response, next: NextFunction) => {
+    response.setHeader('Cache-Control', KEEP_NO_COPY);
+    next();
+  });
 
   app.enableCors({ origin: config.get('ALLOWED_ORIGINS', { infer: true }) });
 

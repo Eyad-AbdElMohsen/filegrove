@@ -18,6 +18,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from '@nestjs/common';
 import type { OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { KEEP_NO_COPY } from '../../../common/constants/http-cache.constant.js';
 import { createStorageClientOptions } from '../../../config/storage/storage.config.js';
 import type { EnvironmentConfig } from '../../../config/environment/environment.config.js';
 import type { DownloadHeaders } from '../types/download-headers.type.js';
@@ -153,6 +154,7 @@ export class S3StorageProvider
       new GetObjectCommand({
         Bucket: this.bucket,
         Key: key,
+        ResponseCacheControl: KEEP_NO_COPY,
         ResponseContentType: contentType,
         ResponseContentDisposition: contentDisposition,
       }),

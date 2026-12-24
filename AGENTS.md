@@ -143,7 +143,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Storage keys are `files/<fileId>` and `zips/<fileId>` and never change. The tree lives only in the database: S3 has no real folders, so keys that follow it would mean copying every file on a move, and signed URLs would show folder names.
 - Bytes are never deleted inside a request. The transaction that makes them useless adds a row to `storageDeletions`, and a job deletes them.
 - Used space is the sum of `nodes.sizeBytes` by owner plus open uploads. There is no counter to keep in sync. Take space only through `QuotaService`.
-- Files leave storage only through signed URLs from `FileUrlsService`, which decides what a browser may show. The API never sends file bytes itself.
+- Files leave storage only through signed URLs from `FileUrlsService`, which decides what a browser may show. The API never sends file bytes itself. Neither files nor answers of the API may stay in the browser cache.
 - Every upload is multipart, also with one part, so its URLs stop working when it is complete and nobody can overwrite the file.
 - Integration tests start their own PostgreSQL and SeaweedFS containers, so Docker must be running. The files share one database and run in parallel, so every test creates its own users.
 - Background jobs run on BullMQ with its PostgreSQL backend, so there is no Redis. Its tables live in the schema `bullmq` and come from `npm run migration:deploy`.

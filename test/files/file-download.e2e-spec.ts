@@ -98,6 +98,25 @@ describe('File download', () => {
     expect(await getContentType('')).toBe('text/plain');
   });
 
+  it('tells the browser to keep no copy of files and answers', async () => {
+    const response = await ali.get(`/nodes/${file.id}/download`).expect(200);
+    const download = await fetch((response.body as FileUrlResponseDto).url);
+
+    expect(response.headers['cache-control']).toBe('private, no-store');
+    expect(download.headers.get('cache-control')).toBe('private, no-store');
+  });
+
+  it('still sends parts of a file, so videos can jump', async () => {
+    const response = await ali.get(`/nodes/${file.id}/download`).expect(200);
+    const part = await fetch((response.body as FileUrlResponseDto).url, {
+      headers: { Range: 'bytes=1-2' },
+    });
+
+    expect(part.status).toBe(206);
+    expect(part.headers.get('cache-control')).toBe('private, no-store');
+    expect(await part.text()).toHaveLength(2);
+  });
+
   it('needs a file, a role and no trash', async () => {
     await ali.get(`/nodes/${folder.id}/download`).expect(400);
 
