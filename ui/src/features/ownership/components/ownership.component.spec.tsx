@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { delay, http, HttpResponse } from 'msw';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createErrorResponse } from '../../../../test/mocks/create-error-response.js';
 import {
   createFile,
@@ -63,6 +63,10 @@ async function pickAli(dialog: HTMLElement): Promise<void> {
 }
 
 describe('Ownership', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
     offers = { received: [], sent: [] };
     changes = [];
@@ -261,6 +265,44 @@ describe('Ownership', () => {
     expect(
       await screen.findByRole('button', { name: 'Decline: plan.pdf' }),
     ).toBeVisible();
+  });
+
+  it('shows no offers when a refresh fails and there were none', async () => {
+    const onSentOffersFail = vi.fn();
+    renderDrive();
+    await screen.findByRole('row', { name: 'plan.pdf' });
+    mockCore.use(
+      http.get(OFFERS_URL, ({ request }) => {
+        if (request.url.includes('direction=sent')) {
+          onSentOffersFail();
+        }
+
+        return createErrorResponse(400, 'BAD_REQUEST');
+      }),
+    );
+
+    // Comes back to the page after a minute, when the data is old.
+    vi.setSystemTime(Date.now() + 60_000);
+    window.dispatchEvent(new Event('visibilitychange'));
+
+    await expect.poll(() => onSentOffersFail).toHaveBeenCalled();
+    // Nothing on the page tells that the answer has arrived.
+    await delay(100);
+    expect(
+      screen.queryByRole('region', { name: 'Your offers' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('says when the offers cannot be loaded', async () => {
+    mockCore.use(
+      http.get(OFFERS_URL, () => createErrorResponse(400, 'BAD_REQUEST')),
+    );
+    renderDrive();
+
+    const region = await screen.findByRole('region', { name: 'Your offers' });
+
+    expect(within(region).getByRole('alert')).toBeVisible();
+    expect(region).not.toHaveTextContent('You stay the owner');
   });
 
   it('marks the section where an offer waits', async () => {

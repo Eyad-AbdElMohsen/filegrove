@@ -25,7 +25,10 @@ export function Offers({
   const [acceptedOffer, setAcceptedOffer] =
     useState<Schemas['InvitationResponseDto']>();
   const offers = list.data ?? [];
-  const error = answerOffer.error ?? list.error;
+  // The list of items already explains a refresh that fails. Only offers that
+  // may be hidden by a failure need a word here.
+  const loadError = offers.length > 0 || !list.data ? list.error : null;
+  const error = answerOffer.error ?? loadError;
 
   function answer(offerAnswer: OfferAnswer): void {
     if (offerAnswer.answer === 'accept') {
@@ -48,7 +51,9 @@ export function Offers({
       <h3 className={styles.heading} id={headingId}>
         {messages.offers[direction]}
       </h3>
-      <p className={styles.note}>{messages.offerNotes[direction]}</p>
+      {offers.length > 0 && (
+        <p className={styles.note}>{messages.offerNotes[direction]}</p>
+      )}
       <ErrorText error={error} />
       <ul className={styles.list}>
         {offers.map((offer) => (
