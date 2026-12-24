@@ -1,11 +1,18 @@
 import type { Schemas } from '../../../api/types/api-client.type.js';
 
-/** A file for the queue, and the request that starts its upload. */
+/** Core answers the same id with the same upload. */
+export type StartRequest = (
+  requestId: string,
+) => Promise<Schemas['UploadResponseDto']>;
+
+/** A file for the queue. */
 export interface NewUpload {
   action: 'replaceContent' | 'upload';
   file: File;
   fileName: string;
-  start: () => Promise<Schemas['UploadResponseDto']>;
+
+  /** Creates missing folders, and returns the request that starts the upload. */
+  prepare: () => Promise<StartRequest>;
 }
 
 /** What `FileUploadService` tells while it works. */

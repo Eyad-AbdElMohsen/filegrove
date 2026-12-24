@@ -1,4 +1,6 @@
 import { http, HttpResponse } from 'msw';
+import type { Schemas } from '../../src/api/types/api-client.type.js';
+import { createErrorResponse } from './create-error-response.js';
 import { API_URL, mockCore } from './mock-core.js';
 import { STORAGE_URL } from './storage-url.constant.js';
 
@@ -17,6 +19,20 @@ export function answerStart(partCount: number): Response {
     expiresAt: '2026-01-05T10:00:00.000Z',
     parts: [1, 2].slice(0, partCount).map(signPart),
   });
+}
+
+/** Refuses only the first try. */
+export function failComplete(
+  status: number,
+  code: Schemas['ErrorDto']['code'],
+): void {
+  mockCore.use(
+    http.post(
+      `${API_URL}/v1/uploads/:id/complete`,
+      () => createErrorResponse(status, code),
+      { once: true },
+    ),
+  );
 }
 
 /** Takes uploads in parts of four bytes, and writes down what arrives. */

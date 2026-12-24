@@ -118,6 +118,66 @@ test('pauses a large file, and goes on in another place', async ({ page }) => {
   ]);
 });
 
+/** Core starts these uploads, but the browser never hears about them. */
+async function loseStartAnswers(page: Page, count: number): Promise<string[]> {
+  const uploadIds: string[] = [];
+  await page.route(
+    /\/v1\/uploads$/,
+    async (route) => {
+      const response = await route.fetch();
+      const { id } = (await response.json()) as { id: string };
+      uploadIds.push(id);
+      await route.abort('connectionreset');
+    },
+    { times: count },
+  );
+
+  return uploadIds;
+}
+
+test('reserves the space once when the answer to the start is lost', async ({
+  page,
+}) => {
+  const { api, userName } = createUserClient();
+  const folder = await createLocalFiles({ 'plan.txt': 'plan' });
+  await page.goto(`/?user=${userName}`);
+  const lostIds = await loseStartAnswers(page, 1);
+  const answerPromise = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/v1/uploads') &&
+      response.request().method() === 'POST',
+  );
+
+  await chooseFiles(page, ENGLISH.uploadFiles, path.join(folder, 'plan.txt'));
+  const { id } = (await (await answerPromise).json()) as { id: string };
+  await expect(getUploadStatus(page)).toHaveText(ENGLISH.uploadsDone(1));
+
+  expect(lostIds).toEqual([id]);
+  const { data } = await api.GET('/v1/uploads');
+  expect(data?.items).toEqual([]);
+});
+
+test('frees the space of a start without an answer when it is canceled', async ({
+  page,
+}) => {
+  const { api, userName } = createUserClient();
+  const folder = await createLocalFiles({ 'plan.txt': 'plan' });
+  await page.goto(`/?user=${userName}`);
+  // The next repeat comes after ten seconds, so there is time to cancel.
+  const lostIds = await loseStartAnswers(page, 3);
+  await chooseFiles(page, ENGLISH.uploadFiles, path.join(folder, 'plan.txt'));
+  await expect.poll(() => lostIds, { timeout: 20_000 }).toHaveLength(3);
+  expect(new Set(lostIds).size).toBe(1);
+
+  await page
+    .getByRole('button', { name: ENGLISH.cancelUpload('plan.txt') })
+    .click();
+
+  await expect
+    .poll(async () => (await api.GET('/v1/uploads')).data?.items)
+    .toEqual([]);
+});
+
 test('goes on when the network is back', async ({ context, page }) => {
   const { userName } = createUserClient();
   const folder = await createLocalFiles({

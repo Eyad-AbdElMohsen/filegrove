@@ -38,6 +38,7 @@ const MESSAGE_KEYS: Partial<Record<FailureCode, ErrorMessageKey>> = {
   TOO_MANY_DOWNLOADS: 'tooManyDownloads',
   TOO_MANY_ITEMS: 'tooManyItems',
   PREVIEW_NOT_AVAILABLE: 'noPreview',
+  REQUEST_ID_USED: 'uploadLost',
   UPLOAD_INCOMPLETE: 'uploadLost',
   UPLOAD_NOT_FOUND: 'uploadLost',
 };

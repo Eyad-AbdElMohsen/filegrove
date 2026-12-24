@@ -4,6 +4,7 @@ import { createErrorResponse } from '../../../../test/mocks/create-error-respons
 import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
 import {
   answerStart,
+  failComplete,
   mockUploads,
 } from '../../../../test/mocks/mock-uploads.js';
 import { STORAGE_URL } from '../../../../test/mocks/storage-url.constant.js';
@@ -36,6 +37,17 @@ function addFile(content: string, name = 'plan.txt'): void {
 
 function getOnlyItem(): UploadItem | undefined {
   return queue.list.getItems()[0];
+}
+
+function answerStartLater(): void {
+  mockCore.use(
+    http.post(`${API_URL}/v1/uploads`, async () => {
+      requests.push('start');
+      await delay(50);
+
+      return answerStart(1);
+    }),
+  );
 }
 
 async function waitForStatus(status: UploadItem['status']): Promise<void> {
@@ -133,14 +145,7 @@ describe('UploadQueueService', () => {
   });
 
   it('starts only once when it is paused and resumed before core answers', async () => {
-    mockCore.use(
-      http.post(`${API_URL}/v1/uploads`, async () => {
-        requests.push('start');
-        await delay(50);
-
-        return answerStart(1);
-      }),
-    );
+    answerStartLater();
     addFile('a');
     await expect.poll(() => requests).toEqual(['start']);
 
@@ -152,14 +157,7 @@ describe('UploadQueueService', () => {
   });
 
   it('frees the space of an upload that is canceled before core answers', async () => {
-    mockCore.use(
-      http.post(`${API_URL}/v1/uploads`, async () => {
-        requests.push('start');
-        await delay(50);
-
-        return answerStart(1);
-      }),
-    );
+    answerStartLater();
     addFile('a');
     await expect.poll(() => requests).toEqual(['start']);
 
@@ -170,11 +168,7 @@ describe('UploadQueueService', () => {
   });
 
   it('frees the space of an upload that cannot be tried again', async () => {
-    mockCore.use(
-      http.post(`${API_URL}/v1/uploads/:id/complete`, () =>
-        createErrorResponse(409, 'CHANGED_MEANWHILE'),
-      ),
-    );
+    failComplete(409, 'CHANGED_MEANWHILE');
     addFile('a');
     await waitForStatus('failed');
 
@@ -182,13 +176,7 @@ describe('UploadQueueService', () => {
   });
 
   it('starts from the beginning when core has lost the upload', async () => {
-    mockCore.use(
-      http.post(
-        `${API_URL}/v1/uploads/:id/complete`,
-        () => createErrorResponse(404, 'UPLOAD_NOT_FOUND'),
-        { once: true },
-      ),
-    );
+    failComplete(404, 'UPLOAD_NOT_FOUND');
     addFile('a');
     await waitForStatus('failed');
 
@@ -205,20 +193,48 @@ describe('UploadQueueService', () => {
     ]);
   });
 
-  it('does not start twice by itself, because core may have started it', async () => {
+  it('sends everything again when a broken upload could not be freed', async () => {
+    failComplete(409, 'UPLOAD_INCOMPLETE');
     mockCore.use(
-      http.post(`${API_URL}/v1/uploads`, () => {
-        requests.push('start');
+      http.delete(
+        `${API_URL}/v1/uploads/:id`,
+        () => {
+          requests.push('failed discard');
 
-        return HttpResponse.error();
-      }),
+          return createErrorResponse(429, 'TOO_MANY_REQUESTS');
+        },
+        { once: true },
+      ),
     );
     addFile('a');
-
     await waitForStatus('failed');
 
-    expect(requests).toEqual(['start']);
-    expect(onFailure).toHaveBeenCalledOnce();
+    queue.resume('1');
+    await waitForStatus('done');
+
+    expect(requests).toEqual([
+      'start plan.txt in null',
+      'part-1 a',
+      'failed discard',
+      'part-1 a',
+      'complete',
+    ]);
+  });
+
+  it('frees the space of a start without an answer when it is canceled', async () => {
+    mockCore.use(
+      http.post(`${API_URL}/v1/uploads`, () => HttpResponse.error()),
+    );
+    addFile('a');
+    await waitForStatus('failed');
+    mockCore.resetHandlers();
+    mockUploads(requests);
+
+    queue.remove('1');
+
+    await expect
+      .poll(() => requests)
+      .toEqual(['start plan.txt in null', 'discard']);
   });
 
   it('goes on when the network is back', async () => {

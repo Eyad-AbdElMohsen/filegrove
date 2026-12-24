@@ -198,7 +198,12 @@ describe('Uploading', () => {
     expect(await screen.findByText('1 file uploaded')).toBeVisible();
     expect(dialog).not.toBeInTheDocument();
     expect(bodies).toEqual([
-      { fileId: 'old-content', mimeType: 'text/plain', sizeBytes: 3 },
+      {
+        fileId: 'old-content',
+        mimeType: 'text/plain',
+        requestId: expect.any(String) as string,
+        sizeBytes: 3,
+      },
     ]);
   });
 

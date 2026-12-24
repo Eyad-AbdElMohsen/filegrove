@@ -8,16 +8,22 @@ import { getData } from '../../../api/utilities/get-data.utility.js';
 import { MAX_SIGNED_PARTS_PER_REQUEST } from '../constants/upload.constant.js';
 import type { FilegroveChange } from '../../../types/filegrove-change.type.js';
 import type { NewUpload, UploadProgress } from '../types/new-upload.type.js';
-import { isTemporaryFailure } from '../utilities/is-temporary-failure.utility.js';
 import { retry } from './retry.service.js';
 import { sendPart } from './send-part.service.js';
+import { UploadStartService } from './upload-start.service.js';
 
 /** Core or the storage no longer has what was sent. */
-const LOST_CODES: FailureCode[] = ['UPLOAD_INCOMPLETE', 'UPLOAD_NOT_FOUND'];
+const LOST_CODES: FailureCode[] = [
+  'REQUEST_ID_USED',
+  'UPLOAD_INCOMPLETE',
+  'UPLOAD_NOT_FOUND',
+];
 
 /** Uploads one file, and remembers how far it came. */
 export class FileUploadService {
   private upload: Schemas['UploadResponseDto'] | null = null;
+
+  private readonly uploadStart: UploadStartService;
 
   private partUrls = new Map<number, string>();
 
@@ -26,7 +32,9 @@ export class FileUploadService {
   constructor(
     private readonly api: ApiClient,
     private readonly newUpload: NewUpload,
-  ) {}
+  ) {
+    this.uploadStart = new UploadStartService(newUpload);
+  }
 
   /** The id at core. Null before the start and after the end. */
   get uploadId(): string | null {
@@ -42,19 +50,16 @@ export class FileUploadService {
     progress: UploadProgress,
   ): Promise<FilegroveChange> {
     try {
-      const upload = this.upload ?? (await this.start());
+      const upload = this.upload ?? (await this.start(signal));
       await this.sendParts(upload, signal, progress);
       progress.onAllSent();
 
       return await retry(() => this.complete(upload), signal);
     } catch (error) {
-      if (
-        error instanceof FilegroveApiError &&
-        LOST_CODES.includes(error.code)
-      ) {
+      if (isLost(error)) {
         // The next run starts from the beginning.
+        this.sentPartCount = 0;
         await this.discard().catch(() => undefined);
-        this.upload = null;
         progress.onSend(0);
       }
 
@@ -62,34 +67,31 @@ export class FileUploadService {
     }
   }
 
-  /** Frees the space that core keeps for the file. Fails without a network. */
+  /** Frees the space that core keeps for the file. Can be tried again. */
   async discard(): Promise<void> {
-    if (!this.upload) {
-      return;
-    }
-
     try {
-      await this.api.DELETE('/v1/uploads/{uploadId}', {
-        params: { path: { uploadId: this.upload.id } },
-      });
+      this.upload ??= await this.uploadStart.recover();
+
+      if (this.upload) {
+        await this.api.DELETE('/v1/uploads/{uploadId}', {
+          params: { path: { uploadId: this.upload.id } },
+        });
+      }
     } catch (error) {
-      if (isTemporaryFailure(error)) {
+      if (!isLost(error)) {
         throw error;
       }
-      // Otherwise core no longer has it.
     }
 
     this.upload = null;
+    this.partUrls.clear();
+    this.uploadStart.reset();
   }
 
-  /**
-   * Has no signal and no other try. Without the answer, nobody would know the
-   * upload that core has started, and it would keep its space.
-   */
-  private async start(): Promise<Schemas['UploadResponseDto']> {
-    this.upload = await this.newUpload.start();
-    this.sentPartCount = 0;
-    this.partUrls.clear();
+  private async start(
+    signal: AbortSignal,
+  ): Promise<Schemas['UploadResponseDto']> {
+    this.upload = await this.uploadStart.start(signal);
     this.rememberUrls(this.upload.parts);
 
     return this.upload;
@@ -202,6 +204,10 @@ export class FileUploadService {
 
     return { action: this.newUpload.action, nodeIds: [id] };
   }
+}
+
+function isLost(error: unknown): boolean {
+  return error instanceof FilegroveApiError && LOST_CODES.includes(error.code);
 }
 
 /**

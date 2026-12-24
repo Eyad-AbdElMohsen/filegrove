@@ -821,7 +821,7 @@ export interface components {
              * @description Stays the same between releases, so clients can act on it.
              * @enum {string}
              */
-            code: "BAD_REQUEST" | "VALIDATION_FAILED" | "PAYLOAD_TOO_LARGE" | "TOO_MANY_REQUESTS" | "NOT_FOUND" | "SERVICE_UNAVAILABLE" | "INVALID_API_KEY" | "INVALID_USER_TOKEN" | "USER_NOT_FOUND" | "USER_SUSPENDED" | "INVALID_CURSOR" | "NODE_NOT_FOUND" | "NOT_A_FOLDER" | "PREVIEW_NOT_AVAILABLE" | "DOWNLOAD_NOT_ALLOWED" | "DOWNLOAD_NOT_FOUND" | "TOO_MANY_DOWNLOADS" | "TOO_MANY_ITEMS" | "NOT_A_FILE" | "TOO_DEEP" | "MOVE_INTO_ITSELF" | "DIFFERENT_DRIVES" | "DIFFERENT_FOLDERS" | "INSUFFICIENT_ROLE" | "OWNER_ROLE_FIXED" | "INHERITED_ROLE" | "GRANT_NOT_FOUND" | "CHANGED_MEANWHILE" | "IN_TRASH" | "NOT_IN_TRASH" | "PARENT_IN_TRASH" | "OWN_ITEM" | "UPLOAD_NOT_FOUND" | "PART_NOT_FOUND" | "UPLOAD_INCOMPLETE" | "FILE_TOO_LARGE" | "FILE_TYPE_NOT_ALLOWED" | "QUOTA_EXCEEDED" | "SHARE_LINK_NOT_FOUND" | "PASSWORD_REQUIRED" | "WRONG_PASSWORD" | "INVALID_VISITOR_TOKEN" | "ALREADY_OWNER" | "INVITATION_PENDING" | "INVITATION_NOT_FOUND" | "INTERNAL_ERROR";
+            code: "BAD_REQUEST" | "VALIDATION_FAILED" | "PAYLOAD_TOO_LARGE" | "TOO_MANY_REQUESTS" | "NOT_FOUND" | "SERVICE_UNAVAILABLE" | "INVALID_API_KEY" | "INVALID_USER_TOKEN" | "USER_NOT_FOUND" | "USER_SUSPENDED" | "INVALID_CURSOR" | "NODE_NOT_FOUND" | "NOT_A_FOLDER" | "PREVIEW_NOT_AVAILABLE" | "DOWNLOAD_NOT_ALLOWED" | "DOWNLOAD_NOT_FOUND" | "TOO_MANY_DOWNLOADS" | "TOO_MANY_ITEMS" | "NOT_A_FILE" | "TOO_DEEP" | "MOVE_INTO_ITSELF" | "DIFFERENT_DRIVES" | "DIFFERENT_FOLDERS" | "INSUFFICIENT_ROLE" | "OWNER_ROLE_FIXED" | "INHERITED_ROLE" | "GRANT_NOT_FOUND" | "CHANGED_MEANWHILE" | "IN_TRASH" | "NOT_IN_TRASH" | "PARENT_IN_TRASH" | "OWN_ITEM" | "UPLOAD_NOT_FOUND" | "PART_NOT_FOUND" | "UPLOAD_INCOMPLETE" | "REQUEST_ID_USED" | "FILE_TOO_LARGE" | "FILE_TYPE_NOT_ALLOWED" | "QUOTA_EXCEEDED" | "SHARE_LINK_NOT_FOUND" | "PASSWORD_REQUIRED" | "WRONG_PASSWORD" | "INVALID_VISITOR_TOKEN" | "ALREADY_OWNER" | "INVITATION_PENDING" | "INVITATION_NOT_FOUND" | "INTERNAL_ERROR";
             /** @description For developers. */
             message: string;
             /** @description Fields that are not valid, or ids, depending on the code. */
@@ -1216,6 +1216,11 @@ export interface components {
             mimeType: string;
             /** @description The exact size. Storage accepts nothing else. */
             sizeBytes: number;
+            /**
+             * @description A new UUID for each upload. When no answer arrives, send the same request
+             *     again: it returns the same upload and takes no space twice.
+             */
+            requestId?: string | null;
             /** @description The `fileId` you last saw, so you cannot overwrite a newer change. */
             fileId: string;
         };
@@ -1250,6 +1255,11 @@ export interface components {
             parentId?: string | null;
             /** @description The exact size. Storage accepts nothing else. */
             sizeBytes: number;
+            /**
+             * @description A new UUID for each upload. When no answer arrives, send the same request
+             *     again: it returns the same upload and takes no space twice.
+             */
+            requestId?: string | null;
         };
         OpenUploadResponseDto: {
             id: string;

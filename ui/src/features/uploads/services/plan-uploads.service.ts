@@ -16,8 +16,11 @@ export function planUploads(
     action: 'upload',
     file,
     fileName: file.name,
-    start: async () =>
-      startUpload(api, file, await folders.getFolderId(folderPath)),
+    prepare: async () => {
+      const parentId = await folders.getFolderId(folderPath);
+
+      return (requestId) => startUpload(api, file, parentId, requestId);
+    },
   }));
 }
 
@@ -31,7 +34,10 @@ export function planReplacement(
     action: 'replaceContent',
     file,
     fileName: node.name,
-    start: () => startReplacement(api, file, node),
+    prepare: () =>
+      Promise.resolve((requestId) =>
+        startReplacement(api, file, node, requestId),
+      ),
   };
 }
 
@@ -39,6 +45,7 @@ async function startUpload(
   api: ApiClient,
   { name, size, type }: File,
   parentId: string | null,
+  requestId: string,
 ): Promise<Schemas['UploadResponseDto']> {
   return getData(
     await api.POST('/v1/uploads', {
@@ -46,6 +53,7 @@ async function startUpload(
         fileName: name,
         mimeType: type || UNKNOWN_MIME_TYPE,
         parentId,
+        requestId,
         sizeBytes: size,
       },
     }),
@@ -56,11 +64,17 @@ async function startReplacement(
   api: ApiClient,
   { size, type }: File,
   { fileId, id }: { fileId: string; id: string },
+  requestId: string,
 ): Promise<Schemas['UploadResponseDto']> {
   return getData(
     await api.POST('/v1/nodes/{nodeId}/content', {
       params: { path: { nodeId: id } },
-      body: { fileId, mimeType: type || UNKNOWN_MIME_TYPE, sizeBytes: size },
+      body: {
+        fileId,
+        mimeType: type || UNKNOWN_MIME_TYPE,
+        requestId,
+        sizeBytes: size,
+      },
     }),
   );
 }
