@@ -7,6 +7,7 @@ import { AuditModule } from '../audit/audit.module.js';
 import { DataModule } from '../data/data.module.js';
 import { PermissionsModule } from '../permissions/permissions.module.js';
 import { QuotaModule } from '../quota/quota.module.js';
+import { RecentsModule } from '../recents/recents.module.js';
 import { STORAGE_CLEANUP_QUEUE } from './constants/storage-cleanup.constant.js';
 import { ContentController } from './controllers/content.controller.js';
 import { UploadsController } from './controllers/uploads.controller.js';
@@ -30,6 +31,7 @@ import { UploadPartsService } from './services/upload-parts.service.js';
     DataModule,
     PermissionsModule,
     QuotaModule,
+    RecentsModule,
     SchedulesModule,
     StorageModule,
     TypeOrmModule.forFeature([Upload]),

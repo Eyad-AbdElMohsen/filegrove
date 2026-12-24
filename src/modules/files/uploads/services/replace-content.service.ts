@@ -11,6 +11,7 @@ import { NodeType } from '../../data/enums/node-type.enum.js';
 import { DriveLocksService } from '../../data/services/drive-locks.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
+import { RecentsService } from '../../recents/services/recents.service.js';
 import type { ReplaceContentDto } from '../dtos/replace-content.dto.js';
 import { Upload } from '../entities/upload.entity.js';
 import type { UploadWithParts } from '../types/upload-with-parts.type.js';
@@ -26,6 +27,7 @@ export class ReplaceContentService {
     private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
     private readonly createUploadService: CreateUploadService,
+    private readonly recentsService: RecentsService,
     private readonly auditService: AuditService,
   ) {}
 
@@ -100,6 +102,7 @@ export class ReplaceContentService {
 
       await manager.save(node);
       await manager.insert(StorageDeletion, { fileId: replacedFileId });
+      await this.recentsService.record(manager, upload.userId, node.id);
       await this.auditService.record(manager, {
         action: AuditAction.ContentReplaced,
         actorId: upload.userId,

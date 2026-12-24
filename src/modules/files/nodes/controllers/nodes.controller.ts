@@ -23,6 +23,7 @@ import { RenameNodeDto } from '../dtos/rename-node.dto.js';
 import { SectionQueryDto } from '../dtos/section-query.dto.js';
 import { BrowseNodesService } from '../services/browse-nodes.service.js';
 import { GroupNodesService } from '../services/group-nodes.service.js';
+import { ListSectionService } from '../services/list-section.service.js';
 import { MoveNodesService } from '../services/move-nodes.service.js';
 import { RenameNodeService } from '../services/rename-node.service.js';
 
@@ -31,6 +32,7 @@ import { RenameNodeService } from '../services/rename-node.service.js';
 export class NodesController {
   constructor(
     private readonly browseNodesService: BrowseNodesService,
+    private readonly listSectionService: ListSectionService,
     private readonly renameNodeService: RenameNodeService,
     private readonly moveNodesService: MoveNodesService,
     private readonly groupNodesService: GroupNodesService,
@@ -42,7 +44,7 @@ export class NodesController {
     @CurrentUser() user: User,
     @Query() query: SectionQueryDto,
   ): Promise<NodePageResponseDto> {
-    const page = await this.browseNodesService.listSection(user.id, query);
+    const page = await this.listSectionService.list(user.id, query);
 
     return NodePageResponseDto.fromPage(page);
   }

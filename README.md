@@ -19,6 +19,8 @@ If a port is taken, set `API_PORT`, `DATABASE_PORT` or `STORAGE_PORT`.
 
 `compose.yaml` is for local use. Its password, API key and secrets are public, so do not deploy it as it is.
 
+The database user must own the database, because the migrations add the PostgreSQL extensions `pg_trgm` and `btree_gin`. Otherwise ask an administrator to add both first.
+
 ## Connect your app
 
 1. Your backend creates or updates the user with the API key:
@@ -53,10 +55,15 @@ There are two kinds. Your app builds the address of the page in both.
 
 Both work only while the person who turned them on may still edit the item. If the API runs behind a proxy, set `TRUSTED_PROXY_COUNT`, so that password attempts are counted for each visitor and not for the proxy. Each API container counts on its own.
 
+## Find files
+
+- `GET /v1/search?name=report` finds any part of a name in the user's files and in everything shared with them.
+- `GET /v1/nodes?section=recent` lists the files a user uploaded or changed. `section=starred` lists what they marked with `PUT /v1/nodes/:id/star`.
+
 ## Change the owner
 
 - A user offers an item with `POST /v1/ownership-invitations`, and the other user accepts, declines or lets it wait. The new owner needs enough space. A folder takes everything inside it along, but the items inside keep their owners.
-- When a user leaves your app, suspend them and call `POST /v1/users/:id/transfer` from your backend with the `toExternalId` of the new owner. It moves everything the user owns at once, without an invitation. They keep only what other people share with them. A very large drive can take a while: about 20 seconds for 100,000 items in our test, so give the request a long timeout.
+- When a user leaves your app, suspend them and call `POST /v1/users/:id/transfer` from your backend with the `toExternalId` of the new owner. It moves everything the user owns at once, without an invitation. They keep only what other people share with them. A very large drive can take a while: about 30 seconds for 100,000 items in our test, so give the request a long timeout.
 
 ## Storage
 

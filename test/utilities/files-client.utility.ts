@@ -162,6 +162,22 @@ export class FilesClient {
     return this.post(`/ownership-invitations/${invitationId}/${answer}`, {});
   }
 
+  async search(name: string): Promise<string[]> {
+    const response = await this.get(
+      `/search?name=${encodeURIComponent(name)}`,
+    ).expect(200);
+
+    return (response.body as { items: NodeResponseDto[] }).items.map(
+      (node) => node.name,
+    );
+  }
+
+  star(nodeId: string): Test {
+    return this.authorize(
+      request(this.app.getHttpServer()).put(`/v1/nodes/${nodeId}/star`),
+    );
+  }
+
   /** The host app does this, with its API key. */
   transferTo(recipient: FilesClient): Test {
     return request(this.app.getHttpServer())
@@ -189,8 +205,12 @@ export class FilesClient {
     return response.body as NodeResponseDto;
   }
 
-  async listTrash(): Promise<string[]> {
-    const response = await this.get('/nodes?section=trash').expect(200);
+  listTrash(): Promise<string[]> {
+    return this.listSection('trash');
+  }
+
+  async listSection(section: string): Promise<string[]> {
+    const response = await this.get(`/nodes?section=${section}`).expect(200);
 
     return (response.body as { items: NodeResponseDto[] }).items.map(
       ({ name }) => name,

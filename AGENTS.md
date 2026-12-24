@@ -36,7 +36,7 @@ test/          tests that need the running app or a real database
 
 Create a folder only when it has a file to hold.
 
-`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages roles and link access, `files/share-links` serves view-only links, `files/ownership` changes owners, `files/trash` covers trash, removal and deletion, `files/uploads` takes new files and deletes unused bytes, `files/quota` limits and lists what a user stores, and `files/audit` records history.
+`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages roles and link access, `files/share-links` serves view-only links, `files/ownership` changes owners, `files/search`, `files/stars` and `files/recents` help users find items, `files/trash` covers trash, removal and deletion, `files/uploads` takes new files and deletes unused bytes, `files/quota` limits and lists what a user stores, and `files/audit` records history.
 
 | Layer      | Does                                                             | Never does                             |
 | ---------- | ---------------------------------------------------------------- | -------------------------------------- |
@@ -135,6 +135,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Link access and share links are checked on every read: whoever turned them on must be active and still an editor by their own role. `SharersService` decides that. Nothing has to switch links off.
 - The id of a folder with link access is enough to open it, so never return a `parentId` to someone without a role of their own there. Use `HiddenParentsService`.
 - Managing how an item is shared uses `requireOwnRole`, so people who only have the link cannot do it.
+- `NodeAccessQuery` decides roles. Lists that collect items from many places use `VISIBLE_NODE_CONDITION`, which follows the same rules. Change both together.
 - An ownership invitation is a row only while it waits for an answer. Trash and a new owner delete it. A suspension or a lost role only pauses it, like links, so it is checked on every read.
 - A new `fileId` means new content, so it also detects conflicts. Content is never changed in place.
 - Bytes are never deleted inside a request. The transaction that makes them useless adds a row to `storageDeletions`, and a job deletes them.

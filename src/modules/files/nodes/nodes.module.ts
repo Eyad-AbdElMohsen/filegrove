@@ -4,12 +4,15 @@ import { DataModule } from '../data/data.module.js';
 import { PermissionsModule } from '../permissions/permissions.module.js';
 import { FoldersController } from './controllers/folders.controller.js';
 import { NodesController } from './controllers/nodes.controller.js';
+import { RecentNodesPageQuery } from './queries/recent-nodes-page.query.js';
 import { SharedNodesPageQuery } from './queries/shared-nodes-page.query.js';
+import { StarredNodesPageQuery } from './queries/starred-nodes-page.query.js';
 import { TrashPageQuery } from './queries/trash-page.query.js';
 import { BrowseNodesService } from './services/browse-nodes.service.js';
 import { CreateFolderService } from './services/create-folder.service.js';
 import { FolderContentsService } from './services/folder-contents.service.js';
 import { GroupNodesService } from './services/group-nodes.service.js';
+import { ListSectionService } from './services/list-section.service.js';
 import { MoveNodesService } from './services/move-nodes.service.js';
 import { MovePermissionsService } from './services/move-permissions.service.js';
 import { RenameNodeService } from './services/rename-node.service.js';
@@ -24,7 +27,10 @@ import { RenameNodeService } from './services/rename-node.service.js';
     MoveNodesService,
     MovePermissionsService,
     GroupNodesService,
+    ListSectionService,
+    RecentNodesPageQuery,
     SharedNodesPageQuery,
+    StarredNodesPageQuery,
     TrashPageQuery,
     RenameNodeService,
   ],

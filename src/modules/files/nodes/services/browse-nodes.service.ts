@@ -8,13 +8,7 @@ import { HiddenParentsService } from '../../permissions/services/hidden-parents.
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import type { VisibleNode } from '../../permissions/types/visible-node.type.js';
 import { createNodeNotFoundException } from '../../permissions/utilities/create-node-not-found-exception.utility.js';
-import type { SectionQueryDto } from '../dtos/section-query.dto.js';
-import { NodeSection } from '../enums/node-section.enum.js';
-import { SharedNodesPageQuery } from '../queries/shared-nodes-page.query.js';
-import { TrashPageQuery } from '../queries/trash-page.query.js';
 import type { NodePage } from '../types/node-page.type.js';
-import { createNodePage } from '../utilities/create-node-page.utility.js';
-import { decodeTimeCursor } from '../../../../common/utilities/decode-time-cursor.utility.js';
 import { FolderContentsService } from './folder-contents.service.js';
 
 /**
@@ -26,8 +20,6 @@ export class BrowseNodesService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly folderContentsService: FolderContentsService,
-    private readonly sharedNodesPageQuery: SharedNodesPageQuery,
-    private readonly trashPageQuery: TrashPageQuery,
     private readonly nodeAccessService: NodeAccessService,
     private readonly hiddenParentsService: HiddenParentsService,
   ) {}
@@ -40,23 +32,6 @@ export class BrowseNodesService {
 
       return node;
     });
-  }
-
-  listSection(userId: string, query: SectionQueryDto): Promise<NodePage> {
-    switch (query.section) {
-      case NodeSection.MyFiles:
-        return this.folderContentsService.list(
-          this.dataSource.manager,
-          { containerId: userId },
-          query,
-        );
-
-      case NodeSection.SharedWithMe:
-        return this.listSharedNodes(userId, query);
-
-      case NodeSection.Trash:
-        return this.listTrash(userId, query);
-    }
   }
 
   /**
@@ -101,43 +76,5 @@ export class BrowseNodesService {
     }
 
     return visibleNode;
-  }
-
-  private listSharedNodes(
-    userId: string,
-    { cursor, limit }: PageQueryDto,
-  ): Promise<NodePage> {
-    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
-      const rows = await this.sharedNodesPageQuery.execute(
-        manager,
-        userId,
-        cursor ? decodeTimeCursor(cursor) : undefined,
-        limit + 1,
-      );
-
-      await this.hiddenParentsService.hide(manager, userId, rows);
-
-      return createNodePage(rows, limit, ({ sharedAt, id }) => [
-        sharedAt.toISOString(),
-        id,
-      ]);
-    });
-  }
-
-  private async listTrash(
-    userId: string,
-    { cursor, limit }: PageQueryDto,
-  ): Promise<NodePage> {
-    const rows = await this.trashPageQuery.execute(
-      this.dataSource.manager,
-      userId,
-      cursor ? decodeTimeCursor(cursor) : undefined,
-      limit + 1,
-    );
-
-    return createNodePage(rows, limit, ({ inTrashSince, id }) => [
-      inTrashSince.toISOString(),
-      id,
-    ]);
   }
 }

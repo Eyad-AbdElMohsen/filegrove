@@ -17,10 +17,14 @@ import { NodeType } from '../enums/node-type.enum.js';
 
 /** A file or a folder. */
 @Entity('nodes')
-// The migration creates this one, because TypeORM cannot express its order.
+// The migrations create these two, because TypeORM cannot express them.
 @Index('UQ_nodes_containerId_type_name', { synchronize: false })
+@Index('IDX_nodes_treeOwnerId_name_search', { synchronize: false })
 @Index('IDX_nodes_parentId', ['parentId'])
 @Index('IDX_nodes_ownerId', ['ownerId'])
+@Index('IDX_nodes_ownerId_treeOwnerId', ['ownerId', 'treeOwnerId'], {
+  where: '"ownerId" <> "treeOwnerId"',
+})
 @Index('IDX_nodes_ownerId_trashedAt_id', ['ownerId', 'trashedAt', 'id'], {
   where: '"trashedAt" IS NOT NULL',
 })

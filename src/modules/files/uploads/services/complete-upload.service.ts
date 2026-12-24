@@ -10,6 +10,7 @@ import { InsertNodeService } from '../../data/services/insert-node.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { HiddenParentsService } from '../../permissions/services/hidden-parents.service.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
+import { RecentsService } from '../../recents/services/recents.service.js';
 import { Upload } from '../entities/upload.entity.js';
 import { createUploadNotFoundException } from '../utilities/create-upload-not-found-exception.utility.js';
 import { AssembleUploadService } from './assemble-upload.service.js';
@@ -27,6 +28,7 @@ export class CompleteUploadService {
     private readonly hiddenParentsService: HiddenParentsService,
     private readonly insertNodeService: InsertNodeService,
     private readonly replaceContentService: ReplaceContentService,
+    private readonly recentsService: RecentsService,
     private readonly auditService: AuditService,
   ) {}
 
@@ -97,6 +99,7 @@ export class CompleteUploadService {
       parent,
     );
 
+    await this.recentsService.record(manager, upload.userId, file.id);
     await this.auditService.record(manager, {
       action: AuditAction.FileUploaded,
       actorId: upload.userId,
