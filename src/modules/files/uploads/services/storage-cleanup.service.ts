@@ -2,10 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { DataSource, In, MoreThan } from 'typeorm';
 import { StorageProvider } from '../../../storage/providers/storage.provider.js';
 import { StorageDeletion } from '../../data/entities/storage-deletion.entity.js';
+import { getFileKey } from '../../data/utilities/get-file-key.utility.js';
+import { getZipKey } from '../../data/utilities/get-zip-key.utility.js';
 import { ExpireDownloadsQuery } from '../../downloads/queries/expire-downloads.query.js';
 import { STORAGE_CLEANUP_BATCH_SIZE } from '../constants/storage-cleanup.constant.js';
 import { CloseUploadsQuery } from '../queries/close-uploads.query.js';
-import { getFileKey } from '../../data/utilities/get-file-key.utility.js';
 
 @Injectable()
 export class StorageCleanupService {
@@ -17,8 +18,9 @@ export class StorageCleanupService {
   ) {}
 
   /**
-   * Closes expired uploads and zips, then deletes all bytes nobody needs. One file that
-   * storage cannot delete does not hold up the others. The next run retries it.
+   * Closes expired uploads and zips, then deletes all bytes nobody needs. One
+   * file that storage cannot delete does not hold up the others. The next run
+   * retries it.
    */
   async cleanUp(): Promise<void> {
     await this.closeUploadsQuery.closeExpired(this.dataSource.manager);
@@ -69,8 +71,9 @@ export class StorageCleanupService {
   private async deleteBytes({
     fileId,
     storageUploadId,
+    isZip,
   }: StorageDeletion): Promise<string> {
-    const key = getFileKey(fileId);
+    const key = isZip ? getZipKey(fileId) : getFileKey(fileId);
 
     if (storageUploadId) {
       // Goes first, so the upload cannot become an object after the delete.

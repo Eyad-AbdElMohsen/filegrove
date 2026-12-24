@@ -16,6 +16,10 @@ export class StorageDeletion {
   @Column({ type: 'text', nullable: true })
   storageUploadId: string | null;
 
+  /** Zips and files are in different places. */
+  @Column({ type: 'boolean', default: false })
+  isZip: boolean;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 }

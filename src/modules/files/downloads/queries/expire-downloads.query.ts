@@ -9,8 +9,8 @@ export class ExpireDownloadsQuery {
       `WITH "expired" AS (
          DELETE FROM "downloads" WHERE "expiresAt" < now() RETURNING "fileId"
        )
-       INSERT INTO "storageDeletions" ("fileId")
-       SELECT "fileId" FROM "expired" WHERE "fileId" IS NOT NULL`,
+       INSERT INTO "storageDeletions" ("fileId", "isZip")
+       SELECT "fileId", true FROM "expired" WHERE "fileId" IS NOT NULL`,
     );
   }
 }

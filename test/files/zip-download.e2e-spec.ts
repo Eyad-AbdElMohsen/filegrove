@@ -19,7 +19,7 @@ import { ZipJob } from '../../src/modules/files/downloads/jobs/zip.job.js';
 import { BuildZipService } from '../../src/modules/files/downloads/services/build-zip.service.js';
 import type { ZipJobData } from '../../src/modules/files/downloads/types/zip-job-data.type.js';
 import { StorageDeletion } from '../../src/modules/files/data/entities/storage-deletion.entity.js';
-import { getFileKey } from '../../src/modules/files/data/utilities/get-file-key.utility.js';
+import { getZipKey } from '../../src/modules/files/data/utilities/get-zip-key.utility.js';
 import type { NodeResponseDto } from '../../src/modules/files/nodes/dtos/node-response.dto.js';
 import { StorageCleanupService } from '../../src/modules/files/uploads/services/storage-cleanup.service.js';
 import { StorageProvider } from '../../src/modules/storage/providers/storage.provider.js';
@@ -111,7 +111,7 @@ describe('Zip download', () => {
   it('is built by the background job', async () => {
     const { id } = await start(ali, folder.id);
     const { worker } = app.get(ZipJob);
-    await worker.resume();
+    const running = worker.run();
 
     await vi.waitFor(
       async () => {
@@ -119,7 +119,8 @@ describe('Zip download', () => {
       },
       { timeout: 15_000, interval: 200 },
     );
-    await worker.pause();
+    await worker.close();
+    await running;
   });
 
   it('takes several items, and each one once', async () => {
@@ -171,7 +172,7 @@ describe('Zip download', () => {
     const { fileId } = await getRow(id);
     const keys = insert.mock.calls.map(([key]) => key);
     expect(keys).toHaveLength(2);
-    expect(keys).toContain(getFileKey(fileId ?? ''));
+    expect(keys).toContain(getZipKey(fileId ?? ''));
     expect(await deletions.existsBy({ fileId: fileId ?? '' })).toBe(false);
     const { url } = await find(ali, id);
     expect(Object.keys(await readZip(url ?? ''))).toHaveLength(2);
@@ -290,7 +291,7 @@ describe('Zip download', () => {
     const { id } = await start(ali, folder.id);
     await build(id);
     const storage = app.get(StorageProvider);
-    const key = getFileKey((await getRow(id)).fileId ?? '');
+    const key = getZipKey((await getRow(id)).fileId ?? '');
     expect(await storage.hasObject(key)).toBe(true);
 
     await app

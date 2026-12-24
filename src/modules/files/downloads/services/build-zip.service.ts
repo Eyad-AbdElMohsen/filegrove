@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { StorageProvider } from '../../../storage/providers/storage.provider.js';
 import { StorageDeletion } from '../../data/entities/storage-deletion.entity.js';
-import { getFileKey } from '../../data/utilities/get-file-key.utility.js';
+import { getZipKey } from '../../data/utilities/get-zip-key.utility.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import { Download } from '../entities/download.entity.js';
@@ -41,7 +41,7 @@ export class BuildZipService {
     const fileId = randomUUID();
 
     await this.storageProvider.writeObject(
-      getFileKey(fileId),
+      getZipKey(fileId),
       this.zipStreamService.create(entries),
       entries.reduce((total, { sizeBytes }) => total + sizeBytes, 0),
     );
@@ -89,7 +89,7 @@ export class BuildZipService {
 
       if (affected === 0) {
         // The download expired, or another run was faster.
-        await manager.insert(StorageDeletion, { fileId });
+        await manager.insert(StorageDeletion, { fileId, isZip: true });
       }
     });
   }

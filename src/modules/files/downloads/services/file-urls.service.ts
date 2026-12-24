@@ -4,6 +4,7 @@ import { AppException } from '../../../../common/exceptions/app.exception.js';
 import { StorageProvider } from '../../../storage/providers/storage.provider.js';
 import type { Node } from '../../data/entities/node.entity.js';
 import { getFileKey } from '../../data/utilities/get-file-key.utility.js';
+import { getZipKey } from '../../data/utilities/get-zip-key.utility.js';
 import { matchesMimeType } from '../../data/utilities/matches-mime-type.utility.js';
 import { createNotAFileException } from '../../permissions/utilities/create-not-a-file-exception.utility.js';
 import {
@@ -31,15 +32,20 @@ export class FileUrlsService {
       this.assertPreviewable(mimeType);
     }
 
-    return this.sign(fileId, mimeType, name, disposition);
+    return this.sign(getFileKey(fileId), mimeType, name, disposition);
   }
 
-  createForZip(id: string, fileName: string): Promise<FileUrl> {
-    return this.sign(id, 'application/zip', fileName, Disposition.Attachment);
+  createForZip(fileId: string, fileName: string): Promise<FileUrl> {
+    return this.sign(
+      getZipKey(fileId),
+      'application/zip',
+      fileName,
+      Disposition.Attachment,
+    );
   }
 
   private async sign(
-    fileId: string,
+    key: string,
     contentType: string,
     fileName: string,
     disposition: Disposition,
@@ -48,7 +54,7 @@ export class FileUrlsService {
       Date.now() + DOWNLOAD_URL_LIFETIME_SECONDS * 1000,
     );
     const url = await this.storageProvider.signDownload(
-      getFileKey(fileId),
+      key,
       {
         contentType,
         contentDisposition: createContentDisposition(disposition, fileName),

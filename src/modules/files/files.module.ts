@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from './audit/audit.module.js';
 import { DownloadsModule } from './downloads/downloads.module.js';
 import { NodesModule } from './nodes/nodes.module.js';
 import { OwnershipModule } from './ownership/ownership.module.js';
@@ -12,6 +13,7 @@ import { UploadsModule } from './uploads/uploads.module.js';
 
 @Module({
   imports: [
+    AuditModule,
     DownloadsModule,
     OwnershipModule,
     QuotaModule,

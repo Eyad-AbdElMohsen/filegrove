@@ -2,7 +2,8 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import type { INestApplication, Type } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
-import { inject } from 'vitest';
+import { Worker } from 'bullmq';
+import { inject, vi } from 'vitest';
 import { configureApplication } from '../../src/config/application/application.config.js';
 import {
   TEST_ALLOWED_ORIGIN,
@@ -26,12 +27,6 @@ export async function createTestApplication(
 
   // AppModule reads the environment when it is imported.
   const { AppModule } = await import('../../src/app.module.js');
-  const { StorageCleanupJob } =
-    await import('../../src/modules/files/uploads/jobs/storage-cleanup.job.js');
-  const { TrashCleanupJob } =
-    await import('../../src/modules/files/trash/jobs/trash-cleanup.job.js');
-  const { ZipJob } =
-    await import('../../src/modules/files/downloads/jobs/zip.job.js');
 
   const testingModule = await Test.createTestingModule({
     imports: [AppModule],
@@ -39,18 +34,16 @@ export async function createTestApplication(
   }).compile();
 
   const app = testingModule.createNestApplication<NestExpressApplication>({
-    logger: false,
+    logger: ['error'],
   });
 
   configureApplication(app);
 
-  await app.init();
-
   // The files share the queues, so a job from one test would run in the app of
-  // another and disturb it. A test that needs the worker resumes it.
-  await app.get(TrashCleanupJob).worker.pause();
-  await app.get(StorageCleanupJob).worker.pause();
-  await app.get(ZipJob).worker.pause();
+  // another and disturb it. A test that needs the worker calls its `run`.
+  const run = vi.spyOn(Worker.prototype, 'run').mockResolvedValue(undefined);
+  await app.init();
+  run.mockRestore();
 
   return app;
 }

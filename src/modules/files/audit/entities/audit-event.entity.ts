@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import type { AuditAction } from '../enums/audit-action.enum.js';
@@ -12,6 +13,8 @@ import type { AuditMetadata } from '../types/audit-metadata.type.js';
  * foreign keys, because an event outlives the user and nodes it names.
  */
 @Entity('auditEvents')
+@Index('IDX_auditEvents_createdAt_id', ['createdAt', 'id'])
+@Index('IDX_auditEvents_nodeIds', { synchronize: false })
 export class AuditEvent {
   @PrimaryGeneratedColumn('uuid', {
     primaryKeyConstraintName: 'PK_auditEvents',
@@ -31,6 +34,10 @@ export class AuditEvent {
   @Column({ type: 'jsonb', default: {} })
   metadata: AuditMetadata;
 
-  @CreateDateColumn({ type: 'timestamptz' })
+  @CreateDateColumn({
+    type: 'timestamptz',
+    precision: 3,
+    default: () => 'clock_timestamp()',
+  })
   createdAt: Date;
 }
