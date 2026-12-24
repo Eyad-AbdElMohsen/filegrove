@@ -1,0 +1,85 @@
+{
+  "name": "@filegrove/react",
+  "version": "0.0.0",
+  "description": "The Filegrove file drive as a React component",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "dist",
+    "styles.d.ts"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/public.d.ts",
+      "default": "./dist/filegrove.js"
+    },
+    "./styles.css": {
+      "types": "./styles.d.ts",
+      "default": "./dist/filegrove.css"
+    }
+  },
+  "scripts": {
+    "dev": "vite --config playground/vite.config.ts",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "api:types": "openapi-typescript openapi/filegrove.json -o src/api/generated/filegrove-api.type.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . && stylelint \"**/*.css\"",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run build",
+    "test": "vitest run",
+    "test:e2e": "playwright test --project playground",
+    "test:package": "npm run build && npm pack --pack-destination test/host && npm --prefix test/host install && tsc -p test/host && playwright test --project package"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.9",
+    "lucide-react": "^1.96.0",
+    "openapi-fetch": "^0.17.0",
+    "react-aria-components": "^1.23.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-check-file": "^3.3.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jsdom": "^31.3.0",
+    "msw": "^3.0.13",
+    "openapi-typescript": "^7.13.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "stylelint": "^18.3.0",
+    "stylelint-config-css-modules": "^4.7.0",
+    "stylelint-config-standard": "^41.1.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
