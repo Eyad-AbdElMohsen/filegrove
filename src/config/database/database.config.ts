@@ -23,6 +23,7 @@ import { AddContentReplacement1798131600000 } from './migrations/1798131600000-a
 import { AddNameSearch1798142400000 } from './migrations/1798142400000-add-name-search.migration.js';
 import { AddAuditEventIndexes1798149600000 } from './migrations/1798149600000-add-audit-event-indexes.migration.js';
 import { AddZipDeletions1798153200000 } from './migrations/1798153200000-add-zip-deletions.migration.js';
+import { AddOpenUploadsIndex1798156800000 } from './migrations/1798156800000-add-open-uploads-index.migration.js';
 import { CreateDownloads1798146000000 } from './migrations/1798146000000-create-downloads.migration.js';
 import { CreateNodeStarsAndRecents1798138800000 } from './migrations/1798138800000-create-node-stars-and-recents.migration.js';
 import { CreateOwnershipInvitations1798135200000 } from './migrations/1798135200000-create-ownership-invitations.migration.js';
@@ -66,6 +67,7 @@ export function createDatabaseOptions(url: string): DataSourceOptions {
       CreateDownloads1798146000000,
       AddAuditEventIndexes1798149600000,
       AddZipDeletions1798153200000,
+      AddOpenUploadsIndex1798156800000,
     ],
     migrationsTransactionMode: 'each',
     // Makes ids with gen_random_uuid(), which PostgreSQL has built in.

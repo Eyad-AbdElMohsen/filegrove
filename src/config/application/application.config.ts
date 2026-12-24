@@ -2,6 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { ErrorResponseDto } from '../../common/dtos/error-response.dto.js';
 import { AppExceptionFilter } from '../../common/filters/app-exception.filter.js';
 import { createValidationException } from '../../common/utilities/create-validation-exception.utility.js';
 import { API_KEY_HEADER } from '../../modules/auth/constants/auth.constant.js';
@@ -38,6 +39,11 @@ export function configureApplication(app: NestExpressApplication): void {
       { type: 'apiKey', in: 'header', name: API_KEY_HEADER },
       API_KEY_HEADER,
     )
+    .addGlobalResponse({
+      status: 'default',
+      description: 'Any error',
+      type: ErrorResponseDto,
+    })
     .build();
 
   SwaggerModule.setup('docs', app, () =>

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource } from 'typeorm';
+import { DataSource, In } from 'typeorm';
+import type { EntityManager } from 'typeorm';
 import { DriveLocksService } from '../../data/services/drive-locks.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
@@ -32,6 +33,19 @@ export class StarsService {
         .orIgnore()
         .execute();
     });
+  }
+
+  async findStarredIds(
+    manager: EntityManager,
+    userId: string,
+    nodeIds: string[],
+  ): Promise<Set<string>> {
+    const stars = await manager.find(NodeStar, {
+      select: { nodeId: true },
+      where: { userId, nodeId: In(nodeIds) },
+    });
+
+    return new Set(stars.map(({ nodeId }) => nodeId));
   }
 
   /** Needs no role, so users can clean up after they lost access. */

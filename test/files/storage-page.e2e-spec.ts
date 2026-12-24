@@ -137,22 +137,21 @@ describe('Storage page', () => {
 
       expect(items).toMatchObject([
         {
-          file: { name: 'in-trash.txt', sizeBytes: 30 },
+          file: {
+            name: 'in-trash.txt',
+            sizeBytes: 30,
+            isInOwnDrive: true,
+            isInTrash: true,
+          },
           folderName: 'Trash',
-          isInOwnDrive: true,
-          isInTrash: true,
         },
         {
-          file: { name: 'shared.txt' },
+          file: { name: 'shared.txt', isInOwnDrive: false, isInTrash: false },
           folderName: 'Shared',
-          isInOwnDrive: false,
-          isInTrash: false,
         },
         {
-          file: { name: 'root.txt' },
+          file: { name: 'root.txt', isInOwnDrive: true, isInTrash: false },
           folderName: null,
-          isInOwnDrive: true,
-          isInTrash: false,
         },
       ]);
     });

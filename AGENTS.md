@@ -136,6 +136,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Link access and share links are checked on every read: whoever turned them on must be active and still an editor by their own role. `SharersService` decides that. Nothing has to switch links off.
 - The id of a folder with link access is enough to open it, so never return a `parentId` to someone without a role of their own there. Use `HiddenParentsService`.
 - Managing how an item is shared uses `requireOwnRole`, so people who only have the link cannot do it.
+- Reads for signed-in users return a `NodeView`: the node with what this user may do. `NodeViewsService` builds it for a whole page at once and hides parent ids. A rule it shows and the check that enforces it share one function, such as `canTakeFromParent`. Signed-in people who only have the link see the owner's name, and public visitors do not.
 - `NodeAccessQuery` decides roles. Lists that collect items from many places use `VISIBLE_NODE_CONDITION`, which follows the same rules. Change both together.
 - An ownership invitation is a row only while it waits for an answer. Trash and a new owner delete it. A suspension or a lost role only pauses it, like links, so it is checked on every read. A new offer of the item replaces a paused one.
 - A new `fileId` means new content, so it also detects conflicts. Content is never changed in place.
@@ -146,4 +147,5 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Every upload is multipart, also with one part, so its URLs stop working when it is complete and nobody can overwrite the file.
 - Integration tests start their own PostgreSQL and SeaweedFS containers, so Docker must be running. The files share one database and run in parallel, so every test creates its own users.
 - Background jobs run on BullMQ with its PostgreSQL backend, so there is no Redis. Its tables live in the schema `bullmq` and come from `npm run migration:deploy`.
+- The UI generates its types from `/docs-json`. Mark an input that has a default with `@ApiPropertyOptional()`, or clients must always send it.
 - NestJS docs for this version: https://docs.nestjs.com/llms.txt

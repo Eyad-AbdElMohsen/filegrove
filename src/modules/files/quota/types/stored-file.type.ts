@@ -1,11 +1,9 @@
-import type { Node } from '../../data/entities/node.entity.js';
+import type { NodeView } from '../../nodes/types/node-view.type.js';
 
 export interface StoredFile {
-  node: Node;
+  view: NodeView;
   /** Null at the drive root, and when the user may not see the folder. */
   folderName: string | null;
-  isInOwnDrive: boolean;
-  isInTrash: boolean;
 }
 
 export interface StoredFilePage {

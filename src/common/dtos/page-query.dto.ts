@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsInt,
@@ -21,6 +22,7 @@ export class PageQueryDto {
   @MaxLength(CURSOR_MAX_LENGTH)
   cursor?: string;
 
+  @ApiPropertyOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)

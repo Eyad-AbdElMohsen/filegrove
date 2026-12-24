@@ -15,6 +15,7 @@ import { CurrentUser } from '../../../auth/decorators/current-user.decorator.js'
 import type { User } from '../../../users/entities/user.entity.js';
 import { GroupNodesDto } from '../dtos/group-nodes.dto.js';
 import { MoveNodesDto } from '../dtos/move-nodes.dto.js';
+import { NodeDetailsResponseDto } from '../dtos/node-details-response.dto.js';
 import { NodeListResponseDto } from '../dtos/node-list-response.dto.js';
 import { NodePageResponseDto } from '../dtos/node-page-response.dto.js';
 import { NodeParamsDto } from '../../data/dtos/node-params.dto.js';
@@ -49,14 +50,15 @@ export class NodesController {
     return NodePageResponseDto.fromPage(page);
   }
 
+  /** Returns an item with the folders above it. */
   @Get(':nodeId')
   async getNode(
     @CurrentUser() user: User,
     @Param() { nodeId }: NodeParamsDto,
-  ): Promise<NodeResponseDto> {
-    const node = await this.browseNodesService.getNode(user.id, nodeId);
+  ): Promise<NodeDetailsResponseDto> {
+    const details = await this.browseNodesService.getNode(user.id, nodeId);
 
-    return NodeResponseDto.fromNode(node);
+    return NodeDetailsResponseDto.fromDetails(details);
   }
 
   /** Lists what is directly inside a folder. */

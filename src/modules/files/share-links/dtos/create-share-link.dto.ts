@@ -12,13 +12,13 @@ import {
 } from '../constants/share-link.constant.js';
 
 export class CreateShareLinkDto {
-  /** Null or left out for a link without a password. */
+  /** Null for a link without a password. */
   @IsOptional()
   @IsString()
   @Length(PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH)
   password?: string | null;
 
-  /** Null or left out for a link that does not expire. */
+  /** Null for a link that does not expire. */
   @IsOptional()
   @Type(() => Date)
   @MinDate(() => new Date(), { message: '$property must be in the future' })

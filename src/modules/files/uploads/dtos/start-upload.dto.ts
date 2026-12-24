@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsInt,
   IsOptional,
@@ -33,6 +34,7 @@ export class StartUploadDto {
   sizeBytes: number;
 
   /** Such as `image/png`, without parameters. */
+  @ApiPropertyOptional()
   @IsString()
   @MaxLength(MAX_MIME_TYPE_LENGTH)
   @Matches(MIME_TYPE_PATTERN)

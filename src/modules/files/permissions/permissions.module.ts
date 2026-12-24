@@ -6,6 +6,7 @@ import { EditorGrantsService } from './services/editor-grants.service.js';
 import { HiddenParentsService } from './services/hidden-parents.service.js';
 import { LinkAccessService } from './services/link-access.service.js';
 import { NodeAccessService } from './services/node-access.service.js';
+import { NodeRolesService } from './services/node-roles.service.js';
 import { SharersService } from './services/sharers.service.js';
 
 @Module({
@@ -17,6 +18,7 @@ import { SharersService } from './services/sharers.service.js';
     LinkSettingsQuery,
     NodeAccessQuery,
     NodeAccessService,
+    NodeRolesService,
     SharersService,
   ],
   exports: [
@@ -25,6 +27,7 @@ import { SharersService } from './services/sharers.service.js';
     LinkAccessService,
     NodeAccessQuery,
     NodeAccessService,
+    NodeRolesService,
     SharersService,
   ],
 })

@@ -2,15 +2,19 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ApiBearerAuth } from '@nestjs/swagger';
+import { PageQueryDto } from '../../../../common/dtos/page-query.dto.js';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator.js';
 import type { User } from '../../../users/entities/user.entity.js';
 import { NodeResponseDto } from '../../nodes/dtos/node-response.dto.js';
+import { OpenUploadPageResponseDto } from '../dtos/open-upload-page-response.dto.js';
 import { SignPartsDto } from '../dtos/sign-parts.dto.js';
 import { SignedPartListResponseDto } from '../dtos/signed-part-list-response.dto.js';
 import { StartUploadDto } from '../dtos/start-upload.dto.js';
@@ -18,6 +22,7 @@ import { UploadParamsDto } from '../dtos/upload-params.dto.js';
 import { UploadResponseDto } from '../dtos/upload-response.dto.js';
 import { AbortUploadService } from '../services/abort-upload.service.js';
 import { CompleteUploadService } from '../services/complete-upload.service.js';
+import { OpenUploadsService } from '../services/open-uploads.service.js';
 import { StartUploadService } from '../services/start-upload.service.js';
 import { UploadPartsService } from '../services/upload-parts.service.js';
 
@@ -25,6 +30,7 @@ import { UploadPartsService } from '../services/upload-parts.service.js';
 @ApiBearerAuth()
 export class UploadsController {
   constructor(
+    private readonly openUploadsService: OpenUploadsService,
     private readonly startUploadService: StartUploadService,
     private readonly uploadPartsService: UploadPartsService,
     private readonly completeUploadService: CompleteUploadService,
@@ -40,6 +46,17 @@ export class UploadsController {
     const upload = await this.startUploadService.start(user.id, input);
 
     return UploadResponseDto.fromUpload(upload);
+  }
+
+  /** Lists your uploads that are not complete yet. The last to expire come first. */
+  @Get()
+  async list(
+    @CurrentUser() user: User,
+    @Query() query: PageQueryDto,
+  ): Promise<OpenUploadPageResponseDto> {
+    const page = await this.openUploadsService.list(user.id, query);
+
+    return OpenUploadPageResponseDto.fromPage(page);
   }
 
   /** Makes new URLs, for more parts or in place of expired ones. */

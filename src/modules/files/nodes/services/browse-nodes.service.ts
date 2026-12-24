@@ -2,14 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import type { EntityManager } from 'typeorm';
 import type { PageQueryDto } from '../../../../common/dtos/page-query.dto.js';
-import type { Node } from '../../data/entities/node.entity.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
-import { HiddenParentsService } from '../../permissions/services/hidden-parents.service.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import type { VisibleNode } from '../../permissions/types/visible-node.type.js';
 import { createNodeNotFoundException } from '../../permissions/utilities/create-node-not-found-exception.utility.js';
-import type { NodePage } from '../types/node-page.type.js';
+import type { NodeDetails, NodeViewPage } from '../types/node-view.type.js';
+import { BreadcrumbsService } from './breadcrumbs.service.js';
 import { FolderContentsService } from './folder-contents.service.js';
+import { NodeViewsService } from './node-views.service.js';
 
 /**
  * A read that checks a role and then loads data uses REPEATABLE READ, so both
@@ -21,16 +21,26 @@ export class BrowseNodesService {
     private readonly dataSource: DataSource,
     private readonly folderContentsService: FolderContentsService,
     private readonly nodeAccessService: NodeAccessService,
-    private readonly hiddenParentsService: HiddenParentsService,
+    private readonly nodeViewsService: NodeViewsService,
+    private readonly breadcrumbsService: BreadcrumbsService,
   ) {}
 
-  getNode(userId: string, nodeId: string): Promise<Node> {
+  getNode(userId: string, nodeId: string): Promise<NodeDetails> {
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
       const { node } = await this.requireVisibleNode(manager, userId, nodeId);
 
-      await this.hiddenParentsService.hide(manager, userId, [node]);
+      const [view] = await this.nodeViewsService.create(manager, userId, [
+        node,
+      ]);
 
-      return node;
+      if (!view) {
+        throw createNodeNotFoundException();
+      }
+
+      return {
+        view,
+        ancestors: await this.breadcrumbsService.find(manager, userId, nodeId),
+      };
     });
   }
 
@@ -42,7 +52,7 @@ export class BrowseNodesService {
     userId: string,
     folderId: string,
     page: PageQueryDto,
-  ): Promise<NodePage> {
+  ): Promise<NodeViewPage> {
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
       const { node, isInTrash } = await this.requireVisibleNode(
         manager,
@@ -51,11 +61,13 @@ export class BrowseNodesService {
       );
       this.nodeAccessService.assertFolder(node);
 
-      return this.folderContentsService.list(
+      const nodePage = await this.folderContentsService.list(
         manager,
         { containerId: node.id, ownerId: isInTrash ? userId : undefined },
         page,
       );
+
+      return this.nodeViewsService.createPage(manager, userId, nodePage);
     });
   }
 

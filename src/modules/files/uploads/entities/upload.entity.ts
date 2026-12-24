@@ -13,6 +13,7 @@ import { User } from '../../../users/entities/user.entity.js';
 
 /** A file on its way to storage. It holds space, but is not in the tree yet. */
 @Entity('uploads')
+@Index('IDX_uploads_userId_expiresAt_id', ['userId', 'expiresAt', 'id'])
 @Index('IDX_uploads_payerId', ['payerId'])
 @Index('IDX_uploads_expiresAt', ['expiresAt'])
 @Check('CHK_uploads_sizeBytes', `"sizeBytes" >= 0`)

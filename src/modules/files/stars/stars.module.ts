@@ -8,5 +8,6 @@ import { StarsService } from './services/stars.service.js';
   imports: [DataModule, PermissionsModule],
   controllers: [StarsController],
   providers: [StarsService],
+  exports: [StarsService],
 })
 export class StarsModule {}

@@ -79,7 +79,7 @@ The type is what the client says about the file. Filegrove does not look inside,
 3. For the other parts, or when a URL has expired after an hour, call `POST /v1/uploads/:id/parts` with `{ "partNumbers": [101, 102] }`, up to 100 at a time.
 4. Call `POST /v1/uploads/:id/complete`. The file appears in its folder. You can repeat the call safely.
 
-If the user gives up, call `DELETE /v1/uploads/:id`. Otherwise the upload holds its space for 7 days. `demo/public/api.js` has all of this in code.
+If the user gives up, call `DELETE /v1/uploads/:id`. Otherwise the upload holds its space for 7 days. `GET /v1/uploads` lists the uploads a user has not finished. `demo/public/api.js` has all of this in code.
 
 To replace the content of a file, call `POST /v1/nodes/:id/content` with the new size and the `fileId` you last saw, then send the parts and complete it in the same way. The item keeps its name, owner and sharing. The owner of the file pays for the space, and needs room for the new content until the old one is gone.
 
@@ -104,14 +104,14 @@ To use a share link:
 3. Your page sends `{ "token": "..." }` to `POST /v1/public/share-links/open`, with the `password` if there is one, and gets a `visitorToken` for one hour.
 4. It reads `/v1/public/share-links/nodes/:id`, and `/children` or `/download` under it, with `Authorization: Bearer <visitorToken>`.
 
-Both kinds work only while the person who made them is active and still an editor of the item.
-
-Both work only while the person who turned them on may still edit the item. If the API runs behind a proxy, set `TRUSTED_PROXY_COUNT`, so that password attempts are counted for each visitor and not for the proxy. Each API container counts on its own.
+Both kinds work only while the person who made them is active and still an editor of the item. If the API runs behind a proxy, set `TRUSTED_PROXY_COUNT`, so that password attempts are counted for each visitor and not for the proxy. Each API container counts on its own.
 
 ## Find files
 
 - `GET /v1/search?name=report` finds any part of a name in the user's files and in everything shared with them. Items they can open only by link are left out.
 - `GET /v1/nodes?section=recent` lists the files a user uploaded, changed or opened. `section=starred` lists what they marked with `PUT /v1/nodes/:id/star`.
+
+Every item in a list also says what the user may do with it: their `role`, their `ownRole` without link access, `canMove`, `isStarred`, `isInOwnDrive` and `isInTrash`. `GET /v1/nodes/:id` adds the `ancestors` for breadcrumbs. Use them to decide which actions to show. The API checks every action again.
 
 ## Change the owner
 
