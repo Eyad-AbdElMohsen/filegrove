@@ -217,7 +217,7 @@ All props:
 interface FilegroveProps {
   apiUrl: string;
   getToken: () => Promise<string>;
-  /** Without it, users cannot add new people to an item. */
+  /** Without it, users cannot add people or offer an item to a new owner. */
   searchUsers?: (query: string, signal: AbortSignal) => Promise<AppUser[]>;
   /** Address of the page in step 4, without a `#`. Without it, no new links. */
   sharePageUrl?: string;
@@ -248,7 +248,7 @@ interface FilegroveLocation {
 
 Change the look with CSS variables on any element around the drive: `--fg-background`, `--fg-surface`, `--fg-text`, `--fg-text-muted`, `--fg-border`, `--fg-accent`, `--fg-on-accent`, `--fg-hover`, `--fg-selected`, `--fg-danger`, `--fg-radius`, `--fg-font`. Do not style the class names inside: they change.
 
-The component has browsing, search, uploads, downloads, previews, sharing, links, trash and storage use. Changing the owner of an item is not in it yet, only in the API.
+The component has browsing, search, uploads, downloads, previews, sharing, links, trash, storage use and offering an item to a new owner. Moving everything of a user to another one is a call of the backend, see step 2.
 
 **Check:** open the page, upload a file, reload, and see the file.
 
