@@ -5,13 +5,12 @@ import { PermissionsModule } from '../permissions/permissions.module.js';
 import { FoldersController } from './controllers/folders.controller.js';
 import { NodesController } from './controllers/nodes.controller.js';
 import { SharedNodesPageQuery } from './queries/shared-nodes-page.query.js';
+import { TrashPageQuery } from './queries/trash-page.query.js';
 import { BrowseNodesService } from './services/browse-nodes.service.js';
 import { CreateFolderService } from './services/create-folder.service.js';
 import { GroupNodesService } from './services/group-nodes.service.js';
 import { MoveNodesService } from './services/move-nodes.service.js';
 import { MovePermissionsService } from './services/move-permissions.service.js';
-import { NodeNamesService } from './services/node-names.service.js';
-import { PlaceNodesService } from './services/place-nodes.service.js';
 import { RenameNodeService } from './services/rename-node.service.js';
 
 @Module({
@@ -22,10 +21,9 @@ import { RenameNodeService } from './services/rename-node.service.js';
     CreateFolderService,
     MoveNodesService,
     MovePermissionsService,
-    PlaceNodesService,
     GroupNodesService,
     SharedNodesPageQuery,
-    NodeNamesService,
+    TrashPageQuery,
     RenameNodeService,
   ],
 })

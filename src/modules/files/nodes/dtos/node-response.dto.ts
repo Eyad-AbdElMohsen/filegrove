@@ -13,6 +13,9 @@ export class NodeResponseDto {
 
   name: string;
 
+  /** Set when this item itself was moved to trash. */
+  trashedAt: Date | null;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -24,6 +27,7 @@ export class NodeResponseDto {
       ownerId: node.ownerId,
       type: node.type,
       name: node.name,
+      trashedAt: node.trashedAt,
       createdAt: node.createdAt,
       updatedAt: node.updatedAt,
     };

@@ -19,6 +19,7 @@ const KINDS = [
   'module',
   'provider',
   'query',
+  'script',
   'service',
   'type',
   'utility',

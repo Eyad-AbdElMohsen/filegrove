@@ -7,6 +7,8 @@ import { Node } from '../../data/entities/node.entity.js';
 import { NodeType } from '../../data/enums/node-type.enum.js';
 import type { NodeRole } from '../enums/node-role.enum.js';
 import { NodeAccessQuery } from '../queries/node-access.query.js';
+import type { NodeAccess } from '../types/node-access.type.js';
+import type { VisibleNode } from '../types/visible-node.type.js';
 import { createInsufficientRoleException } from '../utilities/create-insufficient-role-exception.utility.js';
 import { createNodeNotFoundException } from '../utilities/create-node-not-found-exception.utility.js';
 import { includesRole } from '../utilities/includes-role.utility.js';
@@ -19,30 +21,62 @@ import { includesRole } from '../utilities/includes-role.utility.js';
 export class NodeAccessService {
   constructor(private readonly nodeAccessQuery: NodeAccessQuery) {}
 
-  /** Returns the nodes in the order of the ids. */
+  /**
+   * Returns the nodes in the order of the ids, and tells which are in trash.
+   * Only owners still see their items in trash.
+   */
+  async requireVisibleNodes(
+    manager: EntityManager,
+    userId: string,
+    nodeIds: string[],
+    requiredRole: NodeRole,
+  ): Promise<VisibleNode[]> {
+    const accesses = await this.findAccesses(manager, userId, nodeIds);
+
+    for (const { role } of accesses.values()) {
+      if (!includesRole(role, requiredRole)) {
+        throw createInsufficientRoleException();
+      }
+    }
+
+    const nodes = await manager.findBy(Node, { id: In(nodeIds) });
+    const nodesById = new Map(nodes.map((node) => [node.id, node]));
+
+    return nodeIds.map((nodeId) => {
+      const node = nodesById.get(nodeId);
+      const access = accesses.get(nodeId);
+
+      if (!node || !access) {
+        throw createNodeNotFoundException();
+      }
+
+      return { node, isInTrash: access.isInTrash };
+    });
+  }
+
+  /** Returns the nodes in the order of the ids. Items in trash are refused. */
   async requireNodes(
     manager: EntityManager,
     userId: string,
     nodeIds: string[],
     requiredRole: NodeRole,
   ): Promise<Node[]> {
-    const roles = await this.findRoles(manager, userId, nodeIds);
-
-    if (nodeIds.some((nodeId) => !roles.has(nodeId))) {
-      throw createNodeNotFoundException();
-    }
-
-    if ([...roles.values()].some((role) => !includesRole(role, requiredRole))) {
-      throw createInsufficientRoleException();
-    }
-
-    const nodes = await manager.findBy(Node, { id: In(nodeIds) });
-    const positions = new Map(nodeIds.map((nodeId, index) => [nodeId, index]));
-
-    return nodes.sort(
-      (left, right) =>
-        (positions.get(left.id) ?? 0) - (positions.get(right.id) ?? 0),
+    const visibleNodes = await this.requireVisibleNodes(
+      manager,
+      userId,
+      nodeIds,
+      requiredRole,
     );
+
+    if (visibleNodes.some(({ isInTrash }) => isInTrash)) {
+      throw new AppException(
+        HttpStatus.CONFLICT,
+        ErrorCode.InTrash,
+        'The item is in trash. Restore it first.',
+      );
+    }
+
+    return visibleNodes.map(({ node }) => node);
   }
 
   async requireNode(
@@ -77,16 +111,19 @@ export class NodeAccessService {
       folderId,
       requiredRole,
     );
+    this.assertFolder(node);
 
-    if (node.type !== NodeType.Folder) {
+    return node;
+  }
+
+  assertFolder({ type }: Node): void {
+    if (type !== NodeType.Folder) {
       throw new AppException(
         HttpStatus.BAD_REQUEST,
         ErrorCode.NotAFolder,
         'The item is not a folder.',
       );
     }
-
-    return node;
   }
 
   async hasRoleOnAll(
@@ -95,26 +132,26 @@ export class NodeAccessService {
     nodeIds: string[],
     requiredRole: NodeRole,
   ): Promise<boolean> {
-    const roles = await this.findRoles(manager, userId, nodeIds);
+    const accesses = await this.findAccesses(manager, userId, nodeIds);
 
     return nodeIds.every((nodeId) => {
-      const role = roles.get(nodeId);
+      const access = accesses.get(nodeId);
 
-      return role !== undefined && includesRole(role, requiredRole);
+      return access !== undefined && includesRole(access.role, requiredRole);
     });
   }
 
-  private async findRoles(
+  private async findAccesses(
     manager: EntityManager,
     userId: string,
     nodeIds: string[],
-  ): Promise<Map<string, NodeRole>> {
+  ): Promise<Map<string, NodeAccess>> {
     const accesses = await this.nodeAccessQuery.findForUser(
       manager,
       nodeIds,
       userId,
     );
 
-    return new Map(accesses.map(({ nodeId, role }) => [nodeId, role]));
+    return new Map(accesses.map((access) => [access.nodeId, access]));
   }
 }

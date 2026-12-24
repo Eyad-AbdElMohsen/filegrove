@@ -2,17 +2,10 @@ import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { NodeResponseDto } from '../../src/modules/files/nodes/dtos/node-response.dto.js';
 import type { MemberPageResponseDto } from '../../src/modules/files/sharing/dtos/member-page-response.dto.js';
+import { changeWhileWaiting } from '../utilities/change-while-waiting.utility.js';
 import { createFilesClient } from '../utilities/create-files-client.utility.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';
 import type { FilesClient } from '../utilities/files-client.utility.js';
@@ -177,37 +170,18 @@ describe('Sharing', () => {
 
     it('rejects a write that waited while its role was removed', async () => {
       await share(folder.id, mona, 'editor');
-      const queryRunner = app.get(DataSource).createQueryRunner();
-      const driveKey = `hashtextextended('drive:' || $1, 0)`;
+      const response = await changeWhileWaiting(
+        app.get(DataSource),
+        folder.ownerId,
+        () => mona.rename(folder.id, 'New'),
+        (queryRunner) =>
+          queryRunner.query(`DELETE FROM "nodeGrants" WHERE "nodeId" = $1`, [
+            folder.id,
+          ]),
+      );
 
-      try {
-        await queryRunner.startTransaction();
-        await queryRunner.query(`SELECT pg_advisory_xact_lock(${driveKey})`, [
-          folder.ownerId,
-        ]);
-        const waitingRename = mona
-          .rename(folder.id, 'New')
-          .then(({ status }) => status);
-        await vi.waitFor(async () => {
-          const waitingLocks: unknown = await queryRunner.query(
-            `SELECT 1 FROM pg_locks
-             WHERE "locktype" = 'advisory' AND NOT "granted"
-               AND ("classid"::bigint << 32) | "objid"::bigint = ${driveKey}`,
-            [folder.ownerId],
-          );
-          expect(waitingLocks).toHaveLength(1);
-        });
-        await queryRunner.query(
-          `DELETE FROM "nodeGrants" WHERE "nodeId" = $1`,
-          [folder.id],
-        );
-        await queryRunner.commitTransaction();
-
-        expect(await waitingRename).toBe(404);
-        expect(await ali.listNames(null)).toEqual(['Folder']);
-      } finally {
-        await queryRunner.release();
-      }
+      expect(response.status).toBe(404);
+      expect(await ali.listNames(null)).toEqual(['Folder']);
     });
 
     it('survives more parallel changes than there are connections', async () => {

@@ -3,16 +3,16 @@ import { DataSource } from 'typeorm';
 import { AuditAction } from '../../audit/enums/audit-action.enum.js';
 import { AuditService } from '../../audit/services/audit.service.js';
 import type { Node } from '../../data/entities/node.entity.js';
-import { LockDriveQuery } from '../../data/queries/lock-drive.query.js';
+import { DriveLocksService } from '../../data/services/drive-locks.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
-import { NodeNamesService } from './node-names.service.js';
+import { NodeNamesService } from '../../data/services/node-names.service.js';
 
 @Injectable()
 export class RenameNodeService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly lockDriveQuery: LockDriveQuery,
+    private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
     private readonly nodeNamesService: NodeNamesService,
     private readonly auditService: AuditService,
@@ -20,7 +20,7 @@ export class RenameNodeService {
 
   rename(userId: string, nodeId: string, wantedName: string): Promise<Node> {
     return this.dataSource.transaction(async (manager) => {
-      await this.lockDriveQuery.executeForNode(manager, nodeId);
+      await this.driveLocksService.lockForNodes(manager, [nodeId]);
 
       const node = await this.nodeAccessService.requireNode(
         manager,
@@ -33,8 +33,13 @@ export class RenameNodeService {
       const [name = wantedName] =
         await this.nodeNamesService.findAvailableNames(
           manager,
-          node,
-          [{ type: node.type, name: wantedName }],
+          [
+            {
+              containerId: node.containerId,
+              type: node.type,
+              name: wantedName,
+            },
+          ],
           nodeId,
         );
 

@@ -8,17 +8,17 @@ import { AuditService } from '../../audit/services/audit.service.js';
 import { MAX_FOLDER_DEPTH } from '../../data/constants/node-limits.constant.js';
 import { Node } from '../../data/entities/node.entity.js';
 import { NodeType } from '../../data/enums/node-type.enum.js';
-import { LockDriveQuery } from '../../data/queries/lock-drive.query.js';
+import { DriveLocksService } from '../../data/services/drive-locks.service.js';
+import { NodeNamesService } from '../../data/services/node-names.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import type { CreateFolderDto } from '../dtos/create-folder.dto.js';
-import { NodeNamesService } from './node-names.service.js';
 
 @Injectable()
 export class CreateFolderService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly lockDriveQuery: LockDriveQuery,
+    private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
     private readonly nodeNamesService: NodeNamesService,
     private readonly auditService: AuditService,
@@ -27,9 +27,9 @@ export class CreateFolderService {
   create(userId: string, input: CreateFolderDto): Promise<Node> {
     return this.dataSource.transaction(async (manager) => {
       if (input.parentId) {
-        await this.lockDriveQuery.executeForNode(manager, input.parentId);
+        await this.driveLocksService.lockForNodes(manager, [input.parentId]);
       } else {
-        await this.lockDriveQuery.execute(manager, userId);
+        await this.driveLocksService.lockDrive(manager, userId);
       }
 
       return this.createInTransaction(manager, userId, input);
@@ -77,19 +77,17 @@ export class CreateFolderService {
       );
     }
 
-    const location = {
-      treeOwnerId: parent?.treeOwnerId ?? userId,
-      parentId: parent?.id ?? null,
-    };
-    const [name] = await this.nodeNamesService.findAvailableNames(
-      manager,
-      location,
-      [{ type: NodeType.Folder, name: wantedName }],
-    );
+    const treeOwnerId = parent?.treeOwnerId ?? userId;
+    const containerId = parent?.id ?? treeOwnerId;
+    const [name] = await this.nodeNamesService.findAvailableNames(manager, [
+      { containerId, type: NodeType.Folder, name: wantedName },
+    ]);
 
     return manager.save(
       manager.create(Node, {
-        ...location,
+        treeOwnerId,
+        containerId,
+        parentId: parent?.id ?? null,
         ownerId: userId,
         type: NodeType.Folder,
         name,

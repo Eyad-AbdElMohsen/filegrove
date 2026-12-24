@@ -4,7 +4,8 @@ import type { AuditMetadata } from './audit-metadata.type.js';
 
 export interface AuditEntry {
   action: AuditAction;
-  actorId: string;
+  /** Null when a job did it. */
+  actorId: string | null;
   nodeIds: string[];
   metadata?: AuditMetadata;
 }

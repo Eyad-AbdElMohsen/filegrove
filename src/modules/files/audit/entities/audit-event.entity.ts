@@ -21,8 +21,9 @@ export class AuditEvent {
   @Column({ type: 'text' })
   action: AuditAction;
 
-  @Column({ type: 'uuid' })
-  actorId: string;
+  /** Null when a job did it. */
+  @Column({ type: 'uuid', nullable: true })
+  actorId: string | null;
 
   @Column({ type: 'uuid', array: true })
   nodeIds: string[];

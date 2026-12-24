@@ -36,7 +36,7 @@ export class NodesController {
     private readonly groupNodesService: GroupNodesService,
   ) {}
 
-  /** Lists a section. My files has folders first, shared items newest first. */
+  /** Lists a section: my files with folders first, the others newest first. */
   @Get()
   async listSection(
     @CurrentUser() user: User,

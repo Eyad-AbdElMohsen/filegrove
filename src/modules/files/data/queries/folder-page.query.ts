@@ -10,10 +10,10 @@ const LISTING_START: NamedNode = { type: NodeType.Folder, name: '' };
 
 @Injectable()
 export class FolderPageQuery {
-  /** Lists the direct children of a location: folders first, then by name. */
+  /** Lists what is directly in a container: folders first, then by name. */
   async execute(
     manager: EntityManager,
-    { location, after = LISTING_START, limit }: FolderPageRequest,
+    { containerId, ownerId, after = LISTING_START, limit }: FolderPageRequest,
   ): Promise<Node[]> {
     // Two index seeks: the rest of the current type, then the types after it.
     // One combined condition would read every row before the cursor again.
@@ -21,8 +21,9 @@ export class FolderPageQuery {
       `WITH "children" AS NOT MATERIALIZED (
          SELECT *
          FROM "nodes"
-         WHERE "treeOwnerId" = $1
-           AND ("parentId" = $2 OR ($2::uuid IS NULL AND "parentId" IS NULL))
+         WHERE "containerId" = $1
+           AND "trashedAt" IS NULL
+           AND ($2::uuid IS NULL OR "ownerId" = $2)
        )
        (
          SELECT * FROM "children"
@@ -39,7 +40,7 @@ export class FolderPageQuery {
        )
        ORDER BY "type" DESC, "name"
        LIMIT $5`,
-      [location.treeOwnerId, location.parentId, after.type, after.name, limit],
+      [containerId, ownerId ?? null, after.type, after.name, limit],
     );
   }
 }

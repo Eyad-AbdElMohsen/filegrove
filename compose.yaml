@@ -22,7 +22,7 @@ services:
   migrate:
     build: .
     image: filegrove
-    command: ['npm', 'run', 'typeorm', '--', 'migration:run']
+    command: ['npm', 'run', 'migration:deploy']
     environment: &api-environment
       DATABASE_URL: postgresql://filegrove:filegrove@database:5432/filegrove
       API_KEY: local-only-api-key-never-use-in-production

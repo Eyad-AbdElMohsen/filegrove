@@ -1,7 +1,7 @@
 import { extname } from 'node:path/posix';
-import { NODE_NAME_MAX_LENGTH } from '../../data/constants/node-limits.constant.js';
-import { NodeType } from '../../data/enums/node-type.enum.js';
-import type { NamedNode } from '../../data/types/named-node.type.js';
+import { NODE_NAME_MAX_LENGTH } from '../constants/node-limits.constant.js';
+import { NodeType } from '../enums/node-type.enum.js';
+import type { NamedNode } from '../types/named-node.type.js';
 
 /** Longer endings are treated as part of the name. */
 const EXTENSION_MAX_LENGTH = 20;

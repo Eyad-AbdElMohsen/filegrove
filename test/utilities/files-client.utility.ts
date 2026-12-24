@@ -36,6 +36,22 @@ export class FilesClient {
     return this.post('/nodes/group', { name, nodeIds });
   }
 
+  trash(...nodeIds: string[]): Test {
+    return this.post('/nodes/trash', { nodeIds });
+  }
+
+  restore(...nodeIds: string[]): Test {
+    return this.post('/nodes/restore', { nodeIds });
+  }
+
+  delete(...nodeIds: string[]): Test {
+    return this.post('/nodes/delete', { nodeIds });
+  }
+
+  remove(...nodeIds: string[]): Test {
+    return this.post('/nodes/remove', { nodeIds });
+  }
+
   setGrant(nodeId: string, externalId: string, role: string): Test {
     return this.authorize(
       request(this.app.getHttpServer()).put(
@@ -61,6 +77,14 @@ export class FilesClient {
     );
 
     return response.body as NodeResponseDto;
+  }
+
+  async listTrash(): Promise<string[]> {
+    const response = await this.get('/nodes?section=trash').expect(200);
+
+    return (response.body as { items: NodeResponseDto[] }).items.map(
+      ({ name }) => name,
+    );
   }
 
   async listNames(folderId: string | null): Promise<string[]> {

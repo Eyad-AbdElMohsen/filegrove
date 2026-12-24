@@ -3,7 +3,7 @@ import { DataSource } from 'typeorm';
 import { ErrorCode } from '../../../../common/enums/error-code.enum.js';
 import { AppException } from '../../../../common/exceptions/app.exception.js';
 import type { Node } from '../../data/entities/node.entity.js';
-import { LockDriveQuery } from '../../data/queries/lock-drive.query.js';
+import { DriveLocksService } from '../../data/services/drive-locks.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import { createInsufficientRoleException } from '../../permissions/utilities/create-insufficient-role-exception.utility.js';
@@ -15,7 +15,7 @@ import { MoveNodesService } from './move-nodes.service.js';
 export class GroupNodesService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly lockDriveQuery: LockDriveQuery,
+    private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
     private readonly createFolderService: CreateFolderService,
     private readonly moveNodesService: MoveNodesService,
@@ -24,8 +24,7 @@ export class GroupNodesService {
   /** Creates a folder next to the nodes, moves them in, and returns it. */
   group(userId: string, { name, nodeIds }: GroupNodesDto): Promise<Node> {
     return this.dataSource.transaction(async (manager) => {
-      const [firstNodeId = ''] = nodeIds;
-      await this.lockDriveQuery.executeForNode(manager, firstNodeId);
+      await this.driveLocksService.lockForNodes(manager, nodeIds);
 
       const nodes = await this.nodeAccessService.requireNodes(
         manager,

@@ -34,7 +34,7 @@ test/          tests that need the running app or a real database
 
 Create a folder only when it has a file to hold.
 
-`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages who has access, and `files/audit` records history.
+`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages who has access, `files/trash` covers trash, removal and deletion, and `files/audit` records history.
 
 | Layer      | Does                                                             | Never does                             |
 | ---------- | ---------------------------------------------------------------- | -------------------------------------- |
@@ -63,6 +63,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 | Enum                                | `node-type.enum.ts`                       | `enums/`                                            |
 | Constant                            | `node-limits.constant.ts`                 | `constants/`                                        |
 | Pure function                       | `next-available-name.utility.ts`          | `utilities/`                                        |
+| Command run by npm                  | `migrate-queue.script.ts`                 | beside its config                                   |
 | Background job                      | `trash-cleanup.job.ts`                    | `jobs/`                                             |
 | Guard, decorator, filter, exception | `api-key.guard.ts`                        | `guards/`, `decorators/`, `filters/`, `exceptions/` |
 | Storage provider                    | `s3-storage.provider.ts`                  | `providers/`                                        |
@@ -97,6 +98,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Recursive CTEs live in `.query.ts` files, stop at the depth limit, and have a comment explaining why they are written that way.
 - Always pass values as parameters. Never build SQL from input.
 - A write that touches more than one row or table runs in one transaction, opened in the service. No storage, Redis or HTTP call happens inside it.
+- Take drive locks through `DriveLocksService`, all in one call.
 - Lock order is always: drives sorted by tree owner id, then user quotas sorted by id, then rows. Read state again after waiting for a lock.
 - A read that checks a role and then loads data runs both in one `REPEATABLE READ` transaction.
 - Schema changes go through migrations only. `synchronize` stays off. Never edit a released migration. Name every constraint and index, and give each foreign key an index when it is queried or cascades.
@@ -129,4 +131,5 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - The project is ESM: relative imports end in `.js`, and `import.meta.dirname` replaces `__dirname`.
 - Tests run on Vitest, so mocks are `vi.fn()`.
 - Integration tests start their own PostgreSQL container, so Docker must be running. The files share one database and run in parallel, so every test creates its own users.
+- Background jobs run on BullMQ with its PostgreSQL backend, so there is no Redis. Its tables live in the schema `bullmq` and come from `npm run migration:deploy`.
 - NestJS docs for this version: https://docs.nestjs.com/llms.txt

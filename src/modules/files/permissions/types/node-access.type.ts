@@ -9,4 +9,6 @@ export interface NodeAccess {
   sourceNodeId: string;
   /** True when the user owns the source or the drive, false when the role was granted. */
   isFromOwnership: boolean;
+  /** True when the node or a folder above it is in trash. */
+  isInTrash: boolean;
 }

@@ -7,7 +7,7 @@ import type { User } from '../../../users/entities/user.entity.js';
 import { UsersService } from '../../../users/services/users.service.js';
 import { AuditAction } from '../../audit/enums/audit-action.enum.js';
 import { AuditService } from '../../audit/services/audit.service.js';
-import { LockDriveQuery } from '../../data/queries/lock-drive.query.js';
+import { DriveLocksService } from '../../data/services/drive-locks.service.js';
 import { NodeGrant } from '../../permissions/entities/node-grant.entity.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessQuery } from '../../permissions/queries/node-access.query.js';
@@ -19,7 +19,7 @@ import type { GrantParamsDto } from '../dtos/grant-params.dto.js';
 export class GrantsService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly lockDriveQuery: LockDriveQuery,
+    private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
     private readonly nodeAccessQuery: NodeAccessQuery,
     private readonly usersService: UsersService,
@@ -33,7 +33,7 @@ export class GrantsService {
     role: NodeRole,
   ): Promise<NodeAccess | null> {
     return this.dataSource.transaction(async (manager) => {
-      await this.lockDriveQuery.executeForNode(manager, nodeId);
+      await this.driveLocksService.lockForNodes(manager, [nodeId]);
       await this.nodeAccessService.requireNode(
         manager,
         actor.id,
@@ -78,7 +78,7 @@ export class GrantsService {
       externalId === actor.externalId ? NodeRole.Viewer : NodeRole.Editor;
 
     return this.dataSource.transaction(async (manager) => {
-      await this.lockDriveQuery.executeForNode(manager, nodeId);
+      await this.driveLocksService.lockForNodes(manager, [nodeId]);
       await this.nodeAccessService.requireNode(
         manager,
         actor.id,

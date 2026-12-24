@@ -1,19 +1,33 @@
 import { Module } from '@nestjs/common';
 import { FolderPageQuery } from './queries/folder-page.query.js';
-import { LockDriveQuery } from './queries/lock-drive.query.js';
+import { LockDrivesQuery } from './queries/lock-drives.query.js';
 import { NodeAncestorIdsQuery } from './queries/node-ancestor-ids.query.js';
 import { PlaceNodesQuery } from './queries/place-nodes.query.js';
+import { RelatedDrivesQuery } from './queries/related-drives.query.js';
 import { SiblingNamesQuery } from './queries/sibling-names.query.js';
-import { UpdateSubtreeDepthsQuery } from './queries/update-subtree-depths.query.js';
+import { UpdateSubtreesQuery } from './queries/update-subtrees.query.js';
+import { DriveLocksService } from './services/drive-locks.service.js';
+import { NodeNamesService } from './services/node-names.service.js';
+import { PlaceNodesService } from './services/place-nodes.service.js';
 
-const QUERIES = [
-  FolderPageQuery,
-  LockDriveQuery,
-  NodeAncestorIdsQuery,
-  PlaceNodesQuery,
-  SiblingNamesQuery,
-  UpdateSubtreeDepthsQuery,
-];
-
-@Module({ providers: QUERIES, exports: QUERIES })
+@Module({
+  providers: [
+    DriveLocksService,
+    FolderPageQuery,
+    LockDrivesQuery,
+    NodeAncestorIdsQuery,
+    NodeNamesService,
+    PlaceNodesQuery,
+    PlaceNodesService,
+    RelatedDrivesQuery,
+    SiblingNamesQuery,
+    UpdateSubtreesQuery,
+  ],
+  exports: [
+    DriveLocksService,
+    FolderPageQuery,
+    NodeNamesService,
+    PlaceNodesService,
+  ],
+})
 export class DataModule {}

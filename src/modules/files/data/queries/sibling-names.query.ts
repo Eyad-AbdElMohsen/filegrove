@@ -1,47 +1,50 @@
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
-import type { NamedNode } from '../types/named-node.type.js';
-import type { NodeLocation } from '../types/node-location.type.js';
+import type { ContainedNode } from '../types/contained-node.type.js';
 
 @Injectable()
 export class SiblingNamesQuery {
-  /** Tells whether any of the names is already used in the folder. */
-  async hasAny(
+  /**
+   * Returns every name in the containers where a wanted name is taken or wanted
+   * twice, and nothing when there is no such conflict. The excluded node is
+   * ignored.
+   */
+  async execute(
     manager: EntityManager,
-    { treeOwnerId, parentId }: NodeLocation,
-    nodes: NamedNode[],
-  ): Promise<boolean> {
-    const [row] = await manager.query<[{ hasAny: boolean }]>(
-      `SELECT EXISTS (
-         SELECT 1
-         FROM unnest($3::text[], $4::text[]) AS "wanted" ("type", "name")
-         JOIN "nodes" USING ("type", "name")
-         WHERE "treeOwnerId" = $1
-           AND ("parentId" = $2 OR ($2::uuid IS NULL AND "parentId" IS NULL))
-       ) AS "hasAny"`,
-      [
-        treeOwnerId,
-        parentId,
-        nodes.map(({ type }) => type),
-        nodes.map(({ name }) => name),
-      ],
-    );
-
-    return row.hasAny;
-  }
-
-  async findAll(
-    manager: EntityManager,
-    { treeOwnerId, parentId }: NodeLocation,
+    wantedNodes: ContainedNode[],
     excludedNodeId: string | null,
-  ): Promise<NamedNode[]> {
-    return manager.query<NamedNode[]>(
-      `SELECT "type", "name"
-       FROM "nodes"
-       WHERE "treeOwnerId" = $1
-         AND ("parentId" = $2 OR ($2::uuid IS NULL AND "parentId" IS NULL))
-         AND "id" IS DISTINCT FROM $3`,
-      [treeOwnerId, parentId, excludedNodeId],
+  ): Promise<ContainedNode[]> {
+    // The list of a container can be long, so only containers with a conflict
+    // are read. The first step is one index lookup per wanted name.
+    return manager.query<ContainedNode[]>(
+      `WITH "conflicts" AS (
+         SELECT DISTINCT "containerId", "type"
+         FROM (
+           SELECT "containerId", "type", "name", count(*) AS "requests"
+           FROM unnest($1::uuid[], $2::text[], $3::text[])
+                AS "input" ("containerId", "type", "name")
+           GROUP BY "containerId", "type", "name"
+         ) AS "wanted"
+         WHERE "requests" > 1 OR EXISTS (
+           SELECT 1
+           FROM "nodes"
+           WHERE "nodes"."containerId" = "wanted"."containerId"
+             AND "nodes"."type" = "wanted"."type"
+             AND "nodes"."name" = "wanted"."name"
+             AND "nodes"."trashedAt" IS NULL
+         )
+       )
+       SELECT "containerId", "type", "name"
+       FROM "conflicts"
+       JOIN "nodes" USING ("containerId", "type")
+       WHERE "nodes"."trashedAt" IS NULL
+         AND "nodes"."id" IS DISTINCT FROM $4`,
+      [
+        wantedNodes.map(({ containerId }) => containerId),
+        wantedNodes.map(({ type }) => type),
+        wantedNodes.map(({ name }) => name),
+        excludedNodeId,
+      ],
     );
   }
 }

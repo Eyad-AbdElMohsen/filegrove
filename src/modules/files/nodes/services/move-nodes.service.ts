@@ -6,18 +6,18 @@ import { AppException } from '../../../../common/exceptions/app.exception.js';
 import { AuditAction } from '../../audit/enums/audit-action.enum.js';
 import { AuditService } from '../../audit/services/audit.service.js';
 import type { Node } from '../../data/entities/node.entity.js';
-import { LockDriveQuery } from '../../data/queries/lock-drive.query.js';
+import { DriveLocksService } from '../../data/services/drive-locks.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import type { MoveNodesDto } from '../dtos/move-nodes.dto.js';
 import { MovePermissionsService } from './move-permissions.service.js';
-import { PlaceNodesService } from './place-nodes.service.js';
+import { PlaceNodesService } from '../../data/services/place-nodes.service.js';
 
 @Injectable()
 export class MoveNodesService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly lockDriveQuery: LockDriveQuery,
+    private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
     private readonly movePermissionsService: MovePermissionsService,
     private readonly placeNodesService: PlaceNodesService,
@@ -27,8 +27,7 @@ export class MoveNodesService {
   /** Moves every node or none, and returns them as they are afterwards. */
   move(userId: string, input: MoveNodesDto): Promise<Node[]> {
     return this.dataSource.transaction(async (manager) => {
-      const [firstNodeId = ''] = input.nodeIds;
-      await this.lockDriveQuery.executeForNode(manager, firstNodeId);
+      await this.driveLocksService.lockForNodes(manager, input.nodeIds);
 
       return this.moveInTransaction(manager, userId, input);
     });
@@ -73,7 +72,16 @@ export class MoveNodesService {
       return nodes;
     }
 
-    await this.placeNodesService.place(manager, movingNodes, destination);
+    if (destination) {
+      await this.placeNodesService.moveIntoFolder(
+        manager,
+        movingNodes,
+        destination,
+      );
+    } else {
+      await this.placeNodesService.moveToRoot(manager, movingNodes);
+    }
+
     await this.auditService.record(manager, {
       action: AuditAction.NodesMoved,
       actorId: userId,

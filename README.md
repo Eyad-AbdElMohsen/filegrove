@@ -47,11 +47,13 @@ npm run migration:run
 npm run start:dev
 ```
 
-| Command             | What it does                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| `npm run check`     | Format check, lint, type check and build                        |
-| `npm test`          | Unit and integration tests. Starts its own PostgreSQL container |
-| `npm run test:unit` | Unit tests only, without Docker                                 |
+| Command                    | What it does                                                    |
+| -------------------------- | --------------------------------------------------------------- |
+| `npm run migration:run`    | Build, then update the tables of Filegrove and of its job queue |
+| `npm run migration:deploy` | The same without the build, for a server                        |
+| `npm run check`            | Format check, lint, type check and build                        |
+| `npm test`                 | Unit and integration tests. Starts its own PostgreSQL container |
+| `npm run test:unit`        | Unit tests only, without Docker                                 |
 
 Read [AGENTS.md](AGENTS.md) before changing code.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NodeType } from '../../data/enums/node-type.enum.js';
+import { NodeType } from '../enums/node-type.enum.js';
 import { findAvailableName } from './find-available-name.utility.js';
 
 describe('findAvailableName', () => {

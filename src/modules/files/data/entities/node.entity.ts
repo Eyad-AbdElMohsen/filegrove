@@ -15,10 +15,20 @@ import { NodeType } from '../enums/node-type.enum.js';
 
 /** A file or a folder. */
 @Entity('nodes')
-// The migration creates this one, because TypeORM cannot express it.
-@Index('UQ_nodes_treeOwnerId_parentId_type_name', { synchronize: false })
+// The migration creates this one, because TypeORM cannot express its order.
+@Index('UQ_nodes_containerId_type_name', { synchronize: false })
 @Index('IDX_nodes_parentId', ['parentId'])
 @Index('IDX_nodes_ownerId', ['ownerId'])
+@Index('IDX_nodes_ownerId_trashedAt_id', ['ownerId', 'trashedAt', 'id'], {
+  where: '"trashedAt" IS NOT NULL',
+})
+@Index('IDX_nodes_trashedAt', ['trashedAt'], {
+  where: '"trashedAt" IS NOT NULL',
+})
+@Check(
+  'CHK_nodes_containerId',
+  `"containerId" = COALESCE("parentId", "treeOwnerId")`,
+)
 @Check('CHK_nodes_type', `"type" IN ('folder', 'file')`)
 @Check(
   'CHK_nodes_depth',
@@ -55,12 +65,16 @@ export class Node {
   @Column({ type: 'uuid', nullable: true })
   parentId: string | null;
 
-  @ManyToOne(() => Node, { onDelete: 'RESTRICT' })
+  @ManyToOne(() => Node, { onDelete: 'NO ACTION' })
   @JoinColumn({
     name: 'parentId',
     foreignKeyConstraintName: 'FK_nodes_parentId',
   })
   parent: Relation<Node> | null;
+
+  /** The parent folder, or the drive owner at the root. Never null. */
+  @Column({ type: 'uuid' })
+  containerId: string;
 
   @Column({ type: 'text' })
   type: NodeType;
@@ -70,6 +84,13 @@ export class Node {
 
   @Column({ type: 'integer' })
   depth: number;
+
+  /**
+   * Set only on the item someone trashed. Everything inside it is in trash too.
+   * In milliseconds like a JavaScript date, so it can be part of a cursor.
+   */
+  @Column({ type: 'timestamptz', precision: 3, nullable: true })
+  trashedAt: Date | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
