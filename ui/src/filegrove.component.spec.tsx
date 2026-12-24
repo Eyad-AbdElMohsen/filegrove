@@ -1,8 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createErrorResponse } from '../test/mocks/create-error-response.js';
+import { createFolder } from '../test/mocks/create-node.js';
 import { API_URL, mockCore } from '../test/mocks/mock-core.js';
 import { MONA } from '../test/mocks/users.constant.js';
 import { Filegrove } from './filegrove.component.js';
@@ -73,6 +74,42 @@ describe('Filegrove', () => {
     ).toBeVisible();
     // The button is gone, but the keyboard is still in the drive.
     expect(document.activeElement).toHaveAttribute('data-theme');
+  });
+
+  it('tells the app about changes, and survives its mistakes', async () => {
+    mockCore.use(
+      http.post(`${API_URL}/v1/folders`, () =>
+        HttpResponse.json(createFolder({ id: 'plans' }), { status: 201 }),
+      ),
+    );
+    const mistake = new Error('A mistake in the app');
+    const onChange = vi.fn(() => {
+      throw mistake;
+    });
+    const reportError = vi
+      .spyOn(window, 'reportError')
+      .mockReturnValue(undefined);
+    render(
+      <Filegrove apiUrl={API_URL} getToken={getToken} onChange={onChange} />,
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'New folder' }),
+    );
+    await userEvent.type(
+      within(await screen.findByRole('dialog')).getByRole('textbox'),
+      'Plans{Enter}',
+    );
+
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalledExactlyOnceWith({
+        action: 'createFolder',
+        nodeIds: ['plans'],
+      });
+    });
+    expect(reportError).toHaveBeenCalledWith(mistake);
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 
   it('takes everything away when the user is suspended', async () => {

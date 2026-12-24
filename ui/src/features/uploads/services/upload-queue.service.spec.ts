@@ -73,7 +73,10 @@ describe('UploadQueueService', () => {
       'complete',
     ]);
     expect(getOnlyItem()?.sentBytes).toBe(13);
-    expect(onItemsChange).toHaveBeenCalledOnce();
+    expect(onItemsChange).toHaveBeenCalledExactlyOnceWith({
+      action: 'upload',
+      nodeIds: ['new-file'],
+    });
   });
 
   it('sends one empty part for an empty file', async () => {

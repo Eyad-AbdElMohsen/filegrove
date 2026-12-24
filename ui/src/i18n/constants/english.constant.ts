@@ -56,6 +56,7 @@ export const ENGLISH: Messages = {
     storage: 'You have no files yet.',
   },
   emptySearch: 'Nothing has this in its name.',
+  itemsShown: (count) => `Showing ${countItems(count)}`,
   actions: {
     open: 'Open',
     download: 'Download',

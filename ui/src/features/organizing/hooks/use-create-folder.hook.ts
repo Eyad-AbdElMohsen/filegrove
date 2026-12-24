@@ -7,5 +7,10 @@ export function useCreateFolder(): UseMutationResult<
   Error,
   Schemas['CreateFolderDto']
 > {
-  return useNodeChange((api, body) => api.POST('/v1/folders', { body }));
+  return useNodeChange({
+    send: (api, body: Schemas['CreateFolderDto']) =>
+      api.POST('/v1/folders', { body }),
+    describe: (_, folder) =>
+      folder ? { action: 'createFolder', nodeIds: [folder.id] } : null,
+  });
 }

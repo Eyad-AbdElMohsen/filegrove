@@ -128,9 +128,12 @@ describe('Drive', () => {
         name: 'Results for “\u2068plan\u2069”',
       }),
     ).toBeVisible();
+    const emptyText = 'Nothing has this in its name.';
+    // Screen readers hear it, because the focus stays in the search box.
     expect(
-      await screen.findByText('Nothing has this in its name.'),
-    ).toBeVisible();
+      await screen.findByText(emptyText, { selector: '[role="status"] *' }),
+    ).toBeInTheDocument();
+    expect(within(screen.getByRole('grid')).getByText(emptyText)).toBeVisible();
     expect(searches).toEqual(['plan']);
     expect(searchBox).toHaveFocus();
 

@@ -7,5 +7,9 @@ export function useMoveNodes(): UseMutationResult<
   Error,
   Schemas['MoveNodesDto']
 > {
-  return useNodeChange((api, body) => api.POST('/v1/nodes/move', { body }));
+  return useNodeChange({
+    send: (api, body: Schemas['MoveNodesDto']) =>
+      api.POST('/v1/nodes/move', { body }),
+    describe: ({ nodeIds }) => ({ action: 'move', nodeIds }),
+  });
 }

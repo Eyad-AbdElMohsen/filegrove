@@ -16,35 +16,15 @@ import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Checkbox } from '../../../common/components/checkbox.component.js';
 import { useElementWidth } from '../../../common/hooks/use-element-width.hook.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
+import { remToPixels } from '../../../common/utilities/rem-to-pixels.utility.js';
 import { NodeTableLayout } from '../layouts/node-table.layout.js';
 import { useRowDrag } from '../hooks/use-row-drag.hook.js';
 import type { NodeAction } from '../types/node-action.type.js';
 import type { NodeDrag } from '../types/node-drag.type.js';
+import { getTableSizes } from '../utilities/get-table-sizes.utility.js';
 import { getNodeColumns } from '../utilities/get-node-columns.utility.js';
 import { NodeRow } from './node-row.component.js';
 import styles from './node-table.module.css';
-
-const ROW_HEIGHT = 44;
-
-/** Room for the details below the name. */
-const COMPACT_ROW_HEIGHT = 56;
-
-const HEADING_HEIGHT = 36;
-
-const LAYOUT = {
-  headingHeight: HEADING_HEIGHT,
-  loaderHeight: ROW_HEIGHT,
-  rowHeight: ROW_HEIGHT,
-};
-
-const COMPACT_LAYOUT = { ...LAYOUT, rowHeight: COMPACT_ROW_HEIGHT };
-
-const COLUMN_WIDTHS = {
-  name: '3fr',
-  owner: '1fr',
-  updatedAt: 144,
-  size: 112,
-} as const;
 
 /**
  * Items in rows. Only the rows in view are on the page, so long folders stay fast.
@@ -79,7 +59,8 @@ export function NodeTable({
 }): ReactElement {
   const { messages } = useFilegrove();
   const { ref, width } = useElementWidth<HTMLDivElement>();
-  const columns = getNodeColumns(width ?? 0);
+  const columns = getNodeColumns((width ?? 0) / remToPixels(1));
+  const [sizes] = useState(getTableSizes);
   const [isTouch, setIsTouch] = useState(false);
   // On a touch screen, a long press starts a selection and not a drag.
   const dragAndDropHooks = useRowDrag(nodes, drag, isTouch);
@@ -98,7 +79,9 @@ export function NodeTable({
     >
       <Virtualizer
         layout={NodeTableLayout}
-        layoutOptions={columns.length === 1 ? COMPACT_LAYOUT : LAYOUT}
+        layoutOptions={
+          columns.length === 1 ? sizes.compactLayout : sizes.layout
+        }
       >
         <Table
           aria-label={messages.itemsLabel}
@@ -113,21 +96,29 @@ export function NodeTable({
           selectionMode="multiple"
         >
           <TableHeader className={styles.header}>
-            <Column className={styles.column} minWidth={44} width={44}>
+            <Column
+              className={styles.column}
+              minWidth={sizes.checkboxColumn}
+              width={sizes.checkboxColumn}
+            >
               <Checkbox slot="selection" />
             </Column>
             {columns.map((column) => (
               <Column
                 className={styles.column}
                 id={column}
-                width={COLUMN_WIDTHS[column]}
+                width={sizes.columns[column]}
                 isRowHeader={column === 'name'}
                 key={column}
               >
                 {messages.columns[column]}
               </Column>
             ))}
-            <Column className={styles.column} minWidth={52} width={52}>
+            <Column
+              className={styles.column}
+              minWidth={sizes.menuColumn}
+              width={sizes.menuColumn}
+            >
               <VisuallyHidden>{messages.columnOfActions}</VisuallyHidden>
             </Column>
           </TableHeader>

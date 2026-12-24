@@ -65,6 +65,11 @@ export function LocationView({
   const canAddItems = useCanAddItems(location);
   const [preview, setPreview] = useState<OpenPreview | null>(null);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  // Nothing of a place stays open when the user loses access to it.
+  if (preview && isAccessLost(list.error)) {
+    setPreview(null);
+  }
+
   const drag: NodeDrag = {
     // Browsers change types to lower case.
     dragType: `filegrove-${useId()}`.toLowerCase(),

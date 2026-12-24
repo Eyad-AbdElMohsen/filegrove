@@ -24,7 +24,8 @@ The code must be simple, ordinary and easy to change. A frontend developer who o
 openapi/filegrove.json   core's API description
 playground/              a small app that uses the component, for development and as an example
 src/
-  public.ts              everything an app can import, and nothing else
+  public.ts              everything a React app can import, and nothing else
+  mount.ts               the same for apps without React, built as one script
   filegrove.component.tsx         the drive of a user
   filegrove-shared.component.tsx  what a link shows without an account
   types/                 types of the public API
@@ -98,7 +99,8 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Query keys come from one constant per feature, and hooks are the only place that uses them.
 - State stays in the component that needs it. Context is for what the whole drive shares. There is no store library.
 - Only stars change on screen before core answers. Everything else waits.
-- Send changes of items through `useNodeChange`, which does the next rule for you. Only stars have a hook of their own.
+- Send changes of items through `useNodeChange`, which does the next rule for you and tells the app through `onChange`. Only stars have a hook of their own.
+- What the app is told has ids and codes only. Never add names, passwords, tokens or links to `onChange` or `onError`.
 - Uploads go on without a component, so `UploadQueueService` holds them outside of React. `useUploadItems` reads them, and `useUploadQueue` changes them.
 - After a change, invalidate every list it may touch. A list too many is better than old data.
 - Requests go through the client in `api/services`. It adds the token, replaces an expired one once, and throws `FilegroveApiError`.
@@ -142,7 +144,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 ## Technical notes
 
 - Tests beside the code run in jsdom with MSW as core. Anything about size, scrolling, focus order or dragging belongs in a browser test.
-- `src/api/generated` and React Aria are details. The public API is `src/public.ts`, its types, the `--fg-*` variables and the names of the messages.
+- `src/api/generated` and React Aria are details. The public API is `src/public.ts`, `src/mount.ts`, their types, the `--fg-*` variables and the names of the messages.
 - Menus and dialogs render inside the drive through `PortalProvider`, so they get its colours and direction. React Aria still marks it as `UNSAFE`.
 - Files go straight to the storage with `XMLHttpRequest`, because `fetch` does not tell how much is sent.
 - `openapi-typescript` asks for TypeScript 5 but works with 6, so `package.json` overrides it.

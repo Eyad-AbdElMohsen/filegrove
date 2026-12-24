@@ -1,7 +1,13 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createErrorResponse } from '../../../../test/mocks/create-error-response.js';
 import {
   createFile,
@@ -9,14 +15,22 @@ import {
 } from '../../../../test/mocks/create-node.js';
 import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
 import { Filegrove } from '../../../filegrove.component.js';
+import type { FilegroveLocation } from '../../../types/filegrove-location.type.js';
 
 const DOWNLOAD_URL = `${API_URL}/v1/nodes/:nodeId/download`;
 
 let requests: string[] = [];
 
-async function openFile(name: string): Promise<HTMLElement> {
+async function openFile(
+  name: string,
+  location?: FilegroveLocation,
+): Promise<HTMLElement> {
   render(
-    <Filegrove apiUrl={API_URL} getToken={() => Promise.resolve('token')} />,
+    <Filegrove
+      apiUrl={API_URL}
+      getToken={() => Promise.resolve('token')}
+      location={location}
+    />,
   );
   await userEvent.dblClick(await screen.findByRole('row', { name }));
 
@@ -24,6 +38,10 @@ async function openFile(name: string): Promise<HTMLElement> {
 }
 
 describe('Previewing', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
     requests = [];
     mockCore.use(
@@ -93,6 +111,35 @@ describe('Previewing', () => {
 
     expect(await within(dialog).findByRole('img')).toBeVisible();
     expect(requests).toHaveLength(2);
+  });
+
+  it('closes when the user loses access to the folder', async () => {
+    const childrenUrl = `${API_URL}/v1/nodes/work/children`;
+    mockCore.use(
+      http.get(`${API_URL}/v1/nodes/work`, () =>
+        HttpResponse.json({ ...createFolder({ id: 'work' }), ancestors: [] }),
+      ),
+      http.get(childrenUrl, () =>
+        HttpResponse.json({
+          items: [createFile({ id: 'sea', name: 'sea.png' })],
+          nextCursor: null,
+        }),
+      ),
+    );
+    const dialog = await openFile('sea.png', {
+      section: 'sharedWithMe',
+      folderId: 'work',
+    });
+    mockCore.use(
+      http.get(childrenUrl, () => createErrorResponse(404, 'NODE_NOT_FOUND')),
+    );
+
+    vi.setSystemTime(Date.now() + 60_000);
+    window.dispatchEvent(new Event('visibilitychange'));
+
+    await waitFor(() => {
+      expect(dialog).not.toBeInTheDocument();
+    });
   });
 
   it('explains a refusal inside the preview', async () => {

@@ -4,8 +4,10 @@ import { TRASH_CHANGE_KEY } from '../constants/trash-change-key.constant.js';
 
 /** Hides own items from everyone, until they are restored. */
 export function useTrashNodes(): UseMutationResult<unknown, Error, string[]> {
-  return useNodeChange(
-    (api, nodeIds) => api.POST('/v1/nodes/trash', { body: { nodeIds } }),
-    TRASH_CHANGE_KEY,
-  );
+  return useNodeChange({
+    send: (api, nodeIds: string[]) =>
+      api.POST('/v1/nodes/trash', { body: { nodeIds } }),
+    describe: (nodeIds) => ({ action: 'trash', nodeIds }),
+    mutationKey: TRASH_CHANGE_KEY,
+  });
 }

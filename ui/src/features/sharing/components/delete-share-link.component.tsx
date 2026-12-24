@@ -8,14 +8,16 @@ import styles from './delete-share-link.module.css';
 
 /** Asks first, because the link stops for everyone who has it. */
 export function DeleteShareLink({
+  nodeId,
   onCancel,
   shareLinkId,
 }: {
+  nodeId: string;
   onCancel: () => void;
   shareLinkId: string;
 }): ReactElement {
   const { messages } = useFilegrove();
-  const deleteLink = useDeleteShareLink();
+  const deleteLink = useDeleteShareLink(nodeId);
   const ref = useOpenerFocus<HTMLDivElement>();
 
   // Screen readers read the question when it gets the focus.

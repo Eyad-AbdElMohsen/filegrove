@@ -6,10 +6,21 @@ import { summarizeUploads } from '../utilities/summarize-uploads.utility.js';
 
 /** Creates the queue of a drive, and connects it to the browser. */
 export function useNewUploadQueue(): UploadQueueService {
-  const { api, reportFailure } = useFilegrove();
+  const { api, reportChange, reportFailure } = useFilegrove();
   const refreshNodes = useRefreshNodes();
   const [queue] = useState(
-    () => new UploadQueueService(api, refreshNodes, reportFailure),
+    () =>
+      new UploadQueueService(
+        api,
+        (change) => {
+          if (change) {
+            reportChange(change);
+          }
+
+          refreshNodes();
+        },
+        reportFailure,
+      ),
   );
   const hasUnfinished = useSyncExternalStore(
     queue.list.subscribe,

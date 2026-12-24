@@ -1,5 +1,6 @@
 import type { ApiClient } from '../../../api/types/api-client.type.js';
 import { getData } from '../../../api/utilities/get-data.utility.js';
+import type { FilegroveChange } from '../../../types/filegrove-change.type.js';
 
 /** Creates the folders of one drop or choice, each when it is needed first. */
 export class FolderCreationService {
@@ -9,7 +10,7 @@ export class FolderCreationService {
     private readonly api: ApiClient,
     /** Null is the top of the user's own drive. */
     private readonly topFolderId: string | null,
-    private readonly onCreate: () => void,
+    private readonly onCreate: (change: FilegroveChange) => void,
   ) {}
 
   getFolderId(path: string[]): Promise<string | null> {
@@ -42,7 +43,7 @@ export class FolderCreationService {
       }),
     );
 
-    this.onCreate();
+    this.onCreate({ action: 'createFolder', nodeIds: [id] });
 
     return id;
   }

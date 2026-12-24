@@ -34,6 +34,7 @@ export interface Messages extends Record<Section, string> {
   emptyFolder: string;
   emptySections: Record<Section, string>;
   emptySearch: string;
+  itemsShown: (count: number) => string;
   actions: Record<NodeAction, string>;
   actionsLabel: (name: string) => string;
   itemCount: (count: number) => string;

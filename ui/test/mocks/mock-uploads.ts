@@ -48,7 +48,7 @@ export function mockUploads(requests: string[] = []): void {
     http.post(`${API_URL}/v1/uploads/:id/complete`, () => {
       requests.push('complete');
 
-      return HttpResponse.json({});
+      return HttpResponse.json({ id: 'new-file' });
     }),
     http.delete(`${API_URL}/v1/uploads/:id`, () => {
       requests.push('discard');

@@ -71,7 +71,11 @@ export function ShareLinkRow({
         <ShareLinkForm link={link} nodeId={link.nodeId} onClose={closePart} />
       )}
       {openPart === 'question' && (
-        <DeleteShareLink onCancel={closePart} shareLinkId={link.id} />
+        <DeleteShareLink
+          nodeId={link.nodeId}
+          onCancel={closePart}
+          shareLinkId={link.id}
+        />
       )}
     </li>
   );

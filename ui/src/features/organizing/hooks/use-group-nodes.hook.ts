@@ -7,5 +7,10 @@ export function useGroupNodes(): UseMutationResult<
   Error,
   Schemas['GroupNodesDto']
 > {
-  return useNodeChange((api, body) => api.POST('/v1/nodes/group', { body }));
+  return useNodeChange({
+    send: (api, body: Schemas['GroupNodesDto']) =>
+      api.POST('/v1/nodes/group', { body }),
+    describe: (_, folder) =>
+      folder ? { action: 'group', nodeIds: [folder.id] } : null,
+  });
 }

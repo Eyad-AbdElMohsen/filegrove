@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { DragEvent, ReactElement } from 'react';
+import { VisuallyHidden } from 'react-aria';
 import { isAccessLost } from '../../../api/utilities/is-access-lost.utility.js';
 import { ErrorState } from '../../../common/components/error-state.component.js';
 import { LoadingState } from '../../../common/components/loading-state.component.js';
@@ -19,6 +20,7 @@ import { getPlace } from '../utilities/get-place.utility.js';
 import styles from './drive.module.css';
 import { LocationView } from './location-view.component.js';
 import { SearchBox } from './search-box.component.js';
+import { SearchStatus } from './search-status.component.js';
 import { SectionMenu } from './section-menu.component.js';
 import { SectionNav } from './section-nav.component.js';
 
@@ -87,6 +89,9 @@ export function Drive({
                 search={location.search}
               />
             </div>
+            <VisuallyHidden role="status">
+              {location.search && <SearchStatus location={location} />}
+            </VisuallyHidden>
             {changeError && (
               <Notice
                 error={changeError}

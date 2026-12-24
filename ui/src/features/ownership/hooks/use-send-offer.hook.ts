@@ -8,7 +8,9 @@ export function useSendOffer(): UseMutationResult<
   Error,
   Schemas['SendInvitationDto']
 > {
-  return useNodeChange((api, body) =>
-    api.POST('/v1/ownership-invitations', { body }),
-  );
+  return useNodeChange({
+    send: (api, body: Schemas['SendInvitationDto']) =>
+      api.POST('/v1/ownership-invitations', { body }),
+    describe: ({ nodeId }) => ({ action: 'offer', nodeIds: [nodeId] }),
+  });
 }

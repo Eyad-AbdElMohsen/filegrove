@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createErrorResponse } from '../../../../test/mocks/create-error-response.js';
 import {
   createFile,
@@ -202,7 +202,9 @@ describe('Ownership', () => {
     'answers an offer: %s, %s, %s',
     async (direction, title, label, answer) => {
       offers[direction] = [createOffer(direction)];
+      const onChange = vi.fn();
       renderDrive({
+        onChange,
         location: {
           section: direction === 'sent' ? 'myFiles' : 'sharedWithMe',
         },
@@ -227,6 +229,12 @@ describe('Ownership', () => {
         .poll(() => screen.queryByRole('region', { name: title }))
         .not.toBeInTheDocument();
       expect(changes).toEqual([answer]);
+      // Only a new owner is a change of the item.
+      expect(onChange.mock.calls).toEqual(
+        answer === 'accept'
+          ? [[{ action: 'takeOver', nodeIds: ['plan'] }]]
+          : [],
+      );
     },
   );
 

@@ -6,10 +6,12 @@ import { useNodeChange } from '../../drive/hooks/use-node-change.hook.js';
 export function useSetLinkAccess(
   nodeId: string,
 ): UseMutationResult<unknown, Error, Schemas['SetLinkAccessDto']['role']> {
-  return useNodeChange((api, role) =>
-    api.PUT('/v1/nodes/{nodeId}/link-access', {
-      params: { path: { nodeId } },
-      body: { role },
-    }),
-  );
+  return useNodeChange({
+    send: (api, role: Schemas['SetLinkAccessDto']['role']) =>
+      api.PUT('/v1/nodes/{nodeId}/link-access', {
+        params: { path: { nodeId } },
+        body: { role },
+      }),
+    describe: () => ({ action: 'share', nodeIds: [nodeId] }),
+  });
 }

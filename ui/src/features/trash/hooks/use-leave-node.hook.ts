@@ -6,13 +6,16 @@ import { useNodeChange } from '../../drive/hooks/use-node-change.hook.js';
 export function useLeaveNode(): UseMutationResult<unknown, Error, string> {
   const { data: user } = useCurrentUser();
 
-  return useNodeChange(async (api, nodeId) => {
-    if (!user) {
-      throw new Error('The user is not loaded yet');
-    }
+  return useNodeChange({
+    send: async (api, nodeId: string) => {
+      if (!user) {
+        throw new Error('The user is not loaded yet');
+      }
 
-    return api.DELETE('/v1/nodes/{nodeId}/grants/{externalId}', {
-      params: { path: { nodeId, externalId: user.externalId } },
-    });
+      return api.DELETE('/v1/nodes/{nodeId}/grants/{externalId}', {
+        params: { path: { nodeId, externalId: user.externalId } },
+      });
+    },
+    describe: (nodeId) => ({ action: 'leave', nodeIds: [nodeId] }),
   });
 }

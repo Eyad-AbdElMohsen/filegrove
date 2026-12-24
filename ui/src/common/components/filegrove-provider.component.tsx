@@ -6,6 +6,7 @@ import { I18nProvider } from 'react-aria-components';
 import { useApiClient } from '../../api/hooks/use-api-client.hook.js';
 import { DIRECTIONS } from '../../i18n/constants/locales.constant.js';
 import { createMessages } from '../../i18n/utilities/create-messages.utility.js';
+import type { FilegroveChange } from '../../types/filegrove-change.type.js';
 import type { FilegroveProps } from '../../types/filegrove-props.type.js';
 import { FilegroveContext } from '../contexts/filegrove.context.js';
 import { useLatestCallback } from '../hooks/use-latest-callback.hook.js';
@@ -20,6 +21,7 @@ export function FilegroveProvider({
   locale = 'en',
   messages,
   theme = 'system',
+  onChange,
   onError,
   searchUsers,
   sharePageUrl,
@@ -32,12 +34,10 @@ export function FilegroveProvider({
       return;
     }
 
-    try {
-      onError?.(describeFailure(error));
-    } catch (appError) {
-      // A mistake in the app shows in the console, and the drive goes on.
-      window.reportError(appError);
-    }
+    tellApp(() => onError?.(describeFailure(error)));
+  });
+  const reportChange = useLatestCallback((change: FilegroveChange) => {
+    tellApp(() => onChange?.(change));
   });
   const queryClient = useQueryClient(reportFailure);
   const api = useApiClient(apiUrl, getToken);
@@ -52,6 +52,7 @@ export function FilegroveProvider({
       api,
       focusDrive: () => rootRef.current?.focus(),
       messages: createMessages(locale, messages),
+      reportChange,
       reportFailure,
       searchUsers: canSearchUsers ? searchLatestUsers : undefined,
       sharePageUrl,
@@ -61,6 +62,7 @@ export function FilegroveProvider({
       canSearchUsers,
       locale,
       messages,
+      reportChange,
       reportFailure,
       searchLatestUsers,
       sharePageUrl,
@@ -88,4 +90,13 @@ export function FilegroveProvider({
       </QueryClientProvider>
     </FilegroveContext>
   );
+}
+
+/** A mistake in the app shows in the console, and the drive goes on. */
+function tellApp(callback: () => void): void {
+  try {
+    callback();
+  } catch (appError) {
+    window.reportError(appError);
+  }
 }

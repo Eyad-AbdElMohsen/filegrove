@@ -13,6 +13,7 @@ export function planUploads(
   folders: FolderCreationService,
 ): NewUpload[] {
   return files.map(({ file, folderPath }) => ({
+    action: 'upload',
     file,
     fileName: file.name,
     start: async () =>
@@ -27,6 +28,7 @@ export function planReplacement(
   node: { fileId: string; id: string; name: string },
 ): NewUpload {
   return {
+    action: 'replaceContent',
     file,
     fileName: node.name,
     start: () => startReplacement(api, file, node),

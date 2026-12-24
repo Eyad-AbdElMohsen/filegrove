@@ -75,6 +75,7 @@ export const ARABIC: Messages = {
     storage: 'ليس لديك ملفات بعد.',
   },
   emptySearch: 'لا يوجد عنصر بهذا الاسم.',
+  itemsShown: (count) => `يظهر ${countItems(count)}`,
   actions: {
     open: 'فتح',
     download: 'تنزيل',

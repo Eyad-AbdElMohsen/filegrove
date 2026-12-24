@@ -6,6 +6,7 @@ import type {
 } from '../../../api/types/api-client.type.js';
 import { getData } from '../../../api/utilities/get-data.utility.js';
 import { MAX_SIGNED_PARTS_PER_REQUEST } from '../constants/upload.constant.js';
+import type { FilegroveChange } from '../../../types/filegrove-change.type.js';
 import type { NewUpload, UploadProgress } from '../types/new-upload.type.js';
 import { isTemporaryFailure } from '../utilities/is-temporary-failure.utility.js';
 import { retry } from './retry.service.js';
@@ -32,13 +33,20 @@ export class FileUploadService {
     return this.upload?.id ?? null;
   }
 
-  /** Starts, or goes on after the last part that was sent. */
-  async run(signal: AbortSignal, progress: UploadProgress): Promise<void> {
+  /**
+   * Starts, or goes on after the last part that was sent. Returns what has
+   * changed in the drive.
+   */
+  async run(
+    signal: AbortSignal,
+    progress: UploadProgress,
+  ): Promise<FilegroveChange> {
     try {
       const upload = this.upload ?? (await this.start());
       await this.sendParts(upload, signal, progress);
       progress.onAllSent();
-      await retry(() => this.complete(upload), signal);
+
+      return await retry(() => this.complete(upload), signal);
     } catch (error) {
       if (
         error instanceof FilegroveApiError &&
@@ -183,10 +191,16 @@ export class FileUploadService {
   }
 
   /** Core allows it twice, so a lost answer does no harm. */
-  private async complete({ id }: Schemas['UploadResponseDto']): Promise<void> {
-    await this.api.POST('/v1/uploads/{uploadId}/complete', {
-      params: { path: { uploadId: id } },
-    });
+  private async complete(
+    upload: Schemas['UploadResponseDto'],
+  ): Promise<FilegroveChange> {
+    const { id } = getData(
+      await this.api.POST('/v1/uploads/{uploadId}/complete', {
+        params: { path: { uploadId: upload.id } },
+      }),
+    );
+
+    return { action: this.newUpload.action, nodeIds: [id] };
   }
 }
 

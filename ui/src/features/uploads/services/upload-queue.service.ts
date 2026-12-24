@@ -1,4 +1,5 @@
 import type { ApiClient } from '../../../api/types/api-client.type.js';
+import type { FilegroveChange } from '../../../types/filegrove-change.type.js';
 import { MAX_UPLOADS_AT_ONCE } from '../constants/upload.constant.js';
 import type { ChosenFiles } from '../types/chosen-files.type.js';
 import type { NewUpload } from '../types/new-upload.type.js';
@@ -23,8 +24,8 @@ export class UploadQueueService {
 
   constructor(
     private readonly api: ApiClient,
-    /** Called when the lists of the drive may be old. */
-    private readonly onItemsChange: () => void,
+    /** The lists of the drive may be old, also when no item has changed. */
+    private readonly onItemsChange: (change?: FilegroveChange) => void,
     private readonly onFailure: (error: Error) => void,
   ) {}
 
@@ -135,7 +136,6 @@ export class UploadQueueService {
     });
   }
 
-  /** For when the network is back. */
   resumeDisconnected(): void {
     this.forEach(({ error, id }) => {
       if (isNetworkFailure(error)) {
@@ -190,7 +190,7 @@ export class UploadQueueService {
     this.list.update(id, { status: 'sending' });
 
     try {
-      await this.uploads.get(id)?.run(run.signal, {
+      const change = await this.uploads.get(id)?.run(run.signal, {
         onSend: (sentBytes) => {
           this.list.update(id, { sentBytes });
         },
@@ -200,7 +200,7 @@ export class UploadQueueService {
       });
       this.uploads.delete(id);
       this.list.update(id, { status: 'done' });
-      this.onItemsChange();
+      this.onItemsChange(change);
     } catch (error) {
       if (!run.signal.aborted) {
         this.fail(id, error as Error);
