@@ -41,8 +41,8 @@
  * comes first in the bundle, so the classes of our components win over it.
  */
 
-/* stylelint-disable-next-line selector-max-type -- only here, on purpose */
-.root :where(button, h2, input, ol, p, table, td, th) {
+/* stylelint-disable-next-line selector-max-universal -- only here, on purpose */
+.root :where(*) {
   background: none;
   border: 0;
   color: inherit;

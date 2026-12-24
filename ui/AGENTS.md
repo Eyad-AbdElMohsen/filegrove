@@ -102,7 +102,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 ## Styles
 
 - CSS Modules only. Every selector starts from a class, so nothing reaches the page of the app.
-- `filegrove-provider.module.css` undoes what an app does to plain elements. Add an element there when we start to use it.
+- `filegrove-provider.module.css` undoes what an app does to plain elements. Set margins, borders and fonts in the class of the component.
 - Use the variables of `filegrove-provider.module.css`. No fixed colours in other files.
 - An app can set the `--fg-*` variables. Their names and meaning are public. Ours start with `--_`.
 - Use logical properties: `margin-inline-start`, never `margin-left`. Stylelint enforces it.
