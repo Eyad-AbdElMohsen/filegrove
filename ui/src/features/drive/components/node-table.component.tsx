@@ -72,7 +72,7 @@ export function NodeTable({
    */
   const openRow = useLatestCallback(
     (node: Schemas['NodeViewResponseDto']): void => {
-      if (selectedIds.size === 1) {
+      if (node.type === 'file' && selectedIds.size === 1) {
         onSelect(new Set());
       }
 
