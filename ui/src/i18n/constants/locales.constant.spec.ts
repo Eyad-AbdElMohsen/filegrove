@@ -1,16 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { ARABIC } from './arabic.constant.js';
-import { ENGLISH } from './english.constant.js';
+import { MESSAGES } from './locales.constant.js';
+
+/** Reads all texts, also from groups and from functions with a value. */
+function listTexts(messages: object): string[] {
+  return Object.values(messages).flatMap((message: unknown) => {
+    if (typeof message === 'function') {
+      return [(message as (value: unknown) => string)(3)];
+    }
+
+    return typeof message === 'string'
+      ? [message]
+      : listTexts(message as object);
+  });
+}
 
 // The compiler checks the keys. This finds texts that nobody translated.
 describe('Arabic', () => {
-  it.each(Object.entries(ARABIC))('translates %s', (key, message) => {
-    const text =
-      typeof message === 'string'
-        ? message
-        : (message as (...values: string[]) => string)('');
-
+  it.each(listTexts(MESSAGES.ar))('is translated: %s', (text) => {
     expect(text).toMatch(/\p{Script=Arabic}/u);
-    expect(message).not.toBe(ENGLISH[key as keyof typeof ENGLISH]);
   });
 });

@@ -1,18 +1,20 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { createFile } from '../mocks/create-node.js';
+import { MONA } from '../mocks/users.constant.js';
 
 const HEADERS = { 'Access-Control-Allow-Origin': '*' };
 
 test.beforeEach(async ({ page }) => {
-  await page.route('https://files.test/v1/me', async (route) => {
-    const token = route.request().headers().authorization;
+  await page.route('https://files.test/v1/**', async (route) => {
+    const isAli =
+      route.request().headers().authorization === 'Bearer token-ali';
+    const isUserRequest = route.request().url().endsWith('/me');
+    const file = createFile({ name: isAli ? 'ali.pdf' : 'mona.pdf' });
 
     await route.fulfill({
       headers: HEADERS,
-      json: {
-        externalId: '1',
-        name: token === 'Bearer token-ali' ? 'Ali' : 'Mona',
-      },
+      json: isUserRequest ? MONA : { items: [file], nextCursor: null },
     });
   });
 });
@@ -33,8 +35,8 @@ function getStyle(
 test('keeps two drives and the app apart', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.locator('#english')).toContainText('Signed in as Mona');
-  await expect(page.locator('#arabic')).toContainText('Ali');
+  await expect(page.locator('#english')).toContainText('mona.pdf');
+  await expect(page.locator('#arabic')).toContainText('ali.pdf');
   await expect(page.locator('#host-text')).toHaveText('data of the host');
   await expect(page.locator('#arabic [dir]')).toHaveAttribute('dir', 'rtl');
 });
@@ -43,8 +45,8 @@ test('takes the colours of the app and changes nothing outside', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('#english')).toContainText('Mona');
-  await expect(page.locator('#arabic')).toContainText('Ali');
+  await expect(page.locator('#english')).toContainText('mona.pdf');
+  await expect(page.locator('#arabic')).toContainText('ali.pdf');
 
   const drive = '[data-theme]';
   expect(await getStyle(page, `#arabic ${drive}`, 'background-color')).toBe(
@@ -53,9 +55,7 @@ test('takes the colours of the app and changes nothing outside', async ({
   expect(await getStyle(page, `#english ${drive}`, 'background-color')).toBe(
     'rgb(255, 255, 255)',
   );
-  expect(await getStyle(page, '#english section p', 'color')).toBe(
-    'rgb(28, 31, 35)',
-  );
+  expect(await getStyle(page, '#english h2', 'color')).toBe('rgb(28, 31, 35)');
   expect(await getStyle(page, '#host-button', 'background-color')).toBe(
     'rgb(255, 0, 0)',
   );

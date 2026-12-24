@@ -55,19 +55,20 @@ Create a folder only when it has a file to hold.
 
 Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces it in `src/`.
 
-| Content       | File                               | Folder               |
-| ------------- | ---------------------------------- | -------------------- |
-| Component     | `folder-table.component.tsx`       | `components/`        |
-| Styles        | `folder-table.module.css`          | beside the component |
-| Hook          | `use-folder.hook.ts`               | `hooks/`             |
-| Context       | `filegrove.context.ts`             | `contexts/`          |
-| Service       | `upload-queue.service.ts`          | `services/`          |
-| Pure function | `format-file-size.utility.ts`      | `utilities/`         |
-| Constant      | `page-size.constant.ts`            | `constants/`         |
-| Type          | `node-action.type.ts`              | `types/`             |
-| Error         | `filegrove-api.error.ts`           | `errors/`            |
-| Unit test     | `format-file-size.utility.spec.ts` | beside the code      |
-| Browser test  | `folder-table.e2e-spec.ts`         | `test/e2e/`          |
+| Content              | File                               | Folder               |
+| -------------------- | ---------------------------------- | -------------------- |
+| Component            | `folder-table.component.tsx`       | `components/`        |
+| Styles               | `folder-table.module.css`          | beside the component |
+| Hook                 | `use-folder.hook.ts`               | `hooks/`             |
+| Context              | `filegrove.context.ts`             | `contexts/`          |
+| Layout of React Aria | `node-table.layout.ts`             | `layouts/`           |
+| Service              | `upload-queue.service.ts`          | `services/`          |
+| Pure function        | `format-file-size.utility.ts`      | `utilities/`         |
+| Constant             | `page-size.constant.ts`            | `constants/`         |
+| Type                 | `node-action.type.ts`              | `types/`             |
+| Error                | `filegrove-api.error.ts`           | `errors/`            |
+| Unit test            | `format-file-size.utility.spec.ts` | beside the code      |
+| Browser test         | `folder-table.e2e-spec.ts`         | `test/e2e/`          |
 
 - One component per file. No `index`, `helper`, `misc` or `utils` files.
 - Relative imports end in `.js`, so the published types work in every app.

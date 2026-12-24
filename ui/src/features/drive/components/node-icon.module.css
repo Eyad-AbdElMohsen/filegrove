@@ -1,0 +1,15 @@
+.folder,
+.file {
+  block-size: 1.25rem;
+  flex: none;
+  inline-size: 1.25rem;
+  stroke-width: 1.5;
+}
+
+.folder {
+  color: var(--_accent);
+}
+
+.file {
+  color: var(--_text-muted);
+}

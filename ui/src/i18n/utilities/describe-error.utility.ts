@@ -11,6 +11,9 @@ export function describeError(error: Error, messages: Messages): string {
     case 'NETWORK_FAILED':
       return messages.networkFailed;
 
+    case 'NODE_NOT_FOUND':
+      return messages.notFound;
+
     case 'TOKEN_FAILED':
     case 'INVALID_USER_TOKEN':
       return messages.tokenFailed;

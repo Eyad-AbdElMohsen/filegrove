@@ -1,10 +1,19 @@
 import type { ReactElement } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
-import type { ButtonProps as AriaButtonProps } from 'react-aria-components';
+import type { ButtonProps } from 'react-aria-components';
 import styles from './button.module.css';
 
-export function Button(
-  props: Omit<AriaButtonProps, 'className'>,
-): ReactElement {
-  return <AriaButton {...props} className={styles.button} />;
+export function Button({
+  isQuiet = false,
+  ...props
+}: Omit<ButtonProps, 'className'> & {
+  /** Without a border, for buttons beside or inside text. */
+  isQuiet?: boolean;
+}): ReactElement {
+  return (
+    <AriaButton
+      {...props}
+      className={isQuiet ? styles.quietButton : styles.button}
+    />
+  );
 }

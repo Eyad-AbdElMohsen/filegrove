@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createErrorResponse } from '../test/mocks/create-error-response.js';
 import { API_URL, mockCore } from '../test/mocks/mock-core.js';
+import { MONA } from '../test/mocks/users.constant.js';
 import { Filegrove } from './filegrove.component.js';
 
 const getToken = (): Promise<string> => Promise.resolve('token');
@@ -13,17 +14,19 @@ describe('Filegrove', () => {
     vi.useRealTimers();
   });
 
-  it('shows the user that the app signed in', async () => {
+  it('opens the drive of the user that the app signed in', async () => {
     render(<Filegrove apiUrl={API_URL} getToken={getToken} />);
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading');
-    expect(await screen.findByText('Signed in as Mona')).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'My files' }),
+    ).toBeVisible();
   });
 
   it('is in Arabic, from right to left', async () => {
     render(<Filegrove apiUrl={API_URL} getToken={getToken} locale="ar" />);
 
-    const text = await screen.findByText('تم تسجيل الدخول باسم Mona');
+    const text = await screen.findByText('ملفاتي');
     expect(text.closest('[dir]')).toHaveAttribute('dir', 'rtl');
     expect(text.closest('[lang]')).toHaveAttribute('lang', 'ar');
   });
@@ -33,12 +36,12 @@ describe('Filegrove', () => {
       <Filegrove
         apiUrl={API_URL}
         getToken={getToken}
-        messages={{ signedInAs: (name) => `Hi ${name}`, loading: undefined }}
+        messages={{ myFiles: 'Team files', loading: undefined }}
       />,
     );
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading');
-    expect(await screen.findByText('Hi Mona')).toBeVisible();
+    expect(await screen.findByText('Team files')).toBeVisible();
   });
 
   it('explains a failure, tells the app, and can try again', async () => {
@@ -63,14 +66,16 @@ describe('Filegrove', () => {
     });
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('Signed in as Mona')).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'My files' }),
+    ).toBeVisible();
     // The button is gone, but the keyboard is still in the drive.
     expect(document.activeElement).toHaveAttribute('data-theme');
   });
 
   it('takes everything away when the user is suspended', async () => {
     render(<Filegrove apiUrl={API_URL} getToken={getToken} />);
-    await screen.findByText('Signed in as Mona');
+    await screen.findByRole('heading', { name: 'My files' });
     mockCore.use(
       http.get(`${API_URL}/v1/me`, () =>
         createErrorResponse(403, 'USER_SUSPENDED'),
@@ -81,30 +86,33 @@ describe('Filegrove', () => {
     window.dispatchEvent(new Event('visibilitychange'));
 
     expect(await screen.findByRole('alert')).toBeVisible();
-    expect(screen.queryByText('Signed in as Mona')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 
   it('uses the newest function of the app, and only when needed', async () => {
     const { rerender } = render(
       <Filegrove apiUrl={API_URL} getToken={getToken} />,
     );
-    await screen.findByText('Signed in as Mona');
+    await screen.findByRole('heading', { name: 'My files' });
     const newGetToken = vi.fn(() => Promise.resolve('new-token'));
 
     rerender(<Filegrove apiUrl={API_URL} getToken={newGetToken} />);
-    expect(screen.getByText('Signed in as Mona')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'My files' })).toBeVisible();
     expect(newGetToken).not.toHaveBeenCalled();
 
     mockCore.use(
       http.get(`${API_URL}/v1/me`, ({ request }) =>
         request.headers.get('Authorization') === 'Bearer new-token'
-          ? HttpResponse.json({ name: 'New Mona' })
+          ? HttpResponse.json(MONA)
           : createErrorResponse(401, 'INVALID_USER_TOKEN'),
       ),
     );
     vi.setSystemTime(Date.now() + 60_000);
     window.dispatchEvent(new Event('visibilitychange'));
 
-    expect(await screen.findByText('Signed in as New Mona')).toBeVisible();
+    await waitFor(() => {
+      expect(newGetToken).toHaveBeenCalledOnce();
+    });
+    expect(screen.getByRole('heading', { name: 'My files' })).toBeVisible();
   });
 });

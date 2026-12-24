@@ -9,3 +9,8 @@ p,
 section {
   color: rgb(0 0 255);
 }
+
+#english,
+#arabic {
+  block-size: 20rem;
+}

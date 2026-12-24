@@ -49,6 +49,7 @@ export default {
       files: ['playground/**/*.css', 'test/**/*.css'],
       rules: {
         'selector-disallowed-list': null,
+        'selector-max-id': null,
         'selector-max-type': null,
         'selector-max-universal': null,
       },
