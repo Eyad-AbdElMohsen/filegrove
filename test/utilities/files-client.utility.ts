@@ -52,6 +52,12 @@ export class FilesClient {
     return this.post('/nodes/remove', { nodeIds });
   }
 
+  abortUpload(uploadId: string): Test {
+    return this.authorize(
+      request(this.app.getHttpServer()).delete(`/v1/uploads/${uploadId}`),
+    );
+  }
+
   setGrant(nodeId: string, externalId: string, role: string): Test {
     return this.authorize(
       request(this.app.getHttpServer()).put(

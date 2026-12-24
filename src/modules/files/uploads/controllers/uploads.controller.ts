@@ -1,0 +1,68 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+} from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { CurrentUser } from '../../../auth/decorators/current-user.decorator.js';
+import type { User } from '../../../users/entities/user.entity.js';
+import { SignPartsDto } from '../dtos/sign-parts.dto.js';
+import { SignedPartListResponseDto } from '../dtos/signed-part-list-response.dto.js';
+import { StartUploadDto } from '../dtos/start-upload.dto.js';
+import { UploadParamsDto } from '../dtos/upload-params.dto.js';
+import { UploadResponseDto } from '../dtos/upload-response.dto.js';
+import { AbortUploadService } from '../services/abort-upload.service.js';
+import { StartUploadService } from '../services/start-upload.service.js';
+import { UploadPartsService } from '../services/upload-parts.service.js';
+
+@Controller('uploads')
+@ApiBearerAuth()
+export class UploadsController {
+  constructor(
+    private readonly startUploadService: StartUploadService,
+    private readonly uploadPartsService: UploadPartsService,
+    private readonly abortUploadService: AbortUploadService,
+  ) {}
+
+  /** Starts an upload. The file goes straight to storage, in parts. */
+  @Post()
+  async start(
+    @CurrentUser() user: User,
+    @Body() input: StartUploadDto,
+  ): Promise<UploadResponseDto> {
+    const upload = await this.startUploadService.start(user.id, input);
+
+    return UploadResponseDto.fromUpload(upload);
+  }
+
+  /** Makes new URLs, for more parts or in place of expired ones. */
+  @Post(':uploadId/parts')
+  @HttpCode(HttpStatus.OK)
+  async signParts(
+    @CurrentUser() user: User,
+    @Param() { uploadId }: UploadParamsDto,
+    @Body() { partNumbers }: SignPartsDto,
+  ): Promise<SignedPartListResponseDto> {
+    const parts = await this.uploadPartsService.sign(
+      user.id,
+      uploadId,
+      partNumbers,
+    );
+
+    return SignedPartListResponseDto.fromParts(parts);
+  }
+
+  /** Cancels an upload and deletes the parts that were sent. */
+  @Delete(':uploadId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  abort(
+    @CurrentUser() user: User,
+    @Param() { uploadId }: UploadParamsDto,
+  ): Promise<void> {
+    return this.abortUploadService.abort(user.id, uploadId);
+  }
+}

@@ -16,6 +16,7 @@ import {
   TRASH_CLEANUP_JOB,
   TRASH_QUEUE,
 } from '../../src/modules/files/trash/constants/trash.constant.js';
+import { TrashCleanupJob } from '../../src/modules/files/trash/jobs/trash-cleanup.job.js';
 import { TrashCleanupService } from '../../src/modules/files/trash/services/trash-cleanup.service.js';
 import { createFilesClient } from '../utilities/create-files-client.utility.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';
@@ -86,6 +87,7 @@ describe('Trash cleanup', () => {
     const folder = await ali.createFolder('Old');
     await trashDaysAgo(folder.id, 31);
 
+    await app.get(TrashCleanupJob).worker.resume();
     await queue.add(TRASH_CLEANUP_JOB, {});
 
     await vi.waitFor(

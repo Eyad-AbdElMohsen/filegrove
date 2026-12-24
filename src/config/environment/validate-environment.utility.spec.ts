@@ -8,6 +8,7 @@ const VALID_VARIABLES = {
   DATABASE_URL: 'postgresql://user:hidden-password@localhost:5432/app',
   API_KEY: SECRET,
   USER_TOKEN_SECRET: SECRET,
+  STORAGE_BUCKET: 'files',
 };
 
 describe('validateEnvironment', () => {
@@ -95,4 +96,13 @@ describe('validateEnvironment', () => {
       }),
     ).toThrow(/^(?!.*hidden-password).*DATABASE_URL/);
   });
+
+  it.each(['STORAGE_ACCESS_KEY_ID', 'STORAGE_SECRET_ACCESS_KEY'])(
+    'refuses %s without the other key',
+    (name) => {
+      expect(() =>
+        validateEnvironment({ ...VALID_VARIABLES, [name]: 'key' }),
+      ).toThrow(/STORAGE_(ACCESS_KEY_ID|SECRET_ACCESS_KEY)/);
+    },
+  );
 });

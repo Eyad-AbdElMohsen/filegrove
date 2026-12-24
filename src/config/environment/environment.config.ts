@@ -3,17 +3,33 @@ import type { TransformFnParams } from 'class-transformer';
 import {
   IsEnum,
   IsInt,
+  IsNotEmpty,
+  IsOptional,
   IsString,
   IsUrl,
   Matches,
   Max,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 import { splitList } from '../../common/utilities/split-list.utility.js';
 import { NodeEnvironment } from './node-environment.enum.js';
 
 const SECRET_MIN_LENGTH = 32;
+
+const STORAGE_URL_OPTIONS = {
+  protocols: ['http', 'https'],
+  require_protocol: true,
+  require_tld: false,
+};
+
+/** One key without the other is a mistake. */
+function hasStorageKey(config: EnvironmentConfig): boolean {
+  return Boolean(
+    config.STORAGE_ACCESS_KEY_ID ?? config.STORAGE_SECRET_ACCESS_KEY,
+  );
+}
 
 export class EnvironmentConfig {
   @IsEnum(NodeEnvironment)
@@ -52,6 +68,35 @@ export class EnvironmentConfig {
     message: '$property must list origins such as https://app.example.com',
   })
   ALLOWED_ORIGINS: string[] = [];
+
+  /** The S3 API of your storage. Leave out for Amazon S3. */
+  @IsOptional()
+  @IsUrl(STORAGE_URL_OPTIONS)
+  STORAGE_ENDPOINT?: string;
+
+  /** Where clients reach storage, if that is another address. */
+  @IsOptional()
+  @IsUrl(STORAGE_URL_OPTIONS)
+  STORAGE_PUBLIC_ENDPOINT?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  STORAGE_REGION = 'us-east-1';
+
+  @IsString()
+  @IsNotEmpty()
+  STORAGE_BUCKET: string;
+
+  /** Leave both keys out to use the IAM role of the server. */
+  @ValidateIf(hasStorageKey)
+  @IsString()
+  @IsNotEmpty()
+  STORAGE_ACCESS_KEY_ID?: string;
+
+  @ValidateIf(hasStorageKey)
+  @IsString()
+  @IsNotEmpty()
+  STORAGE_SECRET_ACCESS_KEY?: string;
 
   @Type(() => Number)
   @IsInt()

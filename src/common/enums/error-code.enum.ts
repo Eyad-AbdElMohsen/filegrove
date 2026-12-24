@@ -25,5 +25,7 @@ export enum ErrorCode {
   NotInTrash = 'NOT_IN_TRASH',
   ParentInTrash = 'PARENT_IN_TRASH',
   OwnItem = 'OWN_ITEM',
+  UploadNotFound = 'UPLOAD_NOT_FOUND',
+  PartNotFound = 'PART_NOT_FOUND',
   InternalError = 'INTERNAL_ERROR',
 }

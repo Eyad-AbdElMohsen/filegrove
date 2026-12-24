@@ -18,6 +18,23 @@ services:
       timeout: 3s
       retries: 15
 
+  # Speaks the S3 API. Browsers send files straight to it.
+  storage:
+    image: chrislusf/seaweedfs:4.59
+    environment:
+      AWS_ACCESS_KEY_ID: filegrove
+      AWS_SECRET_ACCESS_KEY: local-only-storage-secret
+      S3_BUCKET: filegrove
+    ports:
+      - '127.0.0.1:${STORAGE_PORT:-8333}:8333'
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8333/healthz']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
   # Runs once and exits, so several API containers never migrate at the same time.
   migrate:
     build: .
@@ -27,6 +44,11 @@ services:
       DATABASE_URL: postgresql://filegrove:filegrove@database:5432/filegrove
       API_KEY: local-only-api-key-never-use-in-production
       USER_TOKEN_SECRET: local-only-token-secret-never-use-in-production
+      STORAGE_ENDPOINT: http://storage:8333
+      STORAGE_PUBLIC_ENDPOINT: http://localhost:${STORAGE_PORT:-8333}
+      STORAGE_BUCKET: filegrove
+      STORAGE_ACCESS_KEY_ID: filegrove
+      STORAGE_SECRET_ACCESS_KEY: local-only-storage-secret
     depends_on:
       database:
         condition: service_healthy
@@ -39,6 +61,8 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      storage:
+        condition: service_healthy
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/v1/health']
       interval: 5s
@@ -46,4 +70,5 @@ services:
       retries: 10
 
 volumes:
+  storage-data:
   database-data:

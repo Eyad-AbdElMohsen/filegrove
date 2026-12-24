@@ -1,0 +1,149 @@
+import {
+  AbortMultipartUploadCommand,
+  CompleteMultipartUploadCommand,
+  CreateMultipartUploadCommand,
+  ListPartsCommand,
+  NoSuchUpload,
+  S3Client,
+  UploadPartCommand,
+} from '@aws-sdk/client-s3';
+import type { Part } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { Injectable } from '@nestjs/common';
+import type { OnApplicationShutdown } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { createStorageClientOptions } from '../../../config/storage/storage.config.js';
+import type { EnvironmentConfig } from '../../../config/environment/environment.config.js';
+import type {
+  PartToSign,
+  SignedPart,
+  StoredPart,
+} from '../types/storage-part.type.js';
+import type { StorageUpload } from '../types/storage-upload.type.js';
+import { StorageProvider } from './storage.provider.js';
+
+/** Works with Amazon S3 and with servers that speak its API. */
+@Injectable()
+export class S3StorageProvider
+  extends StorageProvider
+  implements OnApplicationShutdown
+{
+  private readonly bucket: string;
+
+  private readonly client: S3Client;
+
+  /** Only signs URLs, for the address that clients reach storage at. */
+  private readonly signingClient: S3Client;
+
+  constructor(config: ConfigService<EnvironmentConfig, true>) {
+    super();
+
+    const endpoint = config.get('STORAGE_ENDPOINT', { infer: true });
+    const publicEndpoint = config.get('STORAGE_PUBLIC_ENDPOINT', {
+      infer: true,
+    });
+
+    this.bucket = config.get('STORAGE_BUCKET', { infer: true });
+    this.client = new S3Client(createStorageClientOptions(config, endpoint));
+    this.signingClient = new S3Client(
+      createStorageClientOptions(config, publicEndpoint ?? endpoint),
+    );
+  }
+
+  onApplicationShutdown(): void {
+    this.client.destroy();
+    this.signingClient.destroy();
+  }
+
+  async startUpload(key: string): Promise<StorageUpload> {
+    const { UploadId: uploadId } = await this.client.send(
+      new CreateMultipartUploadCommand({ Bucket: this.bucket, Key: key }),
+    );
+
+    if (!uploadId) {
+      throw new Error('Storage returned no upload id');
+    }
+
+    return { key, uploadId };
+  }
+
+  signParts(
+    upload: StorageUpload,
+    parts: PartToSign[],
+    expiresInSeconds: number,
+  ): Promise<SignedPart[]> {
+    // Signing happens in memory and sends no request.
+    return Promise.all(
+      parts.map(async ({ partNumber, sizeBytes }) => ({
+        partNumber,
+        sizeBytes,
+        url: await getSignedUrl(
+          this.signingClient,
+          new UploadPartCommand({
+            ...this.toRequest(upload),
+            PartNumber: partNumber,
+            ContentLength: sizeBytes,
+          }),
+          {
+            expiresIn: expiresInSeconds,
+            signableHeaders: new Set(['host', 'content-length']),
+          },
+        ),
+      })),
+    );
+  }
+
+  async listParts(upload: StorageUpload): Promise<StoredPart[]> {
+    // One page holds 1,000 parts, which is the most an upload has.
+    const { Parts: parts = [] } = await this.client.send(
+      new ListPartsCommand(this.toRequest(upload)),
+    );
+
+    return parts.map((part) => this.toStoredPart(part));
+  }
+
+  async completeUpload(
+    upload: StorageUpload,
+    parts: StoredPart[],
+  ): Promise<void> {
+    await this.client.send(
+      new CompleteMultipartUploadCommand({
+        ...this.toRequest(upload),
+        MultipartUpload: {
+          Parts: parts.map(({ partNumber, etag }) => ({
+            PartNumber: partNumber,
+            ETag: etag,
+          })),
+        },
+      }),
+    );
+  }
+
+  async abortUpload(upload: StorageUpload): Promise<void> {
+    try {
+      await this.client.send(
+        new AbortMultipartUploadCommand(this.toRequest(upload)),
+      );
+    } catch (error) {
+      if (!(error instanceof NoSuchUpload)) {
+        throw error;
+      }
+    }
+  }
+
+  private toRequest({ key, uploadId }: StorageUpload): {
+    Bucket: string;
+    Key: string;
+    UploadId: string;
+  } {
+    return { Bucket: this.bucket, Key: key, UploadId: uploadId };
+  }
+
+  private toStoredPart({ PartNumber, Size, ETag }: Part): StoredPart {
+    if (PartNumber === undefined || Size === undefined || !ETag) {
+      throw new Error('Storage returned an incomplete part');
+    }
+
+    return { partNumber: PartNumber, sizeBytes: Size, etag: ETag };
+  }
+}
