@@ -1,4 +1,8 @@
-/** Everything the page asks from Filegrove. Copy what you need. */
+/**
+ * Everything the page asks from Filegrove. The page does one thing at a time
+ * and nobody signs out in the middle, so one session is enough here. For your
+ * app, take the client in docs/filegrove-for-ai.md, which belongs to one user.
+ */
 
 const ZIP_CHECK_MILLISECONDS = 1000;
 
