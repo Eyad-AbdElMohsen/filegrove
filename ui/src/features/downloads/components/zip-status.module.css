@@ -1,0 +1,14 @@
+.text {
+  align-items: center;
+  background: var(--_surface);
+  border-block-start: 1px solid var(--_border);
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.icon {
+  block-size: 1rem;
+  flex: none;
+  inline-size: 1rem;
+}

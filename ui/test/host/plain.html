@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>App without React</title>
+    <link rel="stylesheet" href="/files/filegrove.css" />
+  </head>
+  <body>
+    <button type="button">Close</button>
+    <div id="files" style="height: 30rem"></div>
+    <script type="module">
+      import { mountFilegrove } from '/files/filegrove-mount.js';
+
+      const options = {
+        apiUrl: 'https://files.test',
+        getToken: () => Promise.resolve('token-mona'),
+        location: { section: 'myFiles' },
+        onLocationChange: (location) => {
+          drive.update({ ...options, location });
+        },
+      };
+      const drive = mountFilegrove(document.querySelector('#files'), options);
+
+      document.querySelector('button').addEventListener('click', () => {
+        drive.unmount();
+      });
+    </script>
+  </body>
+</html>

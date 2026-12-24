@@ -1,0 +1,10 @@
+.person {
+  align-items: start;
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

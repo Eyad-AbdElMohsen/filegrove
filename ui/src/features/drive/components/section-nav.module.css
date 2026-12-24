@@ -1,0 +1,37 @@
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  list-style: none;
+}
+
+.section {
+  align-items: center;
+  border-radius: var(--_radius);
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  gap: 0.75rem;
+  inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+}
+
+.section[data-hovered] {
+  background: var(--_hover);
+}
+
+.section[aria-current] {
+  background: var(--_selected);
+  font-weight: 600;
+}
+
+.section[data-focus-visible] {
+  outline: 2px solid var(--_accent);
+}
+
+.icon {
+  block-size: 1.125rem;
+  flex: none;
+  inline-size: 1.125rem;
+}

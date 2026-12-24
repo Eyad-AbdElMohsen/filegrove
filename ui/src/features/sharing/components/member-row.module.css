@@ -1,0 +1,16 @@
+.member {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  min-block-size: 2.5rem;
+}
+
+.person {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.role {
+  color: var(--_text-muted);
+}

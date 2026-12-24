@@ -1,0 +1,13 @@
+.row {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,11 @@
+.track {
+  background: var(--_border);
+  block-size: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.fill {
+  background: var(--_accent);
+  block-size: 100%;
+}

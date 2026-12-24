@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedSideEffectImports": true,
+    "skipLibCheck": false,
+    "types": ["./css"]
+  },
+  "include": ["src"]
+}

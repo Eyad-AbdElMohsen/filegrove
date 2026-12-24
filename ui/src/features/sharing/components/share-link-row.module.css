@@ -1,0 +1,24 @@
+.link {
+  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-block: 0.5rem;
+}
+
+.line {
+  align-items: center;
+  display: flex;
+  gap: 0.25rem;
+  inline-size: 100%;
+}
+
+.details {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.facts {
+  color: var(--_text-muted);
+  font-size: 0.75rem;
+}

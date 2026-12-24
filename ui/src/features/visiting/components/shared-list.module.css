@@ -1,0 +1,21 @@
+.area {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.list {
+  list-style: none;
+}
+
+.empty {
+  color: var(--_text-muted);
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+}

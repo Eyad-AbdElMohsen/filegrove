@@ -1,0 +1,9 @@
+.names {
+  list-style: none;
+  max-block-size: 10rem;
+  overflow: auto;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
