@@ -5,5 +5,9 @@ export enum ErrorCode {
   PayloadTooLarge = 'PAYLOAD_TOO_LARGE',
   NotFound = 'NOT_FOUND',
   ServiceUnavailable = 'SERVICE_UNAVAILABLE',
+  InvalidApiKey = 'INVALID_API_KEY',
+  InvalidUserToken = 'INVALID_USER_TOKEN',
+  UserNotFound = 'USER_NOT_FOUND',
+  UserSuspended = 'USER_SUSPENDED',
   InternalError = 'INTERNAL_ERROR',
 }

@@ -17,7 +17,23 @@ docker compose up --build
 
 If a port is taken, set `API_PORT` or `DATABASE_PORT`.
 
-`compose.yaml` is for local use. Its database password is public, so do not deploy it as it is.
+`compose.yaml` is for local use. Its password, API key and token secret are public, so do not deploy it as it is.
+
+## Connect your app
+
+1. Your backend creates or updates the user with the API key:
+
+   ```bash
+   curl -X PUT http://localhost:3000/v1/users/42 \
+     -H 'X-API-Key: local-only-api-key-never-use-in-production' \
+     -H 'Content-Type: application/json' \
+     -d '{"name": "Mona"}'
+   ```
+
+2. It asks for a token that lasts 15 minutes, with `POST /v1/users/42/tokens`, and gives it to your frontend.
+3. Your frontend calls Filegrove with `Authorization: Bearer <token>`. Add its origin to `ALLOWED_ORIGINS` first.
+
+`42` is the user's id in your app. Never send the API key to a browser.
 
 ## Develop
 

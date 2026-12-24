@@ -5,8 +5,10 @@ import {
   TypeOrmHealthIndicator,
 } from '@nestjs/terminus';
 import type { HealthCheckResult } from '@nestjs/terminus';
+import { PublicAccess } from '../../auth/decorators/public-access.decorator.js';
 
 @Controller('health')
+@PublicAccess()
 export class HealthController {
   constructor(
     private readonly healthCheckService: HealthCheckService,

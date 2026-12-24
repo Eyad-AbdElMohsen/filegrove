@@ -1,12 +1,19 @@
 import { ValidationPipe } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppExceptionFilter } from '../../common/filters/app-exception.filter.js';
 import { createValidationException } from '../../common/utilities/create-validation-exception.utility.js';
+import { API_KEY_HEADER } from '../../modules/auth/constants/auth.constant.js';
+import { EnvironmentConfig } from '../environment/environment.config.js';
 
 /** Applies the HTTP setup shared by the running app and the e2e tests. */
 export function configureApplication(app: INestApplication): void {
+  const config = app.get<ConfigService<EnvironmentConfig, true>>(ConfigService);
+
   app.setGlobalPrefix('v1');
+
+  app.enableCors({ origin: config.get('ALLOWED_ORIGINS', { infer: true }) });
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -24,6 +31,11 @@ export function configureApplication(app: INestApplication): void {
   const openApiOptions = new DocumentBuilder()
     .setTitle('Filegrove API')
     .setVersion('1')
+    .addBearerAuth()
+    .addApiKey(
+      { type: 'apiKey', in: 'header', name: API_KEY_HEADER },
+      API_KEY_HEADER,
+    )
     .build();
 
   SwaggerModule.setup('docs', app, () =>

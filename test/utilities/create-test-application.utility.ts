@@ -3,6 +3,11 @@ import type { INestApplication, Type } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
 import { inject } from 'vitest';
 import { configureApplication } from '../../src/config/application/application.config.js';
+import {
+  TEST_ALLOWED_ORIGIN,
+  TEST_API_KEY,
+  TEST_USER_TOKEN_SECRET,
+} from '../constants/test-environment.constant.js';
 import '../types/provided-context.type.js';
 
 /** Starts the real app on the test database. */
@@ -10,6 +15,9 @@ export async function createTestApplication(
   extraControllers: Type[] = [],
 ): Promise<INestApplication<App>> {
   process.env.DATABASE_URL = inject('databaseUrl');
+  process.env.ALLOWED_ORIGINS = TEST_ALLOWED_ORIGIN;
+  process.env.API_KEY = TEST_API_KEY;
+  process.env.USER_TOKEN_SECRET = TEST_USER_TOKEN_SECRET;
 
   // AppModule reads the environment when it is imported.
   const { AppModule } = await import('../../src/app.module.js');

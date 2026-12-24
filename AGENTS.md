@@ -76,13 +76,13 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Everything is typed. No `any`, no `@ts-ignore`, no non-null `!`. Use `unknown` and narrow it.
 - Named types and interfaces live only in `.type.ts` files, and enums only in `.enum.ts` files. Never declare them inside a service, controller or query.
 - Every named function and method declares its return type.
-- Raw SQL results have a named row type. PostgreSQL returns `bigint` as a string, so sizes are parsed on purpose, never by accident.
+- Raw SQL results have a named row type. `bigint` is read as a number, so cast every `SUM` back to `bigint`, or it arrives as a string.
 - Do not cast to silence the compiler. Fix the type.
 
 ## Validation
 
 - Check the shape of input in DTOs with `class-validator`: format, length, range, array size, uniqueness, allowed values. The global pipe rejects unknown fields.
-- Every array in a DTO has a maximum size. Every id is validated as a UUID.
+- Every array in a DTO has a maximum size. Every Filegrove id is validated as a UUID. Only `externalId`, which the host app chooses, is free text.
 - Services check only what needs data: permissions, quota, conflicts, current state. Do not repeat a DTO check in a service.
 - Database constraints protect every invariant that must hold under concurrency.
 
@@ -104,9 +104,10 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Throw `AppException` with an `ErrorCode`. Clients depend on the code, so never rename a released one.
 - Do not catch an error only to log it or hide it. Catch it when you can handle it.
 - Never leave a promise without `await` or explicit handling.
+- Every route needs a user token unless it says otherwise with `@ApiKeyAccess()` or `@PublicAccess()`.
 - Permission logic lives in one place, and every read path uses it: lists, search, recents, downloads and links.
 - An item the user may not see returns "not found", so ids do not leak.
-- Never log tokens, passwords, API keys or signed URLs. No secrets in the repo or in default values. The local database password in `compose.yaml` is the only exception.
+- Never log tokens, passwords, API keys or signed URLs. No secrets in the repo or in default values. The `local-only` values in `compose.yaml` and `.env.example` are the only exception.
 
 ## Readability
 
@@ -124,5 +125,5 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 
 - The project is ESM: relative imports end in `.js`, and `import.meta.dirname` replaces `__dirname`.
 - Tests run on Vitest, so mocks are `vi.fn()`.
-- Integration tests start their own PostgreSQL container, so Docker must be running.
+- Integration tests start their own PostgreSQL container, so Docker must be running. The files share one database and run in parallel, so every test creates its own users.
 - NestJS docs for this version: https://docs.nestjs.com/llms.txt

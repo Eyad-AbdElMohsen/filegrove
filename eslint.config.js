@@ -76,14 +76,19 @@ export default tseslint.config(
   {
     files: ['src/**/*.controller.ts'],
     rules: {
-      'no-restricted-imports': [
+      '@typescript-eslint/no-restricted-imports': [
         'error',
         {
           paths: ['typeorm', '@nestjs/typeorm'],
           patterns: [
             {
-              group: ['**/*.query.js', '**/*.entity.js'],
+              group: ['**/*.query.js'],
               message: 'Controllers call services only.',
+            },
+            {
+              group: ['**/*.entity.js'],
+              allowTypeImports: true,
+              message: 'Controllers use entities as types only.',
             },
           ],
         },
@@ -146,7 +151,7 @@ export default tseslint.config(
       'check-file/filename-naming-convention': [
         'error',
         {
-          'test/**/*.ts': `${KEBAB_CASE}.@(controller|dto|e2e-spec|setup|type|utility)`,
+          'test/**/*.ts': `${KEBAB_CASE}.@(constant|controller|dto|e2e-spec|setup|type|utility)`,
         },
       ],
     },

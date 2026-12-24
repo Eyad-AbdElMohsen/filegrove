@@ -1,6 +1,6 @@
 name: filegrove
 
-# For local use. The database password is public, so ports bind to loopback only.
+# For local use. The password, key and secret here are public, so ports bind to loopback only.
 services:
   database:
     image: postgres:16-alpine
@@ -25,6 +25,8 @@ services:
     command: ['npm', 'run', 'typeorm', '--', 'migration:run']
     environment: &api-environment
       DATABASE_URL: postgresql://filegrove:filegrove@database:5432/filegrove
+      API_KEY: local-only-api-key-never-use-in-production
+      USER_TOKEN_SECRET: local-only-token-secret-never-use-in-production
     depends_on:
       database:
         condition: service_healthy

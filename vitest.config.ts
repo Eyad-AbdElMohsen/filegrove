@@ -17,8 +17,6 @@ export default defineConfig({
           include: ['test/**/*.e2e-spec.ts'],
           globalSetup: ['test/setups/database.setup.ts'],
           hookTimeout: 60_000,
-          // The files share one database, so they run one after another.
-          fileParallelism: false,
         },
       },
     ],
