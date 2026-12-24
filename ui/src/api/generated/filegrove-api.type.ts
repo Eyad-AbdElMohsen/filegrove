@@ -28,7 +28,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Returns the user and how much storage they use. */
+        get: operations["UserDetailsController_getUser"];
         /** Creates the user, or updates them if they already exist. */
         put: operations["UsersController_save"];
         post?: never;
@@ -1010,6 +1011,15 @@ export interface components {
             /** @description Send it as `cursor` to get the next page. Null on the last page. */
             nextCursor: string | null;
         };
+        UserDetailsResponseDto: {
+            id: string;
+            externalId: string;
+            name: string;
+            /** @enum {string} */
+            status: "active" | "suspended";
+            storageLimitBytes: number;
+            storage: components["schemas"]["StorageUsageResponseDto"];
+        };
         CreateFolderDto: {
             name: string;
             /** @description Leave out to create the folder at the drive root. */
@@ -1361,6 +1371,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserTokenResponseDto"];
+                };
+            };
+            /** @description Any error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    UserDetailsController_getUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                externalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetailsResponseDto"];
                 };
             };
             /** @description Any error */

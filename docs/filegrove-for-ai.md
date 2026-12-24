@@ -665,6 +665,7 @@ Header `X-API-Key`. Backend only.
 | Route                                 | Body                         | Answer                                                                  |
 | ------------------------------------- | ---------------------------- | ----------------------------------------------------------------------- |
 | `PUT /v1/users/:externalId`           | `name`, `storageLimitBytes?` | 200 `User`                                                              |
+| `GET /v1/users/:externalId`           |                              | 200 `User` with `storage`, the answer of `GET /v1/storage/usage`        |
 | `POST /v1/users/:externalId/tokens`   |                              | 201 `{ token, expiresInSeconds }`                                       |
 | `POST /v1/users/:externalId/suspend`  |                              | 200 `User`                                                              |
 | `POST /v1/users/:externalId/activate` |                              | 200 `User`                                                              |
