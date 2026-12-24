@@ -37,6 +37,20 @@ The database user must own the database, because the migrations add the PostgreS
 
 `42` is the user's id in your app. Never send the API key to a browser.
 
+## Settings
+
+Filegrove reads its settings from environment variables. `.env.example` lists all of them. These are the ones that change what your users can do:
+
+| Setting                       | Default    | What it does                                                        |
+| ----------------------------- | ---------- | ------------------------------------------------------------------- |
+| `DEFAULT_STORAGE_LIMIT_BYTES` | 1 GiB      | Space for a new user. Your backend can send another limit per user. |
+| `UPLOAD_MAX_FILE_SIZE_BYTES`  | about 5 TB | The largest file.                                                   |
+| `UPLOAD_ALLOWED_MIME_TYPES`   | all types  | A list such as `image/*,application/pdf`.                           |
+| `TRASH_RETENTION_DAYS`        | 30         | Days in trash before an item is deleted for good.                   |
+| `ALLOWED_ORIGINS`             | none       | Web addresses that may call the API from a browser.                 |
+
+The type is what the client says about the file. Filegrove does not look inside, so do not use the list as protection against harmful files. New limits apply to new uploads only.
+
 ## Upload a file
 
 1. `POST /v1/uploads` with the name and the exact size. The answer has a part size and a signed URL for each part.

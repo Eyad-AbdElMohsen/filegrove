@@ -24,6 +24,7 @@ import { StartUploadService } from './services/start-upload.service.js';
 import { StorageCleanupScheduleService } from './services/storage-cleanup-schedule.service.js';
 import { StorageCleanupService } from './services/storage-cleanup.service.js';
 import { UploadPartsService } from './services/upload-parts.service.js';
+import { UploadRulesService } from './services/upload-rules.service.js';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { UploadPartsService } from './services/upload-parts.service.js';
     StorageCleanupScheduleService,
     StorageCleanupService,
     UploadPartsService,
+    UploadRulesService,
   ],
 })
 export class UploadsModule {}

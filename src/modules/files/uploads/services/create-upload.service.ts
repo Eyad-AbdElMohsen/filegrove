@@ -17,6 +17,7 @@ import { choosePartSize } from '../utilities/choose-part-size.utility.js';
 import { countParts } from '../utilities/count-parts.utility.js';
 import { getFileKey } from '../utilities/get-file-key.utility.js';
 import { UploadPartsService } from './upload-parts.service.js';
+import { UploadRulesService } from './upload-rules.service.js';
 
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
@@ -27,6 +28,7 @@ export class CreateUploadService {
     private readonly quotaService: QuotaService,
     private readonly storageProvider: StorageProvider,
     private readonly uploadPartsService: UploadPartsService,
+    private readonly uploadRulesService: UploadRulesService,
   ) {}
 
   /**
@@ -37,6 +39,8 @@ export class CreateUploadService {
     newUpload: NewUpload,
     checkAgain?: (manager: EntityManager) => Promise<void>,
   ): Promise<UploadWithParts> {
+    this.uploadRulesService.assertAllowed(newUpload);
+
     const id = randomUUID();
     const storageUpload = await this.storageProvider.startUpload(
       getFileKey(id),

@@ -30,6 +30,8 @@ export enum ErrorCode {
   UploadNotFound = 'UPLOAD_NOT_FOUND',
   PartNotFound = 'PART_NOT_FOUND',
   UploadIncomplete = 'UPLOAD_INCOMPLETE',
+  FileTooLarge = 'FILE_TOO_LARGE',
+  FileTypeNotAllowed = 'FILE_TYPE_NOT_ALLOWED',
   QuotaExceeded = 'QUOTA_EXCEEDED',
   ShareLinkNotFound = 'SHARE_LINK_NOT_FOUND',
   PasswordRequired = 'PASSWORD_REQUIRED',

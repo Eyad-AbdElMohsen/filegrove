@@ -1,10 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
+import { EnvironmentConfig } from '../../../../config/environment/environment.config.js';
 import { DriveLocksService } from '../../data/services/drive-locks.service.js';
-import {
-  TRASH_CLEANUP_BATCH_SIZE,
-  TRASH_RETENTION_DAYS,
-} from '../constants/trash.constant.js';
+import { TRASH_CLEANUP_BATCH_SIZE } from '../constants/trash.constant.js';
 import { ExpiredTrashQuery } from '../queries/expired-trash.query.js';
 import { DeleteNodesService } from './delete-nodes.service.js';
 
@@ -17,12 +16,16 @@ export class TrashCleanupService {
     private readonly expiredTrashQuery: ExpiredTrashQuery,
     private readonly driveLocksService: DriveLocksService,
     private readonly deleteNodesService: DeleteNodesService,
+    private readonly config: ConfigService<EnvironmentConfig, true>,
   ) {}
 
   /** Deletes everything that stayed in trash longer than the retention. */
   async deleteExpiredNodes(): Promise<void> {
+    const retentionDays = this.config.get('TRASH_RETENTION_DAYS', {
+      infer: true,
+    });
     const trashedBefore = new Date(
-      Date.now() - TRASH_RETENTION_DAYS * DAY_IN_MILLISECONDS,
+      Date.now() - retentionDays * DAY_IN_MILLISECONDS,
     );
     let hasMore = true;
 

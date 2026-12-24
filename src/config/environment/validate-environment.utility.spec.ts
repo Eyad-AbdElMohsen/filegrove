@@ -86,6 +86,35 @@ describe('validateEnvironment', () => {
     },
   );
 
+  it('reads the upload rules, and allows everything by default', () => {
+    const defaults = validateEnvironment(VALID_VARIABLES);
+    const environment = validateEnvironment({
+      ...VALID_VARIABLES,
+      UPLOAD_MAX_FILE_SIZE_BYTES: '1000',
+      UPLOAD_ALLOWED_MIME_TYPES: 'image/*, application/pdf',
+    });
+
+    expect(defaults.UPLOAD_ALLOWED_MIME_TYPES).toEqual([]);
+    expect(defaults.TRASH_RETENTION_DAYS).toBe(30);
+    expect(environment.UPLOAD_MAX_FILE_SIZE_BYTES).toBe(1000);
+    expect(environment.UPLOAD_ALLOWED_MIME_TYPES).toEqual([
+      'image/*',
+      'application/pdf',
+    ]);
+  });
+
+  it.each([
+    ['UPLOAD_MAX_FILE_SIZE_BYTES', '0'],
+    ['UPLOAD_MAX_FILE_SIZE_BYTES', '10MB'],
+    ['UPLOAD_ALLOWED_MIME_TYPES', 'pdf'],
+    ['UPLOAD_ALLOWED_MIME_TYPES', '*/*'],
+    ['TRASH_RETENTION_DAYS', '0'],
+  ])('rejects %s=%s', (name, value) => {
+    expect(() =>
+      validateEnvironment({ ...VALID_VARIABLES, [name]: value }),
+    ).toThrow(new RegExp(name));
+  });
+
   it('allows no origin by default', () => {
     expect(validateEnvironment(VALID_VARIABLES).ALLOWED_ORIGINS).toEqual([]);
   });

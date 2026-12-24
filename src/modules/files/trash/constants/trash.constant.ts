@@ -1,5 +1,3 @@
-export const TRASH_RETENTION_DAYS = 30;
-
 export const TRASH_QUEUE = 'trash';
 
 export const TRASH_CLEANUP_JOB = 'trash-cleanup';

@@ -14,9 +14,12 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { splitList } from '../../common/utilities/split-list.utility.js';
+import { MAX_FILE_SIZE_BYTES } from '../../modules/files/uploads/constants/upload.constant.js';
 import { NodeEnvironment } from './node-environment.enum.js';
 
 const SECRET_MIN_LENGTH = 32;
+
+const MAX_TRASH_RETENTION_DAYS = 3650;
 
 const STORAGE_URL_OPTIONS = {
   protocols: ['http', 'https'],
@@ -117,4 +120,29 @@ export class EnvironmentConfig {
   @Min(0)
   @Max(Number.MAX_SAFE_INTEGER)
   DEFAULT_STORAGE_LIMIT_BYTES = 1024 ** 3;
+
+  /** The largest file a user may upload. The default is what storage can take. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(MAX_FILE_SIZE_BYTES)
+  UPLOAD_MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_BYTES;
+
+  /**
+   * What users may upload, such as `image/*` or `application/pdf`, separated by
+   * commas. Empty allows everything.
+   */
+  @Transform(({ value }: TransformFnParams) => splitList(value))
+  @Matches(/^[\w!#$&^.+-]+\/(\*|[\w!#$&^.+-]+)$/, {
+    each: true,
+    message: '$property must list types such as image/* or application/pdf',
+  })
+  UPLOAD_ALLOWED_MIME_TYPES: string[] = [];
+
+  /** How long items stay in trash before they are deleted for good. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(MAX_TRASH_RETENTION_DAYS)
+  TRASH_RETENTION_DAYS = 30;
 }
