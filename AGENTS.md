@@ -16,6 +16,7 @@ The code must be simple, readable and well structured. When two solutions are bo
 - Never push, publish or create a remote repository without the owner's request. Any remote stays private until the owner says otherwise.
 - Code, comments, commits and docs are in English.
 - Update this file and `README.md` in the same change when a rule, command or folder changes.
+- Update `docs/filegrove-for-ai.md` in the same change when a route, field, error code or setting changes. AI assistants integrate Filegrove from that file alone, so it must match the code. Its React part follows `src/public.ts` of Filegrove UI.
 
 ## Structure
 
@@ -30,6 +31,7 @@ src/
       controllers/  services/  queries/  entities/  dtos/
       types/  enums/  constants/  jobs/  utilities/
 test/          tests that need the running app or a real database
+docs/          the integration guide that developers give to an AI assistant
 demo/          a small page and backend that use the API, in plain JavaScript without a build
 ```
 

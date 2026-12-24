@@ -1,0 +1,751 @@
+# Filegrove: integration guide for AI assistants
+
+This file has everything needed to add Filegrove to an existing app. A developer pastes it into an AI assistant, together with a request such as "add a files page to my app".
+
+Filegrove is a self-hosted file drive: folders, uploads, sharing, links, search and trash. It has two parts:
+
+- **Core** is a separate service with a REST API. It runs in Docker, next to the app, with PostgreSQL 16 and S3 storage.
+- **`@filegrove/react`** is a React 19 component that shows the whole drive and calls core. It is optional: any client can use the REST API.
+
+## Instructions for the assistant
+
+Follow these when you write code from this guide.
+
+1. Look at the app first: its backend framework, how it finds the signed-in user, its frontend framework and its port. Ask the developer only for what the code does not tell.
+2. Work in the order of the steps below, and run the check at the end of each step before the next one.
+3. Use only the routes, fields, props and settings in this file. If something is missing here, read `/docs-json` of the running core. Do not guess names.
+4. Keep these rules. Breaking one is a security hole:
+   - The API key stays on the backend. It never reaches a browser, a mobile app, a public environment variable (`NEXT_PUBLIC_*`, `VITE_*`) or a log.
+   - The backend takes the user's id from its own session, never from the body, query or path that the browser sends.
+   - The token route requires a signed-in user.
+   - Tokens and signed URLs stay in memory. Do not store or log them.
+5. Do not build again what core already does: permissions, quotas, name conflicts, trash and links.
+6. Do not send file bytes through the app's backend. Browsers send them straight to storage.
+
+**Which way to take**
+
+| The app                                 | Do                                            |
+| --------------------------------------- | --------------------------------------------- |
+| React 19, wants a complete files page   | Steps 1, 2, 3, and 4 for links                |
+| Another framework, or its own design    | Steps 1, 2 and 5                              |
+| Only a backend that stores users' files | Steps 1, 2 and 5, with calls from the backend |
+
+## How it fits together
+
+```text
+browser ── own session ──> app backend ── X-API-Key ──> core
+   │                                                     │
+   ├── Authorization: Bearer <user token> ─────────────> │
+   │                                                     │
+   └── signed URLs, file bytes only ──> S3 storage <─────┘
+```
+
+- `externalId` is the user's id in the app. Core creates its own `id` for each user, file and folder, all UUIDs.
+- A user token lasts 15 minutes. The frontend asks the app's backend for a new one when core answers `401 INVALID_USER_TOKEN`.
+- An item is called a node. Its `type` is `folder` or `file`.
+- Core sends no emails, notifications or webhooks, and has no sign-in page. The app does that.
+
+## Step 1: Run core
+
+Filegrove is not published yet. There is no public Docker image and no npm package, so `docker pull` and `npm install @filegrove/react` do not work. The developer needs both repositories on their computer: `filegrove` and `filegrove-ui`.
+
+In the folder of core, with the port of the app's **frontend** as `DEMO_PORT`:
+
+```bash
+DEMO_PORT=3001 docker compose up --build --wait api
+```
+
+In PowerShell:
+
+```powershell
+$env:DEMO_PORT = '3001'; docker compose up --build --wait api
+```
+
+This starts core, PostgreSQL and storage, without the demo. `compose.yaml` allows browsers from `http://localhost:<DEMO_PORT>` only, which is why the port matters. Change `API_PORT` (3000), `DATABASE_PORT` (5432) or `STORAGE_PORT` (8333) in the same way when a port is taken.
+
+Add these to the environment of the app's backend:
+
+```bash
+FILEGROVE_URL=http://localhost:3000
+FILEGROVE_API_KEY=local-only-api-key-never-use-in-production
+```
+
+The key is a public value for local use. Never deploy it.
+
+**Check:** `curl http://localhost:3000/v1/health` answers with `"status":"ok"`. The API docs are at `http://localhost:3000/docs`, and the OpenAPI description at `/docs-json`.
+
+## Step 2: Connect the backend
+
+The backend makes two calls with the API key. Any language works. In TypeScript:
+
+```ts
+// filegrove.ts, on the server only
+const { FILEGROVE_URL, FILEGROVE_API_KEY } = process.env;
+
+export interface FilegroveUser {
+  id: string;
+  name: string;
+}
+
+/** Creates the user in Filegrove, or updates their name. Safe to repeat. */
+export async function saveFilegroveUser(user: FilegroveUser): Promise<void> {
+  await callFilegrove('PUT', getUserPath(user.id), { name: user.name });
+}
+
+/** Returns a token that lasts 15 minutes. The user must be saved first. */
+export async function createFilegroveToken(userId: string): Promise<string> {
+  const answer = await callFilegrove('POST', `${getUserPath(userId)}/tokens`);
+  const { token } = (await answer.json()) as { token: string };
+
+  return token;
+}
+
+function getUserPath(userId: string): string {
+  return `/v1/users/${encodeURIComponent(userId)}`;
+}
+
+async function callFilegrove(
+  method: string,
+  path: string,
+  body?: object,
+): Promise<Response> {
+  if (!FILEGROVE_URL || !FILEGROVE_API_KEY) {
+    throw new Error('Set FILEGROVE_URL and FILEGROVE_API_KEY');
+  }
+
+  const response = await fetch(`${FILEGROVE_URL}${path}`, {
+    method,
+    headers: {
+      'X-API-Key': FILEGROVE_API_KEY,
+      'Content-Type': 'application/json',
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Filegrove answered ${response.status} for ${method} ${path}`,
+    );
+  }
+
+  return response;
+}
+```
+
+Then add one route to the app, behind its own sign-in. This is Express; do the same in the app's framework:
+
+```ts
+app.post('/api/filegrove-token', requireSignIn, async (request, response) => {
+  // From the session. Never from the request body.
+  const { id, name } = request.user;
+
+  await saveFilegroveUser({ id, name });
+
+  response.set('Cache-Control', 'no-store');
+  response.json({ token: await createFilegroveToken(id) });
+});
+```
+
+If the app uses cookies, protect this `POST` route from other sites like its other routes.
+
+When these happen in the app:
+
+| Event                      | Call                                                                         |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| A user signs up or renames | `PUT /v1/users/:externalId`                                                  |
+| Filegrove is added later   | The same call once for each existing user, so others can share with them     |
+| A plan changes             | The same call with `storageLimitBytes`. Without it, the limit stays          |
+| A user is blocked          | `POST /v1/users/:externalId/suspend`. Works at once. `/activate` reverses it |
+| A user leaves              | Suspend, then `POST /v1/users/:externalId/transfer` with `toExternalId`      |
+
+**Check:** signed in to the app, `POST /api/filegrove-token` answers with a `token`. Signed out, it refuses.
+
+## Step 3: Show the drive in React
+
+The app needs React 19 and a bundler that imports CSS from packages. Build the package from the folder of `filegrove-ui`:
+
+```bash
+npm ci
+npm run build
+npm pack
+```
+
+Then, in the app, install the file that this made, with the right path:
+
+```bash
+npm install ../filegrove-ui/filegrove-react-0.0.0.tgz
+```
+
+```tsx
+import { Filegrove } from '@filegrove/react';
+import '@filegrove/react/styles.css';
+
+async function getToken(): Promise<string> {
+  const response = await fetch('/api/filegrove-token', { method: 'POST' });
+
+  if (!response.ok) {
+    throw new Error('Could not get a Filegrove token');
+  }
+
+  const { token } = (await response.json()) as { token: string };
+
+  return token;
+}
+
+export function FilesPage({ userId }: { userId: string }) {
+  return (
+    <div style={{ height: '80vh' }}>
+      <Filegrove
+        key={userId}
+        apiUrl="http://localhost:3000"
+        getToken={getToken}
+      />
+    </div>
+  );
+}
+```
+
+- `apiUrl` is the address of core as the **browser** sees it, without `/v1`. Take it from the app's public configuration.
+- The drive fills its parent, so the parent needs a height.
+- `key` must change when another user signs in. It removes what the last user has seen.
+- In a framework with server components, such as Next.js, put `FilesPage` in a file that starts with `'use client'`, because it passes functions.
+- Uploads end when the component leaves the page. Keep it mounted when that matters.
+
+All props:
+
+```ts
+interface FilegroveProps {
+  apiUrl: string;
+  getToken: () => Promise<string>;
+  /** Without it, users cannot add new people to an item. */
+  searchUsers?: (query: string, signal: AbortSignal) => Promise<AppUser[]>;
+  /** Address of the page in step 4, without a `#`. Without it, no new links. */
+  sharePageUrl?: string;
+  locale?: 'en' | 'ar'; // `en` by default. `ar` is right to left.
+  messages?: Partial<Messages>; // Own words. The type `Messages` is exported.
+  theme?: 'light' | 'dark' | 'system'; // `system` by default.
+  /** Pass both of these to keep the open place in the address of the app. */
+  location?: FilegroveLocation;
+  onLocationChange?: (location: FilegroveLocation) => void;
+  onError?: (failure: { code: string; status: number | null }) => void;
+}
+
+interface AppUser {
+  externalId: string;
+  name: string;
+  details?: string; // Tells equal names apart, such as an email address.
+}
+
+interface FilegroveLocation {
+  section:
+    'myFiles' | 'recent' | 'sharedWithMe' | 'starred' | 'trash' | 'storage';
+  folderId?: string;
+  search?: string;
+}
+```
+
+`searchUsers` calls a route of the app that finds people by what the user types. Return only people whom this user may find, and only people already saved in core. Otherwise sharing fails with `USER_NOT_FOUND`.
+
+Change the look with CSS variables on any element around the drive: `--fg-background`, `--fg-surface`, `--fg-text`, `--fg-text-muted`, `--fg-border`, `--fg-accent`, `--fg-on-accent`, `--fg-hover`, `--fg-selected`, `--fg-danger`, `--fg-radius`, `--fg-font`. Do not style the class names inside: they change.
+
+The component has browsing, search, uploads, downloads, previews, sharing, links, trash and storage use. Changing the owner of an item is not in it yet, only in the API.
+
+**Check:** open the page, upload a file, reload, and see the file.
+
+## Step 4: Add the page for links
+
+Links lead to a page of the app that works **without** sign-in. Add a public route, such as `/shared`:
+
+```tsx
+import { FilegroveShared } from '@filegrove/react';
+import '@filegrove/react/styles.css';
+
+export function SharedPage() {
+  return (
+    <div style={{ height: '100vh' }}>
+      <FilegroveShared apiUrl="http://localhost:3000" />
+    </div>
+  );
+}
+```
+
+Then pass `sharePageUrl="/shared"` to `Filegrove`. The component adds `#node=<id>` or `#share=<token>` to that address, and `FilegroveShared` reads it. Do not remove the part after `#` with a redirect. Keep analytics and other foreign scripts off this page, because they could read the link.
+
+`FilegroveShared` also takes `locale`, `messages`, `theme`, `onError` and `onOpenFolder(folderId)`. Pass `onOpenFolder` only when the visitor is signed in, and show `Filegrove` there with the location `{ section: 'sharedWithMe', folderId }`.
+
+**Check:** share a file by link in the drive, and open the link in a private window.
+
+## Step 5: Use the API without the component
+
+Every path starts with `/v1`, and every body is JSON. This client handles expired tokens, uploads of any size and zips:
+
+```ts
+// filegrove-client.ts, in the browser
+const API_URL = 'http://localhost:3000/v1';
+const MAX_PART_URLS_PER_REQUEST = 100;
+const ZIP_CHECK_MILLISECONDS = 1000;
+
+interface UploadPart {
+  partNumber: number;
+  url: string;
+}
+
+interface Upload {
+  id: string;
+  partSizeBytes: number;
+  partCount: number;
+  parts: UploadPart[];
+}
+
+interface Download {
+  id: string;
+  status: 'pending' | 'ready' | 'failed';
+  url: string | null;
+}
+
+let token: string | null = null;
+
+async function loadToken(): Promise<string> {
+  const response = await fetch('/api/filegrove-token', { method: 'POST' });
+
+  if (!response.ok) {
+    throw new Error('Could not get a Filegrove token');
+  }
+
+  return ((await response.json()) as { token: string }).token;
+}
+
+export async function callFilegrove<Answer>(
+  method: string,
+  path: string,
+  body?: object,
+): Promise<Answer> {
+  token ??= await loadToken();
+  let response = await send(method, path, body);
+
+  if (response.status === 401) {
+    token = await loadToken();
+    response = await send(method, path, body);
+  }
+
+  const answer: unknown =
+    response.status === 204 ? undefined : await response.json();
+
+  if (!response.ok) {
+    const { error } = answer as { error: { code: string; message: string } };
+
+    throw new Error(`${error.code}: ${error.message}`);
+  }
+
+  return answer as Answer;
+}
+
+function send(method: string, path: string, body?: object): Promise<Response> {
+  return fetch(`${API_URL}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body && { 'Content-Type': 'application/json' }),
+    },
+    body: body && JSON.stringify(body),
+  });
+}
+
+/** Without `parentId`, the file goes to the top of the drive. */
+export async function uploadFile(
+  file: File,
+  parentId?: string,
+): Promise<{ id: string; name: string }> {
+  const upload = await callFilegrove<Upload>('POST', '/uploads', {
+    fileName: file.name,
+    sizeBytes: file.size,
+    mimeType: file.type || 'application/octet-stream',
+    parentId,
+  });
+
+  try {
+    await sendParts(upload, file);
+
+    return await callFilegrove('POST', `/uploads/${upload.id}/complete`);
+  } catch (error) {
+    // Otherwise the upload holds its space for 7 days.
+    await callFilegrove('DELETE', `/uploads/${upload.id}`).catch(() => {});
+
+    throw error;
+  }
+}
+
+async function sendParts(upload: Upload, file: File): Promise<void> {
+  const urls = new Map(upload.parts.map((part) => [part.partNumber, part.url]));
+
+  for (let partNumber = 1; partNumber <= upload.partCount; partNumber += 1) {
+    const start = (partNumber - 1) * upload.partSizeBytes;
+    const part = file.slice(start, start + upload.partSizeBytes);
+    const url = urls.get(partNumber);
+
+    if (url && (await sendPart(url, part))) {
+      continue;
+    }
+
+    // The first answer has 100 URLs, and a URL expires after an hour.
+    for (const next of await signParts(upload, partNumber)) {
+      urls.set(next.partNumber, next.url);
+    }
+
+    if (!(await sendPart(urls.get(partNumber) ?? '', part))) {
+      throw new Error(`Storage refused part ${partNumber} of ${file.name}`);
+    }
+  }
+}
+
+/** No token and no other headers: the URL is signed. */
+async function sendPart(url: string, part: Blob): Promise<boolean> {
+  return (await fetch(url, { method: 'PUT', body: part })).ok;
+}
+
+async function signParts(
+  upload: Upload,
+  firstPartNumber: number,
+): Promise<UploadPart[]> {
+  const count = Math.min(
+    MAX_PART_URLS_PER_REQUEST,
+    upload.partCount - firstPartNumber + 1,
+  );
+  const partNumbers = Array.from(
+    { length: count },
+    (_, index) => firstPartNumber + index,
+  );
+  const { parts } = await callFilegrove<{ parts: UploadPart[] }>(
+    'POST',
+    `/uploads/${upload.id}/parts`,
+    { partNumbers },
+  );
+
+  return parts;
+}
+
+/** Returns a URL that saves one file. It works for an hour without a token. */
+export async function getFileUrl(nodeId: string): Promise<string> {
+  const { url } = await callFilegrove<{ url: string }>(
+    'GET',
+    `/nodes/${nodeId}/download`,
+  );
+
+  return url;
+}
+
+/** For folders, or for several items at once. */
+export async function getZipUrl(nodeIds: string[]): Promise<string> {
+  let download = await callFilegrove<Download>('POST', '/downloads', {
+    nodeIds,
+  });
+
+  while (download.status === 'pending') {
+    await new Promise((resolve) => {
+      setTimeout(resolve, ZIP_CHECK_MILLISECONDS);
+    });
+    download = await callFilegrove('GET', `/downloads/${download.id}`);
+  }
+
+  if (!download.url) {
+    throw new Error('The zip could not be built');
+  }
+
+  return download.url;
+}
+```
+
+To list a folder, call `GET /nodes?section=myFiles` for the top of the drive and `GET /nodes/:id/children` below it. Send `nextCursor` back as `cursor` until it is `null`.
+
+A backend can use the same routes for a user with a token from step 2. The signed URLs lead to the public address of storage, so the backend must reach that address too.
+
+For complete types, run `npx openapi-typescript http://localhost:3000/docs-json -o filegrove-api.ts`.
+
+**Check:** upload a file, list `myFiles`, and open the URL of the file.
+
+## API reference
+
+### With the API key
+
+Header `X-API-Key`. Backend only.
+
+| Route                                 | Body                         | Answer                                                                  |
+| ------------------------------------- | ---------------------------- | ----------------------------------------------------------------------- |
+| `PUT /v1/users/:externalId`           | `name`, `storageLimitBytes?` | 200 `User`                                                              |
+| `POST /v1/users/:externalId/tokens`   |                              | 201 `{ token, expiresInSeconds }`                                       |
+| `POST /v1/users/:externalId/suspend`  |                              | 200 `User`                                                              |
+| `POST /v1/users/:externalId/activate` |                              | 200 `User`                                                              |
+| `POST /v1/users/:externalId/transfer` | `toExternalId`               | 204. Gives everything the user owns to the other user. Can take a while |
+| `GET /v1/audit-events?nodeId=`        |                              | 200 page of `AuditEvent`, newest first                                  |
+
+### With a user token
+
+Header `Authorization: Bearer <token>`.
+
+| Route                                                  | Body or query                                                         | Answer                                                         |
+| ------------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `GET /v1/me`                                           |                                                                       | 200 `User`                                                     |
+| `GET /v1/nodes`                                        | `?section=` `myFiles`, `recent`, `sharedWithMe`, `starred` or `trash` | 200 page of `NodeView`                                         |
+| `GET /v1/nodes/:nodeId`                                |                                                                       | 200 `NodeView` with `ancestors: { id, name }[]`                |
+| `GET /v1/nodes/:nodeId/children`                       |                                                                       | 200 page of `NodeView`                                         |
+| `GET /v1/search`                                       | `?name=` any part of a name                                           | 200 page of `NodeView`                                         |
+| `POST /v1/folders`                                     | `name`, `parentId?`                                                   | 201 `Node`                                                     |
+| `PATCH /v1/nodes/:nodeId`                              | `name`                                                                | 200 `Node`                                                     |
+| `POST /v1/nodes/move`                                  | `nodeIds`, `destinationId` (`null` is the top)                        | 200 `{ items: Node[] }`                                        |
+| `POST /v1/nodes/group`                                 | `name`, `nodeIds` from one folder                                     | 201 `Node`, the new folder                                     |
+| `PUT /v1/nodes/:nodeId/star`                           |                                                                       | 204                                                            |
+| `DELETE /v1/nodes/:nodeId/star`                        |                                                                       | 204                                                            |
+| `POST /v1/nodes/trash`                                 | `nodeIds`                                                             | 200 `{ items: Node[] }`                                        |
+| `POST /v1/nodes/restore`                               | `nodeIds`                                                             | 200 `{ items: Node[] }`                                        |
+| `POST /v1/nodes/delete`                                | `nodeIds` in trash. Cannot be undone                                  | 204                                                            |
+| `POST /v1/nodes/remove/preview`                        | `nodeIds`                                                             | 200 `{ itemCount, affectedUserCount }`                         |
+| `POST /v1/nodes/remove`                                | `nodeIds` that others own in your drive. Sends them back              | 204                                                            |
+| `POST /v1/uploads`                                     | `fileName`, `sizeBytes`, `mimeType?`, `parentId?`                     | 201 `Upload`                                                   |
+| `GET /v1/uploads`                                      |                                                                       | 200 page of open uploads                                       |
+| `POST /v1/uploads/:uploadId/parts`                     | `partNumbers`, up to 100, counted from 1                              | 200 `{ parts }`                                                |
+| `POST /v1/uploads/:uploadId/complete`                  |                                                                       | 200 `Node`. Safe to repeat                                     |
+| `DELETE /v1/uploads/:uploadId`                         |                                                                       | 204                                                            |
+| `POST /v1/nodes/:nodeId/content`                       | `sizeBytes`, `mimeType?`, `fileId` last seen                          | 201 `Upload`. Replaces the content when complete               |
+| `GET /v1/nodes/:nodeId/download`                       | `?disposition=` `attachment` (default) or `inline`                    | 200 `{ url, expiresAt }`                                       |
+| `POST /v1/downloads`                                   | `nodeIds`                                                             | 202 `Download`                                                 |
+| `GET /v1/downloads/:downloadId`                        |                                                                       | 200 `Download`                                                 |
+| `GET /v1/storage/usage`                                |                                                                       | 200 `{ limitBytes, usedBytes, reservedBytes, remainingBytes }` |
+| `GET /v1/storage/files`                                | `?order=` `desc` (default) or `asc`                                   | 200 page of `{ file: NodeView, folderName }`                   |
+| `GET /v1/nodes/:nodeId/grants`                         |                                                                       | 200 page of `{ externalId, name, role, sourceNodeId }`         |
+| `PUT /v1/nodes/:nodeId/grants/:externalId`             | `role`: `viewer` or `editor`                                          | 200 `{ role, sourceNodeId }`                                   |
+| `DELETE /v1/nodes/:nodeId/grants/:externalId`          |                                                                       | 200 `{ role, sourceNodeId }`, the access that is left          |
+| `GET /v1/nodes/:nodeId/link-access`                    |                                                                       | 200 `LinkAccess`                                               |
+| `PUT /v1/nodes/:nodeId/link-access`                    | `role`: `viewer`, `editor` or `null` for off                          | 200 `LinkAccess`                                               |
+| `GET /v1/nodes/:nodeId/share-links`                    |                                                                       | 200 page of `ShareLink`                                        |
+| `POST /v1/nodes/:nodeId/share-links`                   | `allowDownload`, `password?`, `expiresAt?`                            | 201 `ShareLink`                                                |
+| `PATCH /v1/share-links/:shareLinkId`                   | The same, all optional. `null` removes one                            | 200 `ShareLink`                                                |
+| `DELETE /v1/share-links/:shareLinkId`                  |                                                                       | 204                                                            |
+| `GET /v1/ownership-invitations`                        | `?direction=` `received` (default) or `sent`                          | 200 page of `Invitation`                                       |
+| `POST /v1/ownership-invitations`                       | `nodeId`, `externalId` of the new owner                               | 201 `Invitation`                                               |
+| `POST /v1/ownership-invitations/:invitationId/accept`  |                                                                       | 200 `Node`                                                     |
+| `POST /v1/ownership-invitations/:invitationId/decline` |                                                                       | 204, for the recipient                                         |
+| `POST /v1/ownership-invitations/:invitationId/cancel`  |                                                                       | 204, for the sender                                            |
+
+### Without an account
+
+| Route                                               | Needs                                                          | Answer                                                        |
+| --------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------- |
+| `GET /v1/health`                                    |                                                                | 200, or 503 without a database                                |
+| `GET /v1/public/nodes/:nodeId`                      | Link access on the item                                        | 200 `PublicNode`                                              |
+| `GET /v1/public/nodes/:nodeId/children`             | The same                                                       | 200 page of `PublicNode`                                      |
+| `GET /v1/public/nodes/:nodeId/download`             | The same, `?disposition=`                                      | 200 `{ url, expiresAt }`                                      |
+| `POST /v1/public/share-links/open`                  | `token`, `password?`. 20 attempts a minute for each IP address | 200 `{ visitorToken, expiresInSeconds, allowDownload, node }` |
+| `GET /v1/public/share-links/nodes/:nodeId`          | `Bearer <visitorToken>`, one hour                              | 200 `PublicNode`                                              |
+| `GET /v1/public/share-links/nodes/:nodeId/children` | The same                                                       | 200 page of `PublicNode`                                      |
+| `GET /v1/public/share-links/nodes/:nodeId/download` | The same, `?disposition=`                                      | 200 `{ url, expiresAt }`                                      |
+
+### Types
+
+Dates are ISO 8601 strings in UTC.
+
+```ts
+interface Page<Item> {
+  items: Item[];
+  nextCursor: string | null;
+}
+
+interface User {
+  id: string;
+  externalId: string;
+  name: string;
+  status: 'active' | 'suspended';
+  storageLimitBytes: number;
+}
+
+interface Node {
+  id: string;
+  parentId: string | null; // Null at the top, or when the user may not see it.
+  ownerId: string; // The `id` of a User, not the `externalId`.
+  type: 'folder' | 'file';
+  name: string;
+  fileId: string | null; // Changes with the content. Null for folders.
+  sizeBytes: number | null;
+  mimeType: string | null;
+  trashedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface NodeView extends Node {
+  ownerName: string;
+  role: 'owner' | 'editor' | 'viewer'; // Link access included.
+  ownRole: 'owner' | 'editor' | 'viewer' | null; // Without link access.
+  isStarred: boolean;
+  isInOwnDrive: boolean;
+  canMove: boolean;
+  isInTrash: boolean;
+}
+
+interface PublicNode {
+  id: string;
+  type: 'folder' | 'file';
+  name: string;
+  sizeBytes: number | null;
+  mimeType: string | null;
+  updatedAt: string;
+}
+
+interface Upload {
+  id: string;
+  partSizeBytes: number;
+  partCount: number;
+  expiresAt: string;
+  parts: { partNumber: number; sizeBytes: number; url: string }[];
+}
+
+interface OpenUpload {
+  id: string;
+  fileName: string;
+  sizeBytes: number;
+  createdAt: string;
+  expiresAt: string;
+}
+
+interface Download {
+  id: string;
+  status: 'pending' | 'ready' | 'failed';
+  url: string | null;
+  expiresAt: string;
+}
+
+interface LinkAccess {
+  role: 'editor' | 'viewer' | null; // Set on the item itself.
+  effectiveRole: 'editor' | 'viewer' | null; // Folders above included.
+  sourceNodeId: string | null;
+}
+
+interface ShareLink {
+  id: string;
+  nodeId: string;
+  creatorId: string;
+  token: string;
+  hasPassword: boolean;
+  expiresAt: string | null;
+  allowDownload: boolean;
+  isActive: boolean;
+  createdAt: string;
+}
+
+interface Invitation {
+  id: string;
+  node: PublicNode;
+  from: { externalId: string; name: string };
+  to: { externalId: string; name: string };
+  createdAt: string;
+}
+
+interface AuditEvent {
+  id: string;
+  action: string; // Such as `fileUploaded`, `nodesMoved` or `grantSet`.
+  actorExternalId: string | null; // Null for a job or the app's backend.
+  nodeIds: string[];
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+```
+
+### Rules and limits
+
+- Unknown fields in a body or query are refused with `VALIDATION_FAILED`. Send only what the tables show.
+- `limit` is 50 by default and 100 at most. Keep the other query values the same while following `cursor`.
+- `nodeIds` takes 1 to 1,000 different ids. The action applies to all of them or to none.
+- Names have up to 255 characters. A taken name becomes `name (1)`, so use the name in the answer.
+- Folders can be 31 levels deep.
+- An upload lasts 7 days, and its URLs one hour. Send each part with exactly its `sizeBytes`.
+- `inline` works for PDF, plain text, audio, video, and AVIF, BMP, GIF, JPEG, PNG and WebP images.
+- A zip holds up to 5,000 items and lasts 24 hours. A user can have 3 zips in progress.
+- A share link password has 4 to 128 characters.
+- `mimeType` is what the client says. Core does not check the content or scan for viruses.
+
+Who may do what. A role on a folder also counts for everything inside it, and the owner of a drive has access to everything in it:
+
+| Action                                        | Needs                                       |
+| --------------------------------------------- | ------------------------------------------- |
+| See, download                                 | `role` viewer                               |
+| Rename, replace content, upload into a folder | `role` editor                               |
+| Move, group                                   | `canMove`, and the target in the same drive |
+| Star                                          | Any `ownRole`                               |
+| Share, links                                  | `ownRole` editor. Link access is not enough |
+| Leave a shared item                           | `DELETE` your own grant                     |
+| Trash, restore, delete, offer to a new owner  | `role` owner                                |
+| Remove what others own from your drive        | `isInOwnDrive`, and not the owner           |
+
+Use these fields to decide which buttons to show. Core checks every action again.
+
+### Errors
+
+Every error looks like this. Act on `code`, which stays the same between releases, and never on `message`:
+
+```json
+{ "error": { "code": "NODE_NOT_FOUND", "message": "...", "details": [] } }
+```
+
+`details` is optional: names of fields, or ids.
+
+| Status   | Codes                                                                                                                                                                                                                                                                                                                                                                 |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 400      | `VALIDATION_FAILED`, `BAD_REQUEST`, `INVALID_CURSOR`, `NOT_A_FOLDER`, `NOT_A_FILE`, `PART_NOT_FOUND`, `PREVIEW_NOT_AVAILABLE`                                                                                                                                                                                                                                         |
+| 401      | `INVALID_USER_TOKEN` (get a new token, try once more), `INVALID_API_KEY`, `PASSWORD_REQUIRED`, `WRONG_PASSWORD`, `INVALID_VISITOR_TOKEN` (open the link again)                                                                                                                                                                                                        |
+| 403      | `INSUFFICIENT_ROLE`, `USER_SUSPENDED`, `DOWNLOAD_NOT_ALLOWED`                                                                                                                                                                                                                                                                                                         |
+| 404      | `NODE_NOT_FOUND` (also when the user may not see it), `USER_NOT_FOUND` (save the user first), `UPLOAD_NOT_FOUND`, `DOWNLOAD_NOT_FOUND`, `GRANT_NOT_FOUND`, `SHARE_LINK_NOT_FOUND`, `INVITATION_NOT_FOUND`, `NOT_FOUND` (no such route)                                                                                                                                |
+| 409      | `QUOTA_EXCEEDED`, `CHANGED_MEANWHILE` (load again), `UPLOAD_INCOMPLETE`, `IN_TRASH`, `NOT_IN_TRASH`, `PARENT_IN_TRASH`, `TOO_DEEP`, `TOO_MANY_ITEMS`, `TOO_MANY_DOWNLOADS`, `MOVE_INTO_ITSELF`, `DIFFERENT_DRIVES`, `DIFFERENT_FOLDERS`, `INHERITED_ROLE`, `OWNER_ROLE_FIXED`, `OWN_ITEM`, `ALREADY_OWNER`, `INVITATION_PENDING`, `USER_SUSPENDED` (the new owner is) |
+| 413      | `FILE_TOO_LARGE`, `PAYLOAD_TOO_LARGE`                                                                                                                                                                                                                                                                                                                                 |
+| 415      | `FILE_TYPE_NOT_ALLOWED`                                                                                                                                                                                                                                                                                                                                               |
+| 429      | `TOO_MANY_REQUESTS`                                                                                                                                                                                                                                                                                                                                                   |
+| 500, 503 | `INTERNAL_ERROR`, `SERVICE_UNAVAILABLE`                                                                                                                                                                                                                                                                                                                               |
+
+## Settings of core
+
+Environment variables. Core stops at startup when one is missing or not valid, and names it.
+
+| Setting                                              | Default      | Meaning                                                                                       |
+| ---------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                       | required     | `postgresql://...`. The user must own the database                                            |
+| `API_KEY`                                            | required     | At least 32 visible ASCII characters                                                          |
+| `USER_TOKEN_SECRET`                                  | required     | At least 32 characters. A new one ends all sessions                                           |
+| `SHARE_LINK_SECRET`                                  | required     | At least 32 characters. A new one breaks all share links                                      |
+| `STORAGE_BUCKET`                                     | required     | Private, without versioning                                                                   |
+| `STORAGE_REGION`                                     | `us-east-1`  |                                                                                               |
+| `STORAGE_ENDPOINT`                                   | Amazon S3    | Address of another S3 server                                                                  |
+| `STORAGE_PUBLIC_ENDPOINT`                            | the endpoint | Address of storage for browsers, when it is another one                                       |
+| `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` | IAM role     | Set both or none                                                                              |
+| `ALLOWED_ORIGINS`                                    | none         | Such as `https://app.example.com,https://www.example.com`. No path, no `/` at the end, no `*` |
+| `TRUSTED_PROXY_COUNT`                                | 0            | Proxies in front of core                                                                      |
+| `DEFAULT_STORAGE_LIMIT_BYTES`                        | 1 GiB        | Space for a new user                                                                          |
+| `UPLOAD_MAX_FILE_SIZE_BYTES`                         | about 5 TB   | The largest file                                                                              |
+| `UPLOAD_ALLOWED_MIME_TYPES`                          | all          | Such as `image/*,application/pdf`                                                             |
+| `TRASH_RETENTION_DAYS`                               | 30           | Days until items in trash are deleted                                                         |
+| `PORT`                                               | 3000         |                                                                                               |
+| `NODE_ENV`                                           | `production` | Also `development` or `test`                                                                  |
+
+## Go to production
+
+1. Build the image from the `Dockerfile` of core. Do not deploy `compose.yaml`: its secrets are public.
+2. Prepare a PostgreSQL 16 database and a private bucket, and set the settings above. Make each secret with `openssl rand -hex 32`.
+3. Before each new version, run the image once with `npm run migration:deploy`, then start it. `/v1/health` tells if it is ready.
+4. Put HTTPS in front of core and set `TRUSTED_PROXY_COUNT`.
+5. Set `ALLOWED_ORIGINS` to the address of the app, and allow `PUT` from it in the CORS rules of the bucket.
+6. Delete incomplete multipart uploads after 8 days, and everything under `zips/` after 2 days, with lifecycle rules of the bucket.
+7. If the app has a Content Security Policy, add the address of core to `connect-src`, and the address of storage to `connect-src`, `frame-src`, `img-src` and `media-src`.
+8. Back up both the database and the bucket. Neither is enough alone.
+
+On Amazon S3, core needs `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`, `s3:ListBucket`, `s3:AbortMultipartUpload` and `s3:ListMultipartUploadParts`.
+
+## When something fails
+
+| What happens                            | Cause                                                                  |
+| --------------------------------------- | ---------------------------------------------------------------------- |
+| CORS error on a call to core            | The origin of the app is not in `ALLOWED_ORIGINS`. The port counts too |
+| CORS error on a `PUT` to storage        | The bucket does not allow the origin of the app                        |
+| Storage answers 403 to a part           | The URL expired, the size differs, or the host in the URL was changed  |
+| `USER_NOT_FOUND` when creating a token  | The user was not saved with `PUT /v1/users/:externalId` first          |
+| `USER_NOT_FOUND` when sharing           | The other person was never saved in core                               |
+| `401` on every call                     | `Bearer ` is missing, or the API key was sent instead of a user token  |
+| The drive is not visible                | Its parent has no height, or `styles.css` is not imported              |
+| Browser cannot reach a signed URL       | `STORAGE_PUBLIC_ENDPOINT` is not an address that the browser can open  |
+| `npm install @filegrove/react` says 404 | The package is not published. Build it as in step 3                    |
