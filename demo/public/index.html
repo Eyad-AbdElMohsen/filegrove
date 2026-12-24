@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Filegrove demo</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Filegrove demo</h1>
+      <label>
+        Signed in as
+        <select id="user">
+          <option value="mona">Mona</option>
+          <option value="ali">Ali</option>
+        </select>
+      </label>
+    </header>
+
+    <main>
+      <nav id="sections" aria-label="Sections"></nav>
+
+      <section>
+        <div class="toolbar">
+          <h2 id="title"></h2>
+          <button id="up" type="button">Up</button>
+          <button id="new-folder" type="button">New folder</button>
+          <label class="button">
+            Upload files
+            <input id="files" type="file" multiple />
+          </label>
+        </div>
+
+        <p id="message" role="status"></p>
+        <ul id="items"></ul>
+        <button id="more" type="button">Show more</button>
+      </section>
+    </main>
+  </body>
+</html>

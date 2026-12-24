@@ -50,6 +50,7 @@ services:
       STORAGE_BUCKET: filegrove
       STORAGE_ACCESS_KEY_ID: filegrove
       STORAGE_SECRET_ACCESS_KEY: local-only-storage-secret
+      ALLOWED_ORIGINS: http://localhost:${DEMO_PORT:-5173}
     depends_on:
       database:
         condition: service_healthy
@@ -69,6 +70,23 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # A small page that uses the API the way your app would.
+  demo:
+    image: node:24-alpine
+    command: ['node', '/demo/server.js']
+    user: node
+    environment:
+      API_URL: http://api:3000
+      PUBLIC_API_URL: http://localhost:${API_PORT:-3000}
+      API_KEY: local-only-api-key-never-use-in-production
+    ports:
+      - '127.0.0.1:${DEMO_PORT:-5173}:5173'
+    volumes:
+      - ./demo:/demo:ro
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   storage-data:

@@ -30,13 +30,14 @@ src/
       controllers/  services/  queries/  entities/  dtos/
       types/  enums/  constants/  jobs/  utilities/
 test/          tests that need the running app or a real database
+demo/          a small page and backend that use the API, in plain JavaScript without a build
 ```
 
 `storage` is the only feature that talks to S3. Others use its `StorageProvider`, and it knows nothing about users, folders or permissions. `schedules` starts repeating jobs.
 
 Create a folder only when it has a file to hold.
 
-`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages roles and link access, `files/share-links` serves view-only links, `files/ownership` changes owners, `files/search`, `files/stars` and `files/recents` help users find items, `files/trash` covers trash, removal and deletion, `files/uploads` takes new files and deletes unused bytes, `files/downloads` hands out files and builds zips, `files/quota` limits and lists what a user stores, and `files/audit` records history.
+`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages roles and link access, `files/share-links` serves view-only links, `files/ownership` changes owners, `files/search`, `files/stars` and `files/recents` help users find items, `files/trash` covers trash, removal and deletion, `files/uploads` takes new files and deletes unused bytes, `files/downloads` hands out files and builds zips, `files/quota` limits and lists what a user stores, and `files/audit` records history and lists it for the host app.
 
 | Layer      | Does                                                             | Never does                             |
 | ---------- | ---------------------------------------------------------------- | -------------------------------------- |
@@ -138,6 +139,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - `NodeAccessQuery` decides roles. Lists that collect items from many places use `VISIBLE_NODE_CONDITION`, which follows the same rules. Change both together.
 - An ownership invitation is a row only while it waits for an answer. Trash and a new owner delete it. A suspension or a lost role only pauses it, like links, so it is checked on every read.
 - A new `fileId` means new content, so it also detects conflicts. Content is never changed in place.
+- Storage keys are `files/<fileId>` and `zips/<fileId>` and never change. The tree lives only in the database: S3 has no real folders, so keys that follow it would mean copying every file on a move, and signed URLs would show folder names.
 - Bytes are never deleted inside a request. The transaction that makes them useless adds a row to `storageDeletions`, and a job deletes them.
 - Used space is the sum of `nodes.sizeBytes` by owner plus open uploads. There is no counter to keep in sync. Take space only through `QuotaService`.
 - Files leave storage only through signed URLs from `FileUrlsService`, which decides what a browser may show. The API never sends file bytes itself.

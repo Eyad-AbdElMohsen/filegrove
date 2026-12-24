@@ -1,6 +1,7 @@
 import eslint from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import checkFile from 'eslint-plugin-check-file';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 const KINDS = [
@@ -40,6 +41,10 @@ const ENUM_DECLARATION = {
 export default tseslint.config(
   { ignores: ['dist', 'coverage'] },
   eslint.configs.recommended,
+  {
+    files: ['demo/**/*.js'],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+  },
   {
     files: ['**/*.ts'],
     extends: [
