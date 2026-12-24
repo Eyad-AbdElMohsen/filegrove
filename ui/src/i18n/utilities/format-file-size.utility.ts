@@ -4,11 +4,13 @@ const UNIT_FACTOR = 1024;
 
 export function formatFileSize(sizeBytes: number, locale: string): string {
   const unitIndex = findUnitIndex(sizeBytes);
+  // The short Arabic units mix whole words with single letters.
+  const isLong = unitIndex === 0 || locale.startsWith('ar');
 
   return new Intl.NumberFormat(locale, {
     style: 'unit',
     unit: UNITS[unitIndex],
-    unitDisplay: unitIndex === 0 ? 'long' : 'short',
+    unitDisplay: isLong ? 'long' : 'short',
     maximumFractionDigits: 1,
   }).format(sizeBytes / UNIT_FACTOR ** unitIndex);
 }

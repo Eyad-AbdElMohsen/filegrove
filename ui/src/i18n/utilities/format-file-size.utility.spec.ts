@@ -15,7 +15,12 @@ describe('formatFileSize', () => {
     expect(formatFileSize(sizeBytes, 'en')).toBe(text);
   });
 
-  it('writes the unit in Arabic', () => {
-    expect(formatFileSize(1536, 'ar')).toMatch(/\p{Script=Arabic}/u);
+  it.each([
+    [1, 'بايت'],
+    [1024, 'كيلوبايت'],
+    [1024 ** 2, 'ميغابايت'],
+    [1024 ** 3, 'غيغابايت'],
+  ])('writes the unit of %i as a whole word in Arabic', (sizeBytes, unit) => {
+    expect(formatFileSize(sizeBytes, 'ar')).toContain(unit);
   });
 });
