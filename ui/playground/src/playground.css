@@ -1,0 +1,31 @@
+/* Loud on purpose: the styles of an app must not change the drive. */
+body {
+  background: #eef1f5;
+  font-family: Georgia, serif;
+  margin: 0;
+}
+
+button {
+  text-transform: uppercase;
+}
+
+.app {
+  block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  align-items: center;
+  background: #22303f;
+  color: #fff;
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.content {
+  flex: 1;
+  min-block-size: 0;
+  padding: 1rem;
+}
