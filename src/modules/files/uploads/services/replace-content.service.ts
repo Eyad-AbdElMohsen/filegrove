@@ -1,0 +1,144 @@
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { DataSource, In, MoreThan } from 'typeorm';
+import type { EntityManager } from 'typeorm';
+import { ErrorCode } from '../../../../common/enums/error-code.enum.js';
+import { AppException } from '../../../../common/exceptions/app.exception.js';
+import { AuditAction } from '../../audit/enums/audit-action.enum.js';
+import { AuditService } from '../../audit/services/audit.service.js';
+import { Node } from '../../data/entities/node.entity.js';
+import { StorageDeletion } from '../../data/entities/storage-deletion.entity.js';
+import { NodeType } from '../../data/enums/node-type.enum.js';
+import { DriveLocksService } from '../../data/services/drive-locks.service.js';
+import { NodeRole } from '../../permissions/enums/node-role.enum.js';
+import { NodeAccessService } from '../../permissions/services/node-access.service.js';
+import type { ReplaceContentDto } from '../dtos/replace-content.dto.js';
+import { Upload } from '../entities/upload.entity.js';
+import type { UploadWithParts } from '../types/upload-with-parts.type.js';
+import { createContentChangedException } from '../utilities/create-content-changed-exception.utility.js';
+import { createUploadNotFoundException } from '../utilities/create-upload-not-found-exception.utility.js';
+import { CreateUploadService } from './create-upload.service.js';
+
+/** Gives a file new content. The item keeps its id, name, owner and sharing. */
+@Injectable()
+export class ReplaceContentService {
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly driveLocksService: DriveLocksService,
+    private readonly nodeAccessService: NodeAccessService,
+    private readonly createUploadService: CreateUploadService,
+    private readonly auditService: AuditService,
+  ) {}
+
+  /**
+   * The owner of the file pays, whoever uploads. The space of the old content
+   * is free again when the upload is complete.
+   */
+  async start(
+    userId: string,
+    nodeId: string,
+    { fileId, mimeType, sizeBytes }: ReplaceContentDto,
+  ): Promise<UploadWithParts> {
+    const node = await this.requireFile(userId, nodeId);
+
+    if (node.fileId !== fileId) {
+      throw createContentChangedException();
+    }
+
+    return this.createUploadService.create({
+      userId,
+      payerId: node.ownerId,
+      parentId: null,
+      replacedFileId: fileId,
+      fileName: node.name,
+      mimeType,
+      sizeBytes,
+    });
+  }
+
+  /** Swaps the content, once all the bytes are in storage. */
+  finish(upload: Upload, replacedFileId: string): Promise<void> {
+    return this.dataSource.transaction(async (manager) => {
+      const node = await this.lockFile(manager, upload, replacedFileId);
+
+      if (node.fileId === upload.id) {
+        // The same request ran twice, and the other one was faster.
+        return;
+      }
+
+      // The space was reserved for the owner the file had at the start.
+      if (node.fileId !== replacedFileId || node.ownerId !== upload.payerId) {
+        throw createContentChangedException();
+      }
+
+      // Whoever deletes the row decides what happens to the upload.
+      const { affected } = await manager.delete(Upload, {
+        id: upload.id,
+        expiresAt: MoreThan(new Date()),
+      });
+
+      if (affected === 0) {
+        throw createUploadNotFoundException();
+      }
+
+      node.fileId = upload.id;
+      node.mimeType = upload.mimeType;
+      node.sizeBytes = upload.sizeBytes;
+
+      await manager.save(node);
+      await manager.insert(StorageDeletion, { fileId: replacedFileId });
+      await this.auditService.record(manager, {
+        action: AuditAction.ContentReplaced,
+        actorId: upload.userId,
+        nodeIds: [node.id],
+        metadata: { previousFileId: replacedFileId, fileId: upload.id },
+      });
+    });
+  }
+
+  private async requireFile(userId: string, nodeId: string): Promise<Node> {
+    const node = await this.dataSource.transaction(
+      'REPEATABLE READ',
+      (manager) =>
+        this.nodeAccessService.requireNode(
+          manager,
+          userId,
+          nodeId,
+          NodeRole.Editor,
+        ),
+    );
+
+    if (node.type !== NodeType.File) {
+      throw new AppException(
+        HttpStatus.BAD_REQUEST,
+        ErrorCode.NotAFile,
+        'The item is not a file.',
+      );
+    }
+
+    return node;
+  }
+
+  /** The user may have lost access since the upload started. */
+  private async lockFile(
+    manager: EntityManager,
+    { id, userId }: Upload,
+    replacedFileId: string,
+  ): Promise<Node> {
+    const file = await manager.findOneBy(Node, {
+      fileId: In([id, replacedFileId]),
+    });
+
+    if (!file) {
+      throw createContentChangedException();
+    }
+
+    await this.driveLocksService.lockForNodes(manager, [file.id]);
+
+    return this.nodeAccessService.requireNode(
+      manager,
+      userId,
+      file.id,
+      NodeRole.Editor,
+    );
+  }
+}

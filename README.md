@@ -42,6 +42,8 @@ If a port is taken, set `API_PORT`, `DATABASE_PORT` or `STORAGE_PORT`.
 3. For more than 100 parts, or when a URL has expired, call `POST /v1/uploads/:id/parts`.
 4. Call `POST /v1/uploads/:id/complete`. The file appears in its folder. You can repeat the call safely.
 
+To replace the content of a file, call `POST /v1/nodes/:id/content` with the new size and the `fileId` you last saw, then send the parts and complete it in the same way. The item keeps its name, owner and sharing. The owner of the file pays for the space, and needs room for the new content until the old one is gone.
+
 ## Share with a link
 
 There are two kinds. Your app builds the address of the page in both.

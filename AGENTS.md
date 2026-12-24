@@ -135,6 +135,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Link access and share links are checked on every read: whoever turned them on must be active and still an editor by their own role. `SharersService` decides that. Nothing has to switch links off.
 - The id of a folder with link access is enough to open it, so never return a `parentId` to someone without a role of their own there. Use `HiddenParentsService`.
 - Managing how an item is shared uses `requireOwnRole`, so people who only have the link cannot do it.
+- A new `fileId` means new content, so it also detects conflicts. Content is never changed in place.
 - Bytes are never deleted inside a request. The transaction that makes them useless adds a row to `storageDeletions`, and a job deletes them.
 - Used space is the sum of `nodes.sizeBytes` by owner plus open uploads. There is no counter to keep in sync. Take space only through `QuotaService`.
 - Every upload is multipart, also with one part, so its URLs stop working when it is complete and nobody can overwrite the file.

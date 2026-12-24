@@ -8,11 +8,13 @@ import { NodeType } from '../../data/enums/node-type.enum.js';
 import { DriveLocksService } from '../../data/services/drive-locks.service.js';
 import { InsertNodeService } from '../../data/services/insert-node.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
+import { HiddenParentsService } from '../../permissions/services/hidden-parents.service.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import { Upload } from '../entities/upload.entity.js';
 import { createUploadNotFoundException } from '../utilities/create-upload-not-found-exception.utility.js';
 import { AssembleUploadService } from './assemble-upload.service.js';
 import { OpenUploadsService } from './open-uploads.service.js';
+import { ReplaceContentService } from './replace-content.service.js';
 
 @Injectable()
 export class CompleteUploadService {
@@ -22,29 +24,44 @@ export class CompleteUploadService {
     private readonly assembleUploadService: AssembleUploadService,
     private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
+    private readonly hiddenParentsService: HiddenParentsService,
     private readonly insertNodeService: InsertNodeService,
+    private readonly replaceContentService: ReplaceContentService,
     private readonly auditService: AuditService,
   ) {}
 
-  /** Returns the new file. A repeated request returns the same one. */
+  /** Returns the file. A repeated request returns the same one. */
   async complete(userId: string, uploadId: string): Promise<Node> {
     const upload = await this.openUploadsService.find(userId, uploadId);
 
-    if (!upload) {
-      return this.requireFile(this.dataSource.manager, userId, uploadId);
+    if (upload) {
+      await this.finish(upload);
     }
 
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      const file = await this.requireFile(manager, userId, uploadId);
+      await this.hiddenParentsService.hide(manager, userId, [file]);
+
+      return file;
+    });
+  }
+
+  private async finish(upload: Upload): Promise<void> {
     await this.assembleUploadService.assemble(upload);
 
-    return this.dataSource.transaction((manager) =>
-      this.createFile(manager, upload),
-    );
+    if (upload.replacedFileId) {
+      await this.replaceContentService.finish(upload, upload.replacedFileId);
+    } else {
+      await this.dataSource.transaction((manager) =>
+        this.createFile(manager, upload),
+      );
+    }
   }
 
   private async createFile(
     manager: EntityManager,
     upload: Upload,
-  ): Promise<Node> {
+  ): Promise<void> {
     await this.lockDrive(manager, upload);
 
     // Whoever deletes the row decides what happens to the upload. The file
@@ -55,7 +72,7 @@ export class CompleteUploadService {
     });
 
     if (affected === 0) {
-      return this.requireFile(manager, upload.userId, upload.id);
+      return;
     }
 
     // The user may have lost access since the upload started.
@@ -85,8 +102,6 @@ export class CompleteUploadService {
       actorId: upload.userId,
       nodeIds: [file.id],
     });
-
-    return file;
   }
 
   private async lockDrive(
@@ -100,17 +115,24 @@ export class CompleteUploadService {
     }
   }
 
+  /** The upload may be complete already, as a new file or as new content. */
   private async requireFile(
     manager: EntityManager,
     userId: string,
     uploadId: string,
   ): Promise<Node> {
-    const file = await manager.findOneBy(Node, {
-      fileId: uploadId,
-      ownerId: userId,
-    });
+    const file = await manager.findOneBy(Node, { fileId: uploadId });
 
-    if (!file) {
+    const isVisible =
+      file !== null &&
+      (await this.nodeAccessService.hasRoleOnAll(
+        manager,
+        userId,
+        [file.id],
+        NodeRole.Viewer,
+      ));
+
+    if (!isVisible) {
       throw createUploadNotFoundException();
     }
 

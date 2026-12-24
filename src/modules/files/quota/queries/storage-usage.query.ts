@@ -17,7 +17,7 @@ export class StorageUsageQuery {
               (
                 SELECT COALESCE(sum("sizeBytes"), 0)::bigint
                 FROM "uploads"
-                WHERE "userId" = $1
+                WHERE "payerId" = $1
               ) AS "reservedBytes"
        FROM "users"
        WHERE "id" = $1`,

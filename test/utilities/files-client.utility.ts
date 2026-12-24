@@ -88,6 +88,18 @@ export class FilesClient {
     return response.body as UploadResponseDto;
   }
 
+  async startReplacement(
+    { id, fileId }: NodeResponseDto,
+    sizeBytes: number,
+  ): Promise<UploadResponseDto> {
+    const response = await this.post(`/nodes/${id}/content`, {
+      fileId,
+      sizeBytes,
+    }).expect(201);
+
+    return response.body as UploadResponseDto;
+  }
+
   completeUpload(uploadId: string): Test {
     return this.post(`/uploads/${uploadId}/complete`, {});
   }

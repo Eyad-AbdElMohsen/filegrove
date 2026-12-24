@@ -15,6 +15,7 @@ import { CreateUploads1798117200000 } from './migrations/1798117200000-create-up
 import { AddFiles1798120800000 } from './migrations/1798120800000-add-files.migration.js';
 import { AddLinkAccess1798124400000 } from './migrations/1798124400000-add-link-access.migration.js';
 import { CreateShareLinks1798128000000 } from './migrations/1798128000000-create-share-links.migration.js';
+import { AddContentReplacement1798131600000 } from './migrations/1798131600000-add-content-replacement.migration.js';
 
 const CONNECT_TIMEOUT_MILLISECONDS = 10_000;
 
@@ -44,6 +45,7 @@ export function createDatabaseOptions(url: string): DataSourceOptions {
       AddFiles1798120800000,
       AddLinkAccess1798124400000,
       CreateShareLinks1798128000000,
+      AddContentReplacement1798131600000,
     ],
     migrationsTransactionMode: 'each',
     // Makes ids with gen_random_uuid(), which PostgreSQL has built in.

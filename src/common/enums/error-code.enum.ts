@@ -13,6 +13,7 @@ export enum ErrorCode {
   InvalidCursor = 'INVALID_CURSOR',
   NodeNotFound = 'NODE_NOT_FOUND',
   NotAFolder = 'NOT_A_FOLDER',
+  NotAFile = 'NOT_A_FILE',
   TooDeep = 'TOO_DEEP',
   MoveIntoItself = 'MOVE_INTO_ITSELF',
   DifferentDrives = 'DIFFERENT_DRIVES',

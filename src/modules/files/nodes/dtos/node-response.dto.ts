@@ -13,6 +13,9 @@ export class NodeResponseDto {
 
   name: string;
 
+  /** Names the content, so a new one means new content. Null for folders. */
+  fileId: string | null;
+
   /** Null for folders. */
   sizeBytes: number | null;
 
@@ -33,6 +36,7 @@ export class NodeResponseDto {
       ownerId: node.ownerId,
       type: node.type,
       name: node.name,
+      fileId: node.fileId,
       sizeBytes: node.sizeBytes,
       mimeType: node.mimeType,
       trashedAt: node.trashedAt,
