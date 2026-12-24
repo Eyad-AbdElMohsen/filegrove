@@ -48,7 +48,7 @@ browser ── own session ──> app backend ── X-API-Key ──> core
 
 ## Step 1: Run core
 
-Filegrove is not published yet. There is no public Docker image and no npm package, so `docker pull` and `npm install @filegrove/react` do not work. The developer needs the repository `filegrove` on their computer. Core is in its folder `core`, and the React component in `ui`.
+Filegrove is not published yet. There is no public Docker image and no npm package, so `docker pull` and `npm install @filegrove/react` do not work. The developer needs the repository `filegrove` on their computer. Core is in its folder `core` and needs Docker. The drive for browsers is in `ui`, and building it needs Node.js 24.
 
 In the folder `core`, with the port of the app's **frontend** as `DEMO_PORT`:
 
@@ -720,7 +720,7 @@ interface AuditEvent {
 - Names have up to 255 characters. A taken name becomes `name (1)`, so use the name in the answer.
 - Folders can be 31 levels deep.
 - An upload lasts 7 days, and its URLs one hour. Send each part with exactly its `sizeBytes`.
-- `requestId` is a UUID of your choice, new for each upload. If starting an upload gets no answer, send the same body again: it returns the same upload with fresh URLs, and takes no space twice. A complete or cancelled upload forgets its `requestId`. A repeat checks the role again, so a user who lost it cannot learn the upload this way: `GET /v1/uploads` still lists it for cancelling.
+- `requestId` is a UUID of your choice, new for each upload. If starting an upload gets no answer, send the same body again: it returns the same upload with fresh URLs, and takes no space twice. A complete or cancelled upload forgets its `requestId`. A repeat fails when the user has lost their role on the folder or file. `GET /v1/uploads` still lists the upload, so they can cancel it.
 - `inline` works for PDF, plain text, audio, video, and AVIF, BMP, GIF, JPEG, PNG and WebP images.
 - A zip holds up to 5,000 items and lasts 24 hours. A user can have 3 zips in progress.
 - A share link password has 4 to 128 characters.
