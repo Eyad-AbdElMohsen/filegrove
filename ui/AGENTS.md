@@ -97,6 +97,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Query keys come from one constant per feature, and hooks are the only place that uses them.
 - State stays in the component that needs it. Context is for what the whole drive shares. There is no store library.
 - Only stars change on screen before core answers. Everything else waits.
+- Send changes of items through `useNodeChange`, which does the next rule for you. Only stars have a hook of their own.
 - After a change, invalidate every list it may touch. A list too many is better than old data.
 - Requests go through the client in `api/services`. It adds the token, replaces an expired one once, and throws `FilegroveApiError`.
 - Core decides what is allowed. The UI hides actions that would always fail, through one function, and explains the refusals that remain. For items that function is `getNodeActions`.

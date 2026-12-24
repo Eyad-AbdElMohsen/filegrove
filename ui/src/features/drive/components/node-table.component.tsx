@@ -17,7 +17,9 @@ import { Checkbox } from '../../../common/components/checkbox.component.js';
 import { useElementWidth } from '../../../common/hooks/use-element-width.hook.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { NodeTableLayout } from '../layouts/node-table.layout.js';
+import { useRowDrag } from '../hooks/use-row-drag.hook.js';
 import type { NodeAction } from '../types/node-action.type.js';
+import type { NodeDrag } from '../types/node-drag.type.js';
 import { getNodeColumns } from '../utilities/get-node-columns.utility.js';
 import { NodeRow } from './node-row.component.js';
 import styles from './node-table.module.css';
@@ -51,6 +53,7 @@ const COLUMN_WIDTHS = {
  */
 export function NodeTable({
   canLoadMore,
+  drag,
   emptyText,
   isLoadingMore,
   nodes,
@@ -61,10 +64,14 @@ export function NodeTable({
   userId,
 }: {
   canLoadMore: boolean;
+  drag: NodeDrag;
   emptyText: string;
   isLoadingMore: boolean;
   nodes: Schemas['NodeViewResponseDto'][];
-  onAction: (action: NodeAction, node: Schemas['NodeViewResponseDto']) => void;
+  onAction: (
+    action: NodeAction,
+    nodes: Schemas['NodeViewResponseDto'][],
+  ) => void;
   onLoadMore: () => void;
   onSelect: (selection: Selection) => void;
   selectedIds: ReadonlySet<Key>;
@@ -74,11 +81,16 @@ export function NodeTable({
   const { ref, width } = useElementWidth<HTMLDivElement>();
   const columns = getNodeColumns(width ?? 0);
   const [isTouch, setIsTouch] = useState(false);
+  // On a touch screen, a long press starts a selection and not a drag.
+  const dragAndDropHooks = useRowDrag(nodes, drag, isTouch);
 
   return (
     <div
       className={styles.tableArea}
-      onKeyDownCapture={scrollToFocusedRow}
+      onKeyDownCapture={(event) => {
+        setIsTouch(false);
+        scrollToFocusedRow(event);
+      }}
       onPointerDownCapture={({ pointerType }) => {
         setIsTouch(pointerType === 'touch');
       }}
@@ -91,6 +103,7 @@ export function NodeTable({
         <Table
           aria-label={messages.itemsLabel}
           className={styles.table}
+          dragAndDropHooks={dragAndDropHooks}
           onSelectionChange={onSelect}
           selectedKeys={selectedIds}
           // During a selection by touch, a tap adds or removes an item.

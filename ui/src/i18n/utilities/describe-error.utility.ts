@@ -1,27 +1,25 @@
 import { FilegroveApiError } from '../../api/errors/filegrove-api.error.js';
-import type { Messages } from '../types/messages.type.js';
+import type { FailureCode } from '../../api/types/api-client.type.js';
+import type { ErrorMessageKey, Messages } from '../types/messages.type.js';
+
+const MESSAGE_KEYS: Partial<Record<FailureCode, ErrorMessageKey>> = {
+  NETWORK_FAILED: 'networkFailed',
+  NODE_NOT_FOUND: 'notFound',
+  TOKEN_FAILED: 'tokenFailed',
+  INVALID_USER_TOKEN: 'tokenFailed',
+  USER_SUSPENDED: 'userSuspended',
+  INSUFFICIENT_ROLE: 'insufficientRole',
+  MOVE_INTO_ITSELF: 'movedIntoItself',
+  DIFFERENT_DRIVES: 'differentDrives',
+  DIFFERENT_FOLDERS: 'differentFolders',
+  TOO_DEEP: 'tooDeep',
+  IN_TRASH: 'inTrash',
+};
 
 /** Finds the text a user sees for a failed request. */
 export function describeError(error: Error, messages: Messages): string {
-  if (!(error instanceof FilegroveApiError)) {
-    return messages.somethingFailed;
-  }
+  const key =
+    error instanceof FilegroveApiError ? MESSAGE_KEYS[error.code] : undefined;
 
-  switch (error.code) {
-    case 'NETWORK_FAILED':
-      return messages.networkFailed;
-
-    case 'NODE_NOT_FOUND':
-      return messages.notFound;
-
-    case 'TOKEN_FAILED':
-    case 'INVALID_USER_TOKEN':
-      return messages.tokenFailed;
-
-    case 'USER_SUSPENDED':
-      return messages.userSuspended;
-
-    default:
-      return messages.somethingFailed;
-  }
+  return messages[key ?? 'somethingFailed'];
 }

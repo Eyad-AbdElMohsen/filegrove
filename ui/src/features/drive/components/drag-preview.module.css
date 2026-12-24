@@ -1,0 +1,10 @@
+.preview {
+  background: var(--_accent);
+  border-radius: var(--_radius);
+  color: var(--_on-accent);
+  max-inline-size: 16rem;
+  overflow: hidden;
+  padding: 0.375rem 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

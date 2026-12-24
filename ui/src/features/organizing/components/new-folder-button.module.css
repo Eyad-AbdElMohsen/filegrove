@@ -1,0 +1,11 @@
+.content {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.icon {
+  block-size: 1rem;
+  flex: none;
+  inline-size: 1rem;
+}

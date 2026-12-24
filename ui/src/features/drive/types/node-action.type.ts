@@ -1,2 +1,16 @@
-/** What a user can do with an item. */
-export type NodeAction = 'open' | 'star' | 'unstar';
+import type { Schemas } from '../../../api/types/api-client.type.js';
+
+/** What a user can do with one or more items. */
+export type NodeAction =
+  'open' | 'star' | 'unstar' | 'rename' | 'move' | 'group';
+
+export interface NodeActionRule {
+  action: NodeAction;
+  isForMany: boolean;
+
+  /** Must be true for each of the items. */
+  isAllowed: (
+    node: Schemas['NodeViewResponseDto'],
+    nodes: Schemas['NodeViewResponseDto'][],
+  ) => boolean;
+}

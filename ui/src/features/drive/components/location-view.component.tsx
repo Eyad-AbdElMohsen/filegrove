@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import type { ReactElement } from 'react';
 import type { Schemas } from '../../../api/types/api-client.type.js';
 import { isAccessLost } from '../../../api/utilities/is-access-lost.utility.js';
@@ -5,27 +6,33 @@ import { ErrorState } from '../../../common/components/error-state.component.js'
 import { LoadingState } from '../../../common/components/loading-state.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import type { FilegroveLocation } from '../../../types/filegrove-location.type.js';
+import { NewFolderButton } from '../../organizing/components/new-folder-button.component.js';
+import { useMoveNodes } from '../../organizing/hooks/use-move-nodes.hook.js';
+import { useCanAddItems } from '../hooks/use-can-add-items.hook.js';
 import { useLocationNodes } from '../hooks/use-location-nodes.hook.js';
 import { useSelection } from '../hooks/use-selection.hook.js';
+import { useStarChange } from '../hooks/use-star-change.hook.js';
 import type { NodeAction } from '../types/node-action.type.js';
-import type { StarChange } from '../types/star-change.type.js';
+import type { OpenDialog } from '../types/open-dialog.type.js';
 import { getHomeSection } from '../utilities/get-home-section.utility.js';
 import { Breadcrumbs } from './breadcrumbs.component.js';
 import styles from './location-view.module.css';
+import { NodeDialog } from './node-dialog.component.js';
 import { NodeTable } from './node-table.component.js';
 import { SelectionBar } from './selection-bar.component.js';
 
 /** The items of a section or folder, or the results of a search. */
 export function LocationView({
   location,
-  onChangeStar,
+  onChange,
   onFocusTaken,
   onNavigate,
   takesFocus,
   userId,
 }: {
   location: FilegroveLocation;
-  onChangeStar: (change: StarChange) => void;
+  /** Gets each change that is sent from here, to explain it when it fails. */
+  onChange: (change: Promise<unknown>) => void;
   onFocusTaken: () => void;
   onNavigate: (location: FilegroveLocation) => void;
   takesFocus: boolean;
@@ -36,22 +43,51 @@ export function LocationView({
   const nodes = isAccessLost(list.error) ? undefined : list.data;
   const { select, selectedIds, selectedNodes } = useSelection(nodes ?? []);
 
+  const changeStar = useStarChange();
+  const moveNodes = useMoveNodes();
+  const canAddItems = useCanAddItems(location);
+  const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const drag = {
+    // Browsers change types to lower case.
+    dragType: `filegrove-${useId()}`.toLowerCase(),
+    moveNodes: (nodeIds: string[], destinationId: string | null) => {
+      onChange(moveNodes.mutateAsync({ nodeIds, destinationId }));
+    },
+  };
+
   function retry(): void {
     void (list.isFetchNextPageError ? list.fetchNextPage() : list.refetch());
   }
 
   function runAction(
     action: NodeAction,
-    node: Schemas['NodeViewResponseDto'],
+    actionNodes: Schemas['NodeViewResponseDto'][],
   ): void {
+    const [firstNode] = actionNodes;
+
+    if (!firstNode) {
+      return;
+    }
+
     switch (action) {
       case 'open':
-        onNavigate({ section: getHomeSection(node), folderId: node.id });
+        onNavigate({
+          section: getHomeSection(firstNode),
+          folderId: firstNode.id,
+        });
         break;
 
       case 'star':
       case 'unstar':
-        onChangeStar({ isStarred: action === 'star', nodeId: node.id });
+        onChange(
+          changeStar({ isStarred: action === 'star', nodeId: firstNode.id }),
+        );
+        break;
+
+      case 'rename':
+      case 'move':
+      case 'group':
+        setDialog({ action, nodes: actionNodes });
         break;
     }
   }
@@ -70,14 +106,19 @@ export function LocationView({
     <div className={styles.view}>
       <div className={styles.header}>
         <Breadcrumbs
+          drag={drag}
           location={location}
           onFocusTaken={onFocusTaken}
           onNavigate={onNavigate}
           takesFocus={takesFocus}
         />
+        {canAddItems && selectedNodes.length === 0 && (
+          <NewFolderButton parentId={location.folderId ?? null} />
+        )}
         {selectedNodes.length > 0 && (
           <SelectionBar
-            count={selectedNodes.length}
+            nodes={selectedNodes}
+            onAction={runAction}
             onClear={() => {
               select(new Set());
             }}
@@ -88,6 +129,7 @@ export function LocationView({
         <NodeTable
           // A refresh that is under way would be cancelled by the next page.
           canLoadMore={list.hasNextPage && !list.isFetching && !list.error}
+          drag={drag}
           emptyText={getEmptyText()}
           isLoadingMore={list.isFetchingNextPage}
           nodes={nodes}
@@ -96,6 +138,14 @@ export function LocationView({
           onSelect={select}
           selectedIds={selectedIds}
           userId={userId}
+        />
+      )}
+      {dialog && (
+        <NodeDialog
+          {...dialog}
+          onClose={() => {
+            setDialog(null);
+          }}
         />
       )}
       {list.error ? (

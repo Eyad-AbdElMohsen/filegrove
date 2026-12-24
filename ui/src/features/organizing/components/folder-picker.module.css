@@ -1,0 +1,30 @@
+.picker {
+  block-size: 16rem;
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  overflow: auto;
+  padding: 0.5rem;
+}
+
+.picker > ul {
+  list-style: none;
+}
+
+.folder {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  max-inline-size: 100%;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  color: var(--_text-muted);
+  padding: 2rem 1rem;
+  text-align: center;
+}

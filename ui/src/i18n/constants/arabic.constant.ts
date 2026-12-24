@@ -1,11 +1,25 @@
 import { countInArabic } from '../utilities/count-in-arabic.utility.js';
 import type { Messages } from '../types/messages.type.js';
 
+function countItems(count: number): string {
+  return countInArabic(count, {
+    one: 'عنصر واحد',
+    two: 'عنصرين',
+    few: 'عناصر',
+    many: 'عنصرًا',
+    other: 'عنصر',
+  });
+}
+
 export const ARABIC: Messages = {
   driveLabel: 'الملفات',
   loading: 'جارٍ التحميل…',
   retry: 'إعادة المحاولة',
   dismiss: 'إخفاء',
+  cancel: 'إلغاء',
+  create: 'إنشاء',
+  save: 'حفظ',
+  showMore: 'عرض المزيد',
   sectionsLabel: 'الأقسام',
   openSections: 'فتح الأقسام',
   myFiles: 'ملفاتي',
@@ -42,8 +56,12 @@ export const ARABIC: Messages = {
     open: 'فتح',
     star: 'إضافة نجمة',
     unstar: 'إزالة النجمة',
+    rename: 'إعادة التسمية',
+    move: 'نقل',
+    group: 'مجلد جديد بالعناصر المحددة',
   },
   actionsLabel: (name) => `إجراءات ${name}`,
+  itemCount: countItems,
   selectedCount: (count) =>
     countInArabic(count, {
       one: 'عنصر واحد محدد',
@@ -53,9 +71,24 @@ export const ARABIC: Messages = {
       other: 'عنصر محدد',
     }),
   clearSelection: 'إلغاء التحديد',
+  tooManySelected: (limit) => `حدد ${countItems(limit)} على الأكثر لتغييرها.`,
+  selectionActionsLabel: 'إجراءات العناصر المحددة',
+  newFolder: 'مجلد جديد',
+  nameNotAllowed:
+    'لا يمكن أن يحتوي الاسم على شرطة مائلة، أو أن يكون نقطة أو نقطتين فقط.',
+  groupTitle: (count) => `مجلد جديد يضم ${countItems(count)}`,
+  moveTitle: (count) => `نقل ${countItems(count)}`,
+  moveHere: 'نقل إلى هنا',
+  noFolders: 'لا توجد مجلدات هنا.',
   networkFailed: 'لا يوجد اتصال. تحقق من الشبكة ثم أعد المحاولة.',
   notFound: 'لم يعد هذا العنصر موجودًا، أو لم يعد لديك إذن للوصول إليه.',
   tokenFailed: 'تعذّر تسجيل دخولك. أعد تحميل الصفحة.',
   userSuspended: 'حسابك موقوف.',
+  insufficientRole: 'ليس لديك إذن للقيام بهذا هنا.',
+  movedIntoItself: 'لا يمكن نقل مجلد إلى داخله.',
+  differentDrives: 'لا يمكن نقل العناصر إلى ملفات شخص آخر.',
+  differentFolders: 'يجب أن تكون العناصر في المجلد نفسه.',
+  tooDeep: 'عدد المجلدات المتداخلة هنا كبير جدًا.',
+  inTrash: 'هذا العنصر في سلة المحذوفات. استعده أولًا.',
   somethingFailed: 'حدث خطأ. أعد المحاولة.',
 };

@@ -1,10 +1,18 @@
 import type { Messages } from '../types/messages.type.js';
 
+function countItems(count: number): string {
+  return `${count.toLocaleString('en')} ${count === 1 ? 'item' : 'items'}`;
+}
+
 export const ENGLISH: Messages = {
   driveLabel: 'Files',
   loading: 'Loading…',
   retry: 'Try again',
   dismiss: 'Dismiss',
+  cancel: 'Cancel',
+  create: 'Create',
+  save: 'Save',
+  showMore: 'Show more',
   sectionsLabel: 'Sections',
   openSections: 'Open sections',
   myFiles: 'My files',
@@ -41,13 +49,32 @@ export const ENGLISH: Messages = {
     open: 'Open',
     star: 'Add star',
     unstar: 'Remove star',
+    rename: 'Rename',
+    move: 'Move',
+    group: 'New folder with selection',
   },
   actionsLabel: (name) => `Actions for ${name}`,
+  itemCount: countItems,
   selectedCount: (count) => `${count.toLocaleString('en')} selected`,
   clearSelection: 'Clear selection',
+  tooManySelected: (limit) =>
+    `Select up to ${countItems(limit)} to change them.`,
+  selectionActionsLabel: 'Actions for the selection',
+  newFolder: 'New folder',
+  nameNotAllowed: 'A name cannot have a slash, or be only one or two dots.',
+  groupTitle: (count) => `New folder with ${countItems(count)}`,
+  moveTitle: (count) => `Move ${countItems(count)}`,
+  moveHere: 'Move here',
+  noFolders: 'There are no folders here.',
   networkFailed: 'No connection. Check your network and try again.',
   notFound: 'This item is gone, or you no longer have access to it.',
   tokenFailed: 'You could not be signed in. Reload the page.',
   userSuspended: 'Your account is suspended.',
+  insufficientRole: 'You are not allowed to do this here.',
+  movedIntoItself: 'A folder cannot be moved into itself.',
+  differentDrives: 'Items cannot be moved to the drive of someone else.',
+  differentFolders: 'The items must be in the same folder.',
+  tooDeep: 'There are too many folders inside each other here.',
+  inTrash: 'This is in the trash. Restore it first.',
   somethingFailed: 'Something went wrong. Try again.',
 };

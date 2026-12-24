@@ -5,15 +5,20 @@ import { Button } from '../../../common/components/button.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import type { FilegroveLocation } from '../../../types/filegrove-location.type.js';
 import { useNodeDetails } from '../hooks/use-node-details.hook.js';
+import type { NodeDrag } from '../types/node-drag.type.js';
+import { BreadcrumbLink } from './breadcrumb-link.component.js';
 import styles from './breadcrumbs.module.css';
 
 /** The way from the section to the open folder, or the title of a search. */
 export function Breadcrumbs({
+  drag,
   location: { folderId, search, section },
   onFocusTaken,
   onNavigate,
   takesFocus,
 }: {
+  /** Leave it out where nothing can be dropped. */
+  drag?: NodeDrag;
   location: FilegroveLocation;
   onFocusTaken: () => void;
   onNavigate: (location: FilegroveLocation) => void;
@@ -49,14 +54,17 @@ export function Breadcrumbs({
       <ol className={styles.path}>
         {links.map(({ id, name }) => (
           <li className={styles.step} key={id ?? section}>
-            <Button
-              isQuiet
+            <BreadcrumbLink
+              // Only the top of the own drive is a place for items.
+              drag={
+                id !== undefined || section === 'myFiles' ? drag : undefined
+              }
+              folderId={id ?? null}
+              name={name}
               onPress={() => {
                 onNavigate({ section, folderId: id });
               }}
-            >
-              <bdi className={styles.name}>{name}</bdi>
-            </Button>
+            />
             <ChevronRight className={styles.separator} />
           </li>
         ))}

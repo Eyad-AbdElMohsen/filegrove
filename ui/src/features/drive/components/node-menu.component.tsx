@@ -1,4 +1,12 @@
-import { EllipsisVertical, FolderOpen, Star, StarOff } from 'lucide-react';
+import {
+  EllipsisVertical,
+  FolderOpen,
+  FolderPlus,
+  Move,
+  Pencil,
+  Star,
+  StarOff,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
@@ -14,19 +22,27 @@ const ACTION_ICONS: Record<NodeAction, LucideIcon> = {
   open: FolderOpen,
   star: Star,
   unstar: StarOff,
+  rename: Pencil,
+  move: Move,
+  group: FolderPlus,
 };
 
-/** What the user can do with one item. Shows nothing when that is nothing. */
+/** What the user can do with the items. Shows nothing when that is nothing. */
 export function NodeMenu({
-  node,
+  label,
+  nodes,
   onAction,
 }: {
-  node: Schemas['NodeViewResponseDto'];
-  onAction: (action: NodeAction, node: Schemas['NodeViewResponseDto']) => void;
+  label: string;
+  nodes: Schemas['NodeViewResponseDto'][];
+  onAction: (
+    action: NodeAction,
+    nodes: Schemas['NodeViewResponseDto'][],
+  ) => void;
 }): ReactElement | null {
   const { messages } = useFilegrove();
-  const actions = getNodeActions(node);
-  const isStarChanging = useIsStarChanging(node.id);
+  const actions = getNodeActions(nodes);
+  const isStarChanging = useIsStarChanging(nodes);
 
   if (actions.length === 0) {
     return null;
@@ -34,10 +50,7 @@ export function NodeMenu({
 
   return (
     <MenuTrigger>
-      <IconButton
-        icon={EllipsisVertical}
-        label={messages.actionsLabel(node.name)}
-      />
+      <IconButton icon={EllipsisVertical} label={label} />
       <Popover className={styles.popover} placement="bottom end">
         <Menu className={styles.menu}>
           {actions.map((action) => {
@@ -46,10 +59,12 @@ export function NodeMenu({
             return (
               <MenuItem
                 className={styles.item}
-                isDisabled={action !== 'open' && isStarChanging}
+                isDisabled={
+                  (action === 'star' || action === 'unstar') && isStarChanging
+                }
                 key={action}
                 onAction={() => {
-                  onAction(action, node);
+                  onAction(action, nodes);
                 }}
                 textValue={messages.actions[action]}
               >

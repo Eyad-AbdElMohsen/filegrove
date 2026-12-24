@@ -5,34 +5,57 @@ import {
 } from '../../../../test/mocks/create-node.js';
 import { getNodeActions } from './get-node-actions.utility.js';
 
+const VIEWER = { role: 'viewer', ownRole: 'viewer', canMove: false } as const;
+
 describe('getNodeActions', () => {
   it.each([
-    ['a folder', createFolder(), ['open', 'star']],
-    ['a starred folder', createFolder({ isStarred: true }), ['open', 'unstar']],
-    ['a file', createFile(), ['star']],
+    ['a folder', createFolder(), ['open', 'star', 'rename', 'move', 'group']],
+    ['a file', createFile(), ['star', 'rename', 'move', 'group']],
     [
-      'a file of others',
-      createFile({ role: 'viewer', ownRole: 'viewer' }),
-      ['star'],
+      'a starred file',
+      createFile({ isStarred: true }),
+      ['unstar', 'rename', 'move', 'group'],
+    ],
+    ['a file to view', createFile(VIEWER), ['star']],
+    [
+      'a folder to edit by link',
+      createFolder({ role: 'editor', ownRole: null, canMove: false }),
+      ['open', 'rename'],
     ],
     [
-      'a folder open by link',
-      createFolder({ role: 'editor', ownRole: null }),
+      'an own file in a hidden folder of others',
+      createFile({ isInOwnDrive: false }),
+      ['star', 'rename', 'move'],
+    ],
+    [
+      'an own folder in trash',
+      createFolder({ isInTrash: true, canMove: false }),
       ['open'],
     ],
-    ['an own folder in trash', createFolder({ isInTrash: true }), ['open']],
     [
-      'a folder of others in trash',
-      createFolder({ isInTrash: true, role: 'editor', ownRole: 'editor' }),
+      'a starred file in trash',
+      createFile({ isInTrash: true, isStarred: true, canMove: false }),
       [],
     ],
-    ['a file in trash', createFile({ isInTrash: true }), []],
-    [
-      'a starred file without a role',
-      createFile({ role: 'viewer', ownRole: null, isStarred: true }),
-      ['unstar'],
-    ],
   ])('allows for %s what core allows', (_, node, actions) => {
-    expect(getNodeActions(node)).toEqual(actions);
+    expect(getNodeActions([node])).toEqual(actions);
+  });
+
+  it.each([
+    ['one folder', [createFile(), createFolder()], ['move', 'group']],
+    [
+      'different folders',
+      [createFile({ parentId: 'a' }), createFile({ parentId: 'b' })],
+      ['move'],
+    ],
+    [
+      'different drives',
+      [createFile(), createFile({ isInOwnDrive: false })],
+      [],
+    ],
+    ['too many files', Array.from({ length: 1001 }, () => createFile()), []],
+    ['a file that must stay', [createFile(), createFile(VIEWER)], []],
+  ])('finds what works for many items: %s', (_, nodes, actions) => {
+    expect(getNodeActions(nodes)).toEqual(actions);
   });
 });

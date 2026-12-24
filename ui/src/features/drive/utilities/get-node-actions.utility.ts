@@ -1,27 +1,64 @@
 import type { Schemas } from '../../../api/types/api-client.type.js';
-import type { NodeAction } from '../types/node-action.type.js';
+import { MAX_ITEMS_PER_CHANGE } from '../constants/max-items-per-change.constant.js';
+import type { NodeAction, NodeActionRule } from '../types/node-action.type.js';
+
+/** In the order of the menu. They leave out what core would always refuse. */
+const RULES: NodeActionRule[] = [
+  {
+    action: 'open',
+    isForMany: false,
+    isAllowed: ({ isInTrash, role, type }) =>
+      type === 'folder' && (!isInTrash || role === 'owner'),
+  },
+  {
+    // Whoever has only the link cannot star.
+    action: 'star',
+    isForMany: false,
+    isAllowed: ({ isInTrash, isStarred, ownRole }) =>
+      !isInTrash && !isStarred && ownRole !== null,
+  },
+  {
+    action: 'unstar',
+    isForMany: false,
+    isAllowed: ({ isInTrash, isStarred }) => !isInTrash && isStarred,
+  },
+  {
+    action: 'rename',
+    isForMany: false,
+    isAllowed: ({ isInTrash, role }) => !isInTrash && role !== 'viewer',
+  },
+  {
+    action: 'move',
+    isForMany: true,
+    // Items cannot leave their drive, so two drives have no place in common.
+    isAllowed: ({ canMove, isInOwnDrive }, [firstNode]) =>
+      canMove && isInOwnDrive === firstNode?.isInOwnDrive,
+  },
+  {
+    // The new folder goes where the items are, so that must be one known place.
+    action: 'group',
+    isForMany: true,
+    isAllowed: ({ canMove, isInOwnDrive, parentId }, [firstNode]) =>
+      canMove &&
+      (isInOwnDrive || parentId !== null) &&
+      parentId === firstNode?.parentId,
+  },
+];
 
 /**
- * The actions to show for an item, in the order of the menu. This is the only
- * place that compares roles. It leaves out what core would always refuse.
+ * The actions to show for one or more items. This is the only place that
+ * compares the roles of items.
  */
-export function getNodeActions({
-  isInTrash,
-  isStarred,
-  ownRole,
-  role,
-  type,
-}: Schemas['NodeViewResponseDto']): NodeAction[] {
-  const actions: NodeAction[] = [];
-
-  if (type === 'folder' && (!isInTrash || role === 'owner')) {
-    actions.push('open');
+export function getNodeActions(
+  nodes: Schemas['NodeViewResponseDto'][],
+): NodeAction[] {
+  if (nodes.length > MAX_ITEMS_PER_CHANGE) {
+    return [];
   }
 
-  // A star needs a role of your own, but you can always take it away.
-  if (!isInTrash && (isStarred || ownRole !== null)) {
-    actions.push(isStarred ? 'unstar' : 'star');
-  }
-
-  return actions;
+  return RULES.filter(
+    ({ isAllowed, isForMany }) =>
+      (isForMany || nodes.length === 1) &&
+      nodes.every((node) => isAllowed(node, nodes)),
+  ).map(({ action }) => action);
 }

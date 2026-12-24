@@ -182,7 +182,7 @@ describe('Drive', () => {
   it('shows only the actions that an item allows', async () => {
     mockSections({
       myFiles: [createFolder({ name: 'Work' })],
-      trash: [createFile({ name: 'old.pdf', isInTrash: true })],
+      trash: [createFile({ name: 'old.pdf', isInTrash: true, canMove: false })],
     });
     renderDrive();
 
@@ -191,6 +191,9 @@ describe('Drive', () => {
     expect(items.map(({ textContent }) => textContent)).toEqual([
       'Open',
       'Add star',
+      'Rename',
+      'Move',
+      'New folder with selection',
     ]);
     await userEvent.keyboard('{Escape}');
 

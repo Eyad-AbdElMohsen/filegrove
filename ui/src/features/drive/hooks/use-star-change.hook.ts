@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { InfiniteData, QueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
 import type { Schemas } from '../../../api/types/api-client.type.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { DRIVE_QUERY_KEYS } from '../constants/drive-query-keys.constant.js';
@@ -8,14 +7,9 @@ import { STAR_CHANGE_KEY } from '../constants/star-change-key.constant.js';
 import type { StarChange } from '../types/star-change.type.js';
 
 /** Adds or removes a star. The screen shows it before core has answered. */
-export function useStarChange(): {
-  changeStar: (change: StarChange) => Promise<void>;
-  dismissError: () => void;
-  error: Error | null;
-} {
+export function useStarChange(): (change: StarChange) => Promise<void> {
   const { api } = useFilegrove();
   const queryClient = useQueryClient();
-  const [error, setError] = useState<Error | null>(null);
 
   const { mutateAsync } = useMutation({
     mutationKey: STAR_CHANGE_KEY,
@@ -36,27 +30,17 @@ export function useStarChange(): {
     },
   });
 
-  async function changeStar(change: StarChange): Promise<void> {
-    setError(null);
-
+  return async (change) => {
     try {
       await mutateAsync(change);
-    } catch (newError) {
-      setError(newError as Error);
+    } finally {
+      // Loading before the last change is saved would bring back an old star.
+      if (queryClient.isMutating({ mutationKey: STAR_CHANGE_KEY }) === 0) {
+        void queryClient.invalidateQueries({
+          queryKey: DRIVE_QUERY_KEYS.nodes,
+        });
+      }
     }
-
-    // Loading before the last change is saved would bring back an old star.
-    if (queryClient.isMutating({ mutationKey: STAR_CHANGE_KEY }) === 0) {
-      await queryClient.invalidateQueries({ queryKey: DRIVE_QUERY_KEYS.nodes });
-    }
-  }
-
-  return {
-    changeStar,
-    dismissError: () => {
-      setError(null);
-    },
-    error,
   };
 }
 

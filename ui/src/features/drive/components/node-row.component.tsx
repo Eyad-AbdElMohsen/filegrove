@@ -1,7 +1,9 @@
+import { GripVertical } from 'lucide-react';
 import type { ReactElement } from 'react';
-import { Cell, Row } from 'react-aria-components';
+import { Button, Cell, Row } from 'react-aria-components';
 import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Checkbox } from '../../../common/components/checkbox.component.js';
+import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import type { NodeAction } from '../types/node-action.type.js';
 import type { NodeColumn } from '../types/node-column.type.js';
 import { getNodeActions } from '../utilities/get-node-actions.utility.js';
@@ -18,17 +20,22 @@ export function NodeRow({
 }: {
   columns: NodeColumn[];
   node: Schemas['NodeViewResponseDto'];
-  onAction: (action: NodeAction, node: Schemas['NodeViewResponseDto']) => void;
+  onAction: (
+    action: NodeAction,
+    nodes: Schemas['NodeViewResponseDto'][],
+  ) => void;
   userId: string;
 }): ReactElement {
+  const { messages } = useFilegrove();
+
   return (
     <Row
       className={styles.row}
       id={node.id}
       onAction={
-        getNodeActions(node).includes('open')
+        getNodeActions([node]).includes('open')
           ? () => {
-              onAction('open', node);
+              onAction('open', [node]);
             }
           : undefined
       }
@@ -47,7 +54,15 @@ export function NodeRow({
         </Cell>
       ))}
       <Cell className={styles.menuCell}>
-        <NodeMenu node={node} onAction={onAction} />
+        {/* The mouse can drag the whole row. This is for the keyboard. */}
+        <Button className={styles.dragHandle} slot="drag">
+          <GripVertical />
+        </Button>
+        <NodeMenu
+          label={messages.actionsLabel(node.name)}
+          nodes={[node]}
+          onAction={onAction}
+        />
       </Cell>
     </Row>
   );

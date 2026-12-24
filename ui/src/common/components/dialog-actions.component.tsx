@@ -1,0 +1,49 @@
+import type { ReactElement } from 'react';
+import { describeError } from '../../i18n/utilities/describe-error.utility.js';
+import { useFilegrove } from '../hooks/use-filegrove.hook.js';
+import { Button } from './button.component.js';
+import styles from './dialog-actions.module.css';
+
+/** The end of a dialog: what went wrong, and the buttons. */
+export function DialogActions({
+  error,
+  isConfirmDisabled,
+  isPending,
+  label,
+  onCancel,
+  onConfirm,
+}: {
+  error: Error | null;
+  isConfirmDisabled: boolean;
+  isPending: boolean;
+  label: string;
+  onCancel: () => void;
+  /** Leave it out inside a form, which the button then submits. */
+  onConfirm?: () => void;
+}): ReactElement {
+  const { messages } = useFilegrove();
+
+  return (
+    <>
+      {error && (
+        <p className={styles.error} role="alert">
+          {describeError(error, messages)}
+        </p>
+      )}
+      <div className={styles.actions}>
+        <Button isDisabled={isPending} onPress={onCancel}>
+          {messages.cancel}
+        </Button>
+        <Button
+          isDisabled={isConfirmDisabled}
+          isPending={isPending}
+          isPrimary
+          onPress={onConfirm}
+          type={onConfirm ? 'button' : 'submit'}
+        >
+          {label}
+        </Button>
+      </div>
+    </>
+  );
+}

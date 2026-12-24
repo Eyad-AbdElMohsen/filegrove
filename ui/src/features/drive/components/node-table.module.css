@@ -34,6 +34,32 @@
 
 .menuCell {
   padding-inline: 0.375rem;
+  position: relative;
+}
+
+/* Only the keyboard needs it, so it takes no room. */
+.dragHandle {
+  border-radius: calc(var(--_radius) / 2);
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  opacity: 0;
+  outline: none;
+  pointer-events: none;
+  position: absolute;
+  transform: translateY(-50%);
+}
+
+.dragHandle > svg {
+  block-size: 1rem;
+  display: block;
+  inline-size: 0.75rem;
+}
+
+.dragHandle[data-focus-visible] {
+  background: var(--_surface);
+  opacity: 1;
+  outline: 2px solid var(--_accent);
+  z-index: 1;
 }
 
 .column {
@@ -55,6 +81,16 @@
 
 .row[data-selected] {
   background: var(--_selected);
+}
+
+.row[data-dragging] {
+  opacity: 0.5;
+}
+
+.row[data-drop-target] {
+  background: var(--_selected);
+  outline: 2px solid var(--_accent);
+  outline-offset: -2px;
 }
 
 .column[data-focus-visible],

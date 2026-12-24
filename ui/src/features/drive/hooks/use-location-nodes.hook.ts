@@ -57,13 +57,21 @@ function createRequest(
   if (folderId) {
     return {
       queryKey: DRIVE_QUERY_KEYS.folderNodes(folderId),
-      loadPage: async (cursor, signal) =>
-        getData(
+      loadPage: async (cursor, signal) => {
+        const page = getData(
           await api.GET('/v1/nodes/{nodeId}/children', {
             params: { path: { nodeId: folderId }, query: { cursor } },
             signal,
           }),
-        ),
+        );
+
+        // Core hides the folder from whoever has only its link, but here it is
+        // open, and moving and grouping need it.
+        return {
+          ...page,
+          items: page.items.map((node) => ({ ...node, parentId: folderId })),
+        };
+      },
     };
   }
 

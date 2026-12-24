@@ -12,7 +12,6 @@ import type {
 import type { FilegroveProps } from '../../../types/filegrove-props.type.js';
 import { useCurrentUser } from '../hooks/use-current-user.hook.js';
 import { useLocation } from '../hooks/use-location.hook.js';
-import { useStarChange } from '../hooks/use-star-change.hook.js';
 import { getPlace } from '../utilities/get-place.utility.js';
 import styles from './drive.module.css';
 import { LocationView } from './location-view.component.js';
@@ -27,7 +26,7 @@ export function Drive({
   const { messages } = useFilegrove();
   const { data: user, error, refetch } = useCurrentUser();
   const { location, navigate } = useLocation(appLocation, onLocationChange);
-  const { changeStar, dismissError, error: starError } = useStarChange();
+  const [changeError, setChangeError] = useState<Error | null>(null);
   const [focusedPlace, setFocusedPlace] = useState<string | null>(null);
   const place = getPlace(location);
   const currentSection = location.search ? null : location.section;
@@ -45,6 +44,12 @@ export function Drive({
   function navigateFromInside(newLocation: FilegroveLocation): void {
     setFocusedPlace(getPlace(newLocation));
     navigate(newLocation);
+  }
+
+  /** The place can close before core answers, so failures are shown here. */
+  function followChange(change: Promise<unknown>): void {
+    setChangeError(null);
+    change.catch(setChangeError);
   }
 
   function openSection(section: Section): void {
@@ -74,13 +79,20 @@ export function Drive({
                 search={location.search}
               />
             </div>
-            {starError && <Notice error={starError} onDismiss={dismissError} />}
+            {changeError && (
+              <Notice
+                error={changeError}
+                onDismiss={() => {
+                  setChangeError(null);
+                }}
+              />
+            )}
             <LocationView
               // A new place starts without a selection.
               key={place}
               takesFocus={focusedPlace === place}
               location={location}
-              onChangeStar={(change) => void changeStar(change)}
+              onChange={followChange}
               onFocusTaken={() => {
                 setFocusedPlace(null);
               }}
