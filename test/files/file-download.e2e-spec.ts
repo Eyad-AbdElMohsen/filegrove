@@ -80,6 +80,24 @@ describe('File download', () => {
       .expect(400);
   });
 
+  it('shows text as UTF-8, and downloads it as it was uploaded', async () => {
+    const text = await uploadAs('text/plain');
+
+    async function getContentType(query: string): Promise<string | null> {
+      const response = await ali
+        .get(`/nodes/${text.id}/download${query}`)
+        .expect(200);
+      const file = await fetch((response.body as FileUrlResponseDto).url);
+
+      return file.headers.get('content-type');
+    }
+
+    expect(await getContentType('?disposition=inline')).toBe(
+      'text/plain; charset=utf-8',
+    );
+    expect(await getContentType('')).toBe('text/plain');
+  });
+
   it('needs a file, a role and no trash', async () => {
     await ali.get(`/nodes/${folder.id}/download`).expect(400);
 

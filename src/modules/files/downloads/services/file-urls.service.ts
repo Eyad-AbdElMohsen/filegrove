@@ -10,6 +10,8 @@ import { createNotAFileException } from '../../permissions/utilities/create-not-
 import {
   DOWNLOAD_URL_LIFETIME_SECONDS,
   PREVIEWABLE_MIME_TYPES,
+  TEXT_MIME_TYPE,
+  TEXT_PREVIEW_CONTENT_TYPE,
 } from '../constants/download.constant.js';
 import { Disposition } from '../enums/disposition.enum.js';
 import type { FileUrl } from '../types/file-url.type.js';
@@ -28,11 +30,12 @@ export class FileUrlsService {
       throw createNotAFileException();
     }
 
-    if (disposition === Disposition.Inline) {
-      this.assertPreviewable(mimeType);
-    }
+    const contentType =
+      disposition === Disposition.Inline
+        ? this.getPreviewContentType(mimeType)
+        : mimeType;
 
-    return this.sign(getFileKey(fileId), mimeType, name, disposition);
+    return this.sign(getFileKey(fileId), contentType, name, disposition);
   }
 
   createForZip(fileId: string, fileName: string): Promise<FileUrl> {
@@ -65,7 +68,7 @@ export class FileUrlsService {
     return { url, expiresAt };
   }
 
-  private assertPreviewable(mimeType: string): void {
+  private getPreviewContentType(mimeType: string): string {
     const isPreviewable = PREVIEWABLE_MIME_TYPES.some((pattern) =>
       matchesMimeType(mimeType, pattern),
     );
@@ -77,5 +80,9 @@ export class FileUrlsService {
         'Files of this type cannot be shown, only downloaded.',
       );
     }
+
+    return matchesMimeType(mimeType, TEXT_MIME_TYPE)
+      ? TEXT_PREVIEW_CONTENT_TYPE
+      : mimeType;
   }
 }

@@ -85,7 +85,7 @@ To replace the content of a file, call `POST /v1/nodes/:id/content` with the new
 
 ## Download files
 
-- **One file:** `GET /v1/nodes/:id/download` returns a URL that works for one hour without a token. Add `?disposition=inline` to show the file in the browser. That works for PDF, plain text, audio, video and the common image types. The others answer 400, because types such as HTML and SVG can hold scripts.
+- **One file:** `GET /v1/nodes/:id/download` returns a URL that works for one hour without a token. Add `?disposition=inline` to show the file in the browser, with text read as UTF-8. That works for PDF, plain text, audio, video and the common image types. The others answer 400, because types such as HTML and SVG can hold scripts.
 - **Folders, or several items:** `POST /v1/downloads` with `{ "nodeIds": [...] }` starts a zip in the background. Call `GET /v1/downloads/:id` until the status is `ready` or `failed`. When it is ready, open its `url`. A zip holds up to 5,000 items and is deleted after 24 hours.
 
 The zip is a copy, so its URL is refused when the user may no longer have what is inside: 404 when a chosen item is gone, and 409 when a file in it was changed or taken out. Start a new one then.
