@@ -16,7 +16,7 @@ The code must be simple, readable and well structured. When two solutions are bo
 - Never push, publish or create a remote repository without the owner's request. Any remote stays private until the owner says otherwise.
 - Code, comments, commits and docs are in English.
 - Update this file and `README.md` in the same change when a rule, command or folder changes.
-- Update `docs/filegrove-for-ai.md` in the same change when a route, field, error code or setting changes. AI assistants integrate Filegrove from that file alone, so it must match the code. Its React part follows `src/public.ts` of Filegrove UI.
+- Update `../docs/filegrove-for-ai.md` in the same change when a route, field, error code or setting changes. AI assistants integrate Filegrove from that file alone, so it must match the code. Its React part follows `src/public.ts` of Filegrove UI.
 
 ## Structure
 

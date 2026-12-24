@@ -26,7 +26,7 @@ The database user must own the database, because the migrations add the PostgreS
 
 ## Connect your app
 
-To let an AI assistant do this, paste [docs/filegrove-for-ai.md](docs/filegrove-for-ai.md) into it, or give it the file. It has every step, route and error, for the API and for the React component. To do it yourself:
+To let an AI assistant do this, paste [docs/filegrove-for-ai.md](../docs/filegrove-for-ai.md) into it, or give it the file. It has every step, route and error, for the API and for the React component. To do it yourself:
 
 1. Your backend creates or updates the user with the API key:
 
