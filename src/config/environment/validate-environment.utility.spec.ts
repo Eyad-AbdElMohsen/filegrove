@@ -8,6 +8,7 @@ const VALID_VARIABLES = {
   DATABASE_URL: 'postgresql://user:hidden-password@localhost:5432/app',
   API_KEY: SECRET,
   USER_TOKEN_SECRET: SECRET,
+  SHARE_LINK_SECRET: SECRET,
   STORAGE_BUCKET: 'files',
 };
 
@@ -49,11 +50,14 @@ describe('validateEnvironment', () => {
     ).toThrow(/PORT/);
   });
 
-  it.each(['API_KEY', 'USER_TOKEN_SECRET'])('rejects a short %s', (name) => {
-    expect(() =>
-      validateEnvironment({ ...VALID_VARIABLES, [name]: 'too-short' }),
-    ).toThrow(new RegExp(name));
-  });
+  it.each(['API_KEY', 'USER_TOKEN_SECRET', 'SHARE_LINK_SECRET'])(
+    'rejects a short %s',
+    (name) => {
+      expect(() =>
+        validateEnvironment({ ...VALID_VARIABLES, [name]: 'too-short' }),
+      ).toThrow(new RegExp(name));
+    },
+  );
 
   it('rejects an API key that an HTTP header would change', () => {
     expect(() =>

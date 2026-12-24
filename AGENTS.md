@@ -36,7 +36,7 @@ test/          tests that need the running app or a real database
 
 Create a folder only when it has a file to hold.
 
-`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages who has access, `files/trash` covers trash, removal and deletion, `files/uploads` takes new files and deletes unused bytes, `files/quota` limits and lists what a user stores, and `files/audit` records history.
+`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages roles and link access, `files/share-links` serves view-only links, `files/trash` covers trash, removal and deletion, `files/uploads` takes new files and deletes unused bytes, `files/quota` limits and lists what a user stores, and `files/audit` records history.
 
 | Layer      | Does                                                             | Never does                             |
 | ---------- | ---------------------------------------------------------------- | -------------------------------------- |
@@ -132,6 +132,9 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 
 - The project is ESM: relative imports end in `.js`, and `import.meta.dirname` replaces `__dirname`.
 - Tests run on Vitest, so mocks are `vi.fn()`.
+- Link access and share links are checked on every read: whoever turned them on must be active and still an editor by their own role. `SharersService` decides that. Nothing has to switch links off.
+- The id of a folder with link access is enough to open it, so never return a `parentId` to someone without a role of their own there. Use `HiddenParentsService`.
+- Managing how an item is shared uses `requireOwnRole`, so people who only have the link cannot do it.
 - Bytes are never deleted inside a request. The transaction that makes them useless adds a row to `storageDeletions`, and a job deletes them.
 - Used space is the sum of `nodes.sizeBytes` by owner plus open uploads. There is no counter to keep in sync. Take space only through `QuotaService`.
 - Every upload is multipart, also with one part, so its URLs stop working when it is complete and nobody can overwrite the file.

@@ -31,6 +31,13 @@ export const FRAMEWORK_ERRORS: ReadonlyMap<number, PublicError> = new Map([
     },
   ],
   [
+    HttpStatus.TOO_MANY_REQUESTS,
+    {
+      code: ErrorCode.TooManyRequests,
+      message: 'Too many attempts. Try again in a minute.',
+    },
+  ],
+  [
     HttpStatus.SERVICE_UNAVAILABLE,
     {
       code: ErrorCode.ServiceUnavailable,

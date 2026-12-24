@@ -25,10 +25,20 @@ export class FilesClient {
     ).send(body);
   }
 
-  rename(nodeId: string, name: string): Test {
+  patch(path: string, body: object): Test {
     return this.authorize(
-      request(this.app.getHttpServer()).patch(`/v1/nodes/${nodeId}`),
-    ).send({ name });
+      request(this.app.getHttpServer()).patch(`/v1${path}`),
+    ).send(body);
+  }
+
+  deletePath(path: string): Test {
+    return this.authorize(
+      request(this.app.getHttpServer()).delete(`/v1${path}`),
+    );
+  }
+
+  rename(nodeId: string, name: string): Test {
+    return this.patch(`/nodes/${nodeId}`, { name });
   }
 
   move(nodeIds: string[], destinationId: string | null): Test {
@@ -115,6 +125,20 @@ export class FilesClient {
         `/v1/nodes/${nodeId}/grants/${externalId}`,
       ),
     );
+  }
+
+  setLinkAccess(nodeId: string, role: string | null | undefined): Test {
+    return this.authorize(
+      request(this.app.getHttpServer()).put(`/v1/nodes/${nodeId}/link-access`),
+    ).send({ role });
+  }
+
+  /** The host app does this, with its API key. */
+  async suspend(): Promise<void> {
+    await request(this.app.getHttpServer())
+      .post(`/v1/users/${this.externalId}/suspend`)
+      .set('X-API-Key', TEST_API_KEY)
+      .expect(200);
   }
 
   async createFolder(

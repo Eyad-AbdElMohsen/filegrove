@@ -29,6 +29,7 @@ import { PlaceNodesService } from './services/place-nodes.service.js';
     DriveLocksService,
     FolderPageQuery,
     InsertNodeService,
+    NodeAncestorIdsQuery,
     NodeNamesService,
     PlaceNodesService,
   ],

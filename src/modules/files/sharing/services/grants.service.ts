@@ -34,7 +34,7 @@ export class GrantsService {
   ): Promise<NodeAccess | null> {
     return this.dataSource.transaction(async (manager) => {
       await this.driveLocksService.lockForNodes(manager, [nodeId]);
-      await this.nodeAccessService.requireNode(
+      await this.nodeAccessService.requireOwnRole(
         manager,
         actor.id,
         nodeId,
@@ -79,7 +79,7 @@ export class GrantsService {
 
     return this.dataSource.transaction(async (manager) => {
       await this.driveLocksService.lockForNodes(manager, [nodeId]);
-      await this.nodeAccessService.requireNode(
+      await this.nodeAccessService.requireOwnRole(
         manager,
         actor.id,
         nodeId,

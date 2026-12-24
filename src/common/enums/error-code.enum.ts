@@ -3,6 +3,7 @@ export enum ErrorCode {
   BadRequest = 'BAD_REQUEST',
   ValidationFailed = 'VALIDATION_FAILED',
   PayloadTooLarge = 'PAYLOAD_TOO_LARGE',
+  TooManyRequests = 'TOO_MANY_REQUESTS',
   NotFound = 'NOT_FOUND',
   ServiceUnavailable = 'SERVICE_UNAVAILABLE',
   InvalidApiKey = 'INVALID_API_KEY',
@@ -29,5 +30,9 @@ export enum ErrorCode {
   PartNotFound = 'PART_NOT_FOUND',
   UploadIncomplete = 'UPLOAD_INCOMPLETE',
   QuotaExceeded = 'QUOTA_EXCEEDED',
+  ShareLinkNotFound = 'SHARE_LINK_NOT_FOUND',
+  PasswordRequired = 'PASSWORD_REQUIRED',
+  WrongPassword = 'WRONG_PASSWORD',
+  InvalidVisitorToken = 'INVALID_VISITOR_TOKEN',
   InternalError = 'INTERNAL_ERROR',
 }

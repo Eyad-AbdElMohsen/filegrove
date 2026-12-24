@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { MAX_FILE_DEPTH } from '../../data/constants/node-limits.constant.js';
-import type { TimePosition } from '../types/time-position.type.js';
+import type { TimePosition } from '../../../../common/types/time-position.type.js';
 import type { TrashedNode } from '../types/trashed-node.type.js';
 
 @Injectable()
@@ -49,13 +49,7 @@ export class TrashPageQuery {
           OR ("inTrashSince", "id") < ($2, $3::uuid)
        ORDER BY "inTrashSince" DESC, "id" DESC
        LIMIT $4`,
-      [
-        userId,
-        after?.time ?? null,
-        after?.nodeId ?? null,
-        limit,
-        MAX_FILE_DEPTH,
-      ],
+      [userId, after?.time ?? null, after?.id ?? null, limit, MAX_FILE_DEPTH],
     );
   }
 }

@@ -61,6 +61,20 @@ export class EnvironmentConfig {
   @MinLength(SECRET_MIN_LENGTH)
   USER_TOKEN_SECRET: string;
 
+  /** Signs share links. Changing it breaks every link that exists. */
+  @IsString()
+  @MinLength(SECRET_MIN_LENGTH)
+  SHARE_LINK_SECRET: string;
+
+  /**
+   * How many proxies stand in front of the API. They tell us the address of
+   * the client, which limits password guessing. Zero when there is none.
+   */
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  TRUSTED_PROXY_COUNT = 0;
+
   /** Web origins that may call the API from a browser, separated by commas. */
   @Transform(({ value }: TransformFnParams) => splitList(value))
   @Matches(/^https?:\/\/[^/\s]+$/, {

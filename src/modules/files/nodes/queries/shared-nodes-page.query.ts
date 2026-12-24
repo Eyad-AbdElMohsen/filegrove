@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { MAX_FILE_DEPTH } from '../../data/constants/node-limits.constant.js';
 import type { SharedNode } from '../types/shared-node.type.js';
-import type { TimePosition } from '../types/time-position.type.js';
+import type { TimePosition } from '../../../../common/types/time-position.type.js';
 
 @Injectable()
 export class SharedNodesPageQuery {
@@ -40,13 +40,7 @@ export class SharedNodesPageQuery {
          )
        ORDER BY "nodeGrants"."createdAt" DESC, "nodeGrants"."nodeId" DESC
        LIMIT $4`,
-      [
-        userId,
-        after?.time ?? null,
-        after?.nodeId ?? null,
-        limit,
-        MAX_FILE_DEPTH,
-      ],
+      [userId, after?.time ?? null, after?.id ?? null, limit, MAX_FILE_DEPTH],
     );
   }
 }

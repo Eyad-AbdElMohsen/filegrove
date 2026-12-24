@@ -17,7 +17,7 @@ docker compose up --build
 
 If a port is taken, set `API_PORT`, `DATABASE_PORT` or `STORAGE_PORT`.
 
-`compose.yaml` is for local use. Its password, API key and token secret are public, so do not deploy it as it is.
+`compose.yaml` is for local use. Its password, API key and secrets are public, so do not deploy it as it is.
 
 ## Connect your app
 
@@ -41,6 +41,15 @@ If a port is taken, set `API_PORT`, `DATABASE_PORT` or `STORAGE_PORT`.
 2. Cut the file into parts and send each one with `PUT` to its URL. The bytes go straight to storage.
 3. For more than 100 parts, or when a URL has expired, call `POST /v1/uploads/:id/parts`.
 4. Call `POST /v1/uploads/:id/complete`. The file appears in its folder. You can repeat the call safely.
+
+## Share with a link
+
+There are two kinds. Your app builds the address of the page in both.
+
+- **Link access** opens an item to anyone who has its id. `PUT /v1/nodes/:id/link-access` with the role `viewer`, `editor` or `null`. People without an account read it at `/v1/public/nodes/:id`. Editing needs a user token.
+- **Share links** are view only and can have a password, an expiry date and downloads turned off. Create one with `POST /v1/nodes/:id/share-links` and put its token in your address. Your page sends the token to `POST /v1/public/share-links/open`, gets a visitor token for one hour, and reads `/v1/public/share-links/nodes/:id` with it.
+
+Both work only while the person who turned them on may still edit the item. If the API runs behind a proxy, set `TRUSTED_PROXY_COUNT`, so that password attempts are counted for each visitor and not for the proxy. Each API container counts on its own.
 
 ## Storage
 

@@ -56,6 +56,18 @@ export class UsersService {
     return manager.findBy(User, { id: In(ids) });
   }
 
+  async findActiveIds(
+    ids: string[],
+    manager: EntityManager,
+  ): Promise<Set<string>> {
+    const users = await manager.find(User, {
+      select: { id: true },
+      where: { id: In(ids), status: UserStatus.Active },
+    });
+
+    return new Set(users.map(({ id }) => id));
+  }
+
   private assertFound(user: User | null): User {
     if (!user) {
       throw new AppException(

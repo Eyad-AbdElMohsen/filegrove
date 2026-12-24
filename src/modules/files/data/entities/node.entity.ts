@@ -12,6 +12,7 @@ import {
 } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { User } from '../../../users/entities/user.entity.js';
+import type { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeType } from '../enums/node-type.enum.js';
 
 /** A file or a folder. */
@@ -46,6 +47,11 @@ import { NodeType } from '../enums/node-type.enum.js';
 @Check(
   'CHK_nodes_depth',
   `"depth" BETWEEN 1 AND CASE "type" WHEN 'folder' THEN 31 ELSE 32 END`,
+)
+@Check('CHK_nodes_linkAccess', `"linkAccess" IN ('viewer', 'editor')`)
+@Check(
+  'CHK_nodes_linkAccessSetById',
+  `num_nulls("linkAccess", "linkAccessSetById") IN (0, 2)`,
 )
 @Check('CHK_nodes_parentId', `"parentId" <> "id"`)
 export class Node {
@@ -104,6 +110,23 @@ export class Node {
    */
   @Column({ type: 'timestamptz', precision: 3, nullable: true })
   trashedAt: Date | null;
+
+  /**
+   * What anyone with the link may do here and in everything inside. Set only
+   * where someone turned it on. LinkAccessService decides if it still works.
+   */
+  @Column({ type: 'text', nullable: true })
+  linkAccess: NodeRole | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  linkAccessSetById: string | null;
+
+  @ManyToOne(() => User, { onDelete: 'RESTRICT' })
+  @JoinColumn({
+    name: 'linkAccessSetById',
+    foreignKeyConstraintName: 'FK_nodes_linkAccessSetById',
+  })
+  linkAccessSetBy: Relation<User> | null;
 
   /** Names the bytes in storage. Null for folders, like the next two. */
   @Column({ type: 'uuid', nullable: true })

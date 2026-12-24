@@ -4,7 +4,7 @@ import { NodeType } from '../../data/enums/node-type.enum.js';
 export class NodeResponseDto {
   id: string;
 
-  /** Null at the drive root. */
+  /** Null at the drive root, and when you may not see the folder. */
   parentId: string | null;
 
   ownerId: string;

@@ -29,7 +29,7 @@ export class ListMembersService {
   ): Promise<MemberPage> {
     // One snapshot, so the list cannot be newer than the permission check.
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
-      await this.nodeAccessService.requireNode(
+      await this.nodeAccessService.requireOwnRole(
         manager,
         userId,
         nodeId,

@@ -4,6 +4,7 @@ import { MAX_FILE_DEPTH } from '../../data/constants/node-limits.constant.js';
 import type { MemberPageRequest } from '../types/member-page-request.type.js';
 import type { NodeAccessFilter } from '../types/node-access-filter.type.js';
 import type { NodeAccess } from '../types/node-access.type.js';
+import type { Sharer } from '../types/sharer.type.js';
 
 // Walks up from all nodes together, so many nodes still cost one query.
 const ACCESS_SQL = `WITH RECURSIVE "ancestors" AS (
@@ -42,7 +43,12 @@ SELECT DISTINCT ON ("nodeId", "userId")
        "nodeId", "userId", "role", "sourceNodeId", "isFromOwnership",
        "nodeId" IN (SELECT "nodeId" FROM "trashed") AS "isInTrash"
 FROM "candidates"
-WHERE ($2::uuid IS NULL OR "userId" = $2)
+WHERE (
+    $2::uuid[] IS NULL
+    OR ("nodeId", "userId") IN (
+      SELECT * FROM unnest($1::uuid[], $2::uuid[])
+    )
+  )
   AND ($4::uuid IS NULL OR "userId" > $4)
   AND (
     "role" = 'owner'
@@ -66,7 +72,21 @@ export class NodeAccessQuery {
     nodeIds: string[],
     userId: string,
   ): Promise<NodeAccess[]> {
-    return this.execute(manager, { nodeIds, userId });
+    return this.execute(manager, {
+      nodeIds,
+      userIds: nodeIds.map(() => userId),
+    });
+  }
+
+  /** Returns the access of each sharer on their own node, where they have any. */
+  findForSharers(
+    manager: EntityManager,
+    sharers: Sharer[],
+  ): Promise<NodeAccess[]> {
+    return this.execute(manager, {
+      nodeIds: sharers.map(({ nodeId }) => nodeId),
+      userIds: sharers.map(({ userId }) => userId),
+    });
   }
 
   /** Returns everyone who can reach the node, sorted by user id. */
@@ -101,11 +121,11 @@ export class NodeAccessQuery {
 
   private execute(
     manager: EntityManager,
-    { nodeIds, userId, afterUserId, limit }: NodeAccessFilter,
+    { nodeIds, userIds, afterUserId, limit }: NodeAccessFilter,
   ): Promise<NodeAccess[]> {
     return manager.query<NodeAccess[]>(ACCESS_SQL, [
       nodeIds,
-      userId ?? null,
+      userIds ?? null,
       MAX_FILE_DEPTH,
       afterUserId ?? null,
       limit ?? null,

@@ -3,9 +3,8 @@ import { DataSource } from 'typeorm';
 import type { EntityManager } from 'typeorm';
 import type { PageQueryDto } from '../../../../common/dtos/page-query.dto.js';
 import type { Node } from '../../data/entities/node.entity.js';
-import { FolderPageQuery } from '../../data/queries/folder-page.query.js';
-import type { FolderPageRequest } from '../../data/types/folder-page-request.type.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
+import { HiddenParentsService } from '../../permissions/services/hidden-parents.service.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import type { VisibleNode } from '../../permissions/types/visible-node.type.js';
 import { createNodeNotFoundException } from '../../permissions/utilities/create-node-not-found-exception.utility.js';
@@ -15,8 +14,8 @@ import { SharedNodesPageQuery } from '../queries/shared-nodes-page.query.js';
 import { TrashPageQuery } from '../queries/trash-page.query.js';
 import type { NodePage } from '../types/node-page.type.js';
 import { createNodePage } from '../utilities/create-node-page.utility.js';
-import { decodeNodeCursor } from '../utilities/decode-node-cursor.utility.js';
-import { decodeTimeCursor } from '../utilities/decode-time-cursor.utility.js';
+import { decodeTimeCursor } from '../../../../common/utilities/decode-time-cursor.utility.js';
+import { FolderContentsService } from './folder-contents.service.js';
 
 /**
  * A read that checks a role and then loads data uses REPEATABLE READ, so both
@@ -26,15 +25,18 @@ import { decodeTimeCursor } from '../utilities/decode-time-cursor.utility.js';
 export class BrowseNodesService {
   constructor(
     private readonly dataSource: DataSource,
-    private readonly folderPageQuery: FolderPageQuery,
+    private readonly folderContentsService: FolderContentsService,
     private readonly sharedNodesPageQuery: SharedNodesPageQuery,
     private readonly trashPageQuery: TrashPageQuery,
     private readonly nodeAccessService: NodeAccessService,
+    private readonly hiddenParentsService: HiddenParentsService,
   ) {}
 
   getNode(userId: string, nodeId: string): Promise<Node> {
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
       const { node } = await this.requireVisibleNode(manager, userId, nodeId);
+
+      await this.hiddenParentsService.hide(manager, userId, [node]);
 
       return node;
     });
@@ -43,7 +45,7 @@ export class BrowseNodesService {
   listSection(userId: string, query: SectionQueryDto): Promise<NodePage> {
     switch (query.section) {
       case NodeSection.MyFiles:
-        return this.listContainer(
+        return this.folderContentsService.list(
           this.dataSource.manager,
           { containerId: userId },
           query,
@@ -74,7 +76,7 @@ export class BrowseNodesService {
       );
       this.nodeAccessService.assertFolder(node);
 
-      return this.listContainer(
+      return this.folderContentsService.list(
         manager,
         { containerId: node.id, ownerId: isInTrash ? userId : undefined },
         page,
@@ -101,35 +103,25 @@ export class BrowseNodesService {
     return visibleNode;
   }
 
-  private async listContainer(
-    manager: EntityManager,
-    container: Pick<FolderPageRequest, 'containerId' | 'ownerId'>,
-    { cursor, limit }: PageQueryDto,
-  ): Promise<NodePage> {
-    const rows = await this.folderPageQuery.execute(manager, {
-      ...container,
-      after: cursor ? decodeNodeCursor(cursor) : undefined,
-      limit: limit + 1,
-    });
-
-    return createNodePage(rows, limit, ({ type, name }) => [type, name]);
-  }
-
-  private async listSharedNodes(
+  private listSharedNodes(
     userId: string,
     { cursor, limit }: PageQueryDto,
   ): Promise<NodePage> {
-    const rows = await this.sharedNodesPageQuery.execute(
-      this.dataSource.manager,
-      userId,
-      cursor ? decodeTimeCursor(cursor) : undefined,
-      limit + 1,
-    );
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      const rows = await this.sharedNodesPageQuery.execute(
+        manager,
+        userId,
+        cursor ? decodeTimeCursor(cursor) : undefined,
+        limit + 1,
+      );
 
-    return createNodePage(rows, limit, ({ sharedAt, id }) => [
-      sharedAt.toISOString(),
-      id,
-    ]);
+      await this.hiddenParentsService.hide(manager, userId, rows);
+
+      return createNodePage(rows, limit, ({ sharedAt, id }) => [
+        sharedAt.toISOString(),
+        id,
+      ]);
+    });
   }
 
   private async listTrash(

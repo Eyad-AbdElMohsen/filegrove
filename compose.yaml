@@ -44,6 +44,7 @@ services:
       DATABASE_URL: postgresql://filegrove:filegrove@database:5432/filegrove
       API_KEY: local-only-api-key-never-use-in-production
       USER_TOKEN_SECRET: local-only-token-secret-never-use-in-production
+      SHARE_LINK_SECRET: local-only-link-secret-never-use-in-production
       STORAGE_ENDPOINT: http://storage:8333
       STORAGE_PUBLIC_ENDPOINT: http://localhost:${STORAGE_PORT:-8333}
       STORAGE_BUCKET: filegrove

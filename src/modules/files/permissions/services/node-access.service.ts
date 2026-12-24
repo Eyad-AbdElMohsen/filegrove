@@ -5,21 +5,26 @@ import { ErrorCode } from '../../../../common/enums/error-code.enum.js';
 import { AppException } from '../../../../common/exceptions/app.exception.js';
 import { Node } from '../../data/entities/node.entity.js';
 import { NodeType } from '../../data/enums/node-type.enum.js';
-import type { NodeRole } from '../enums/node-role.enum.js';
+import { NodeRole } from '../enums/node-role.enum.js';
 import { NodeAccessQuery } from '../queries/node-access.query.js';
-import type { NodeAccess } from '../types/node-access.type.js';
+import type { EffectiveAccess } from '../types/effective-access.type.js';
 import type { VisibleNode } from '../types/visible-node.type.js';
 import { createInsufficientRoleException } from '../utilities/create-insufficient-role-exception.utility.js';
 import { createNodeNotFoundException } from '../utilities/create-node-not-found-exception.utility.js';
 import { includesRole } from '../utilities/includes-role.utility.js';
+import { LinkAccessService } from './link-access.service.js';
 
 /**
  * Loads nodes only when the user has the required role. A node the user cannot
- * see is reported as missing, and a role that is too low as forbidden.
+ * see is reported as missing, and a role that is too low as forbidden. The role
+ * is the higher one of the user's own role and what the link of the node gives.
  */
 @Injectable()
 export class NodeAccessService {
-  constructor(private readonly nodeAccessQuery: NodeAccessQuery) {}
+  constructor(
+    private readonly nodeAccessQuery: NodeAccessQuery,
+    private readonly linkAccessService: LinkAccessService,
+  ) {}
 
   /**
    * Returns the nodes in the order of the ids, and tells which are in trash.
@@ -31,7 +36,12 @@ export class NodeAccessService {
     nodeIds: string[],
     requiredRole: NodeRole,
   ): Promise<VisibleNode[]> {
-    const accesses = await this.findAccesses(manager, userId, nodeIds);
+    const accesses = await this.findAccesses(
+      manager,
+      userId,
+      nodeIds,
+      requiredRole,
+    );
 
     for (const { role } of accesses.values()) {
       if (!includesRole(role, requiredRole)) {
@@ -116,6 +126,46 @@ export class NodeAccessService {
     return node;
   }
 
+  /**
+   * Checks the user's own role and ignores link access. Whoever has only the
+   * link cannot see or change how an item is shared.
+   */
+  async requireOwnRole(
+    manager: EntityManager,
+    userId: string,
+    nodeId: string,
+    requiredRole: NodeRole,
+  ): Promise<Node> {
+    const node = await this.requireNode(
+      manager,
+      userId,
+      nodeId,
+      NodeRole.Viewer,
+    );
+
+    if (!(await this.hasOwnRole(manager, userId, nodeId, requiredRole))) {
+      throw createInsufficientRoleException();
+    }
+
+    return node;
+  }
+
+  /** Ignores link access, like `requireOwnRole`. */
+  async hasOwnRole(
+    manager: EntityManager,
+    userId: string,
+    nodeId: string,
+    requiredRole: NodeRole,
+  ): Promise<boolean> {
+    const [access] = await this.nodeAccessQuery.findForUser(
+      manager,
+      [nodeId],
+      userId,
+    );
+
+    return access !== undefined && includesRole(access.role, requiredRole);
+  }
+
   assertFolder({ type }: Node): void {
     if (type !== NodeType.Folder) {
       throw new AppException(
@@ -132,7 +182,12 @@ export class NodeAccessService {
     nodeIds: string[],
     requiredRole: NodeRole,
   ): Promise<boolean> {
-    const accesses = await this.findAccesses(manager, userId, nodeIds);
+    const accesses = await this.findAccesses(
+      manager,
+      userId,
+      nodeIds,
+      requiredRole,
+    );
 
     return nodeIds.every((nodeId) => {
       const access = accesses.get(nodeId);
@@ -145,13 +200,39 @@ export class NodeAccessService {
     manager: EntityManager,
     userId: string,
     nodeIds: string[],
-  ): Promise<Map<string, NodeAccess>> {
-    const accesses = await this.nodeAccessQuery.findForUser(
+    requiredRole: NodeRole,
+  ): Promise<Map<string, EffectiveAccess>> {
+    const ownAccesses = await this.nodeAccessQuery.findForUser(
       manager,
       nodeIds,
       userId,
     );
+    const accesses = new Map<string, EffectiveAccess>(
+      ownAccesses.map((access) => [access.nodeId, access]),
+    );
+    const otherNodeIds = nodeIds.filter((nodeId) => {
+      const access = accesses.get(nodeId);
 
-    return new Map(accesses.map((access) => [access.nodeId, access]));
+      return !access || !includesRole(access.role, requiredRole);
+    });
+
+    if (otherNodeIds.length === 0) {
+      return accesses;
+    }
+
+    const linkSettings = await this.linkAccessService.findEffective(
+      manager,
+      otherNodeIds,
+    );
+
+    for (const [nodeId, { role }] of linkSettings) {
+      const access = accesses.get(nodeId);
+
+      if (!access || !includesRole(access.role, role)) {
+        accesses.set(nodeId, { role, isInTrash: false });
+      }
+    }
+
+    return accesses;
   }
 }

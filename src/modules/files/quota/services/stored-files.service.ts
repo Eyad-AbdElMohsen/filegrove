@@ -4,6 +4,7 @@ import type { EntityManager } from 'typeorm';
 import { encodeCursor } from '../../../../common/utilities/encode-cursor.utility.js';
 import { Node } from '../../data/entities/node.entity.js';
 import { NodeAccessQuery } from '../../permissions/queries/node-access.query.js';
+import { HiddenParentsService } from '../../permissions/services/hidden-parents.service.js';
 import type { StoredFilesQueryDto } from '../dtos/stored-files-query.dto.js';
 import { StorageUsageQuery } from '../queries/storage-usage.query.js';
 import { StoredFilesPageQuery } from '../queries/stored-files-page.query.js';
@@ -18,6 +19,7 @@ export class StoredFilesService {
     private readonly storageUsageQuery: StorageUsageQuery,
     private readonly storedFilesPageQuery: StoredFilesPageQuery,
     private readonly nodeAccessQuery: NodeAccessQuery,
+    private readonly hiddenParentsService: HiddenParentsService,
   ) {}
 
   getUsage(userId: string): Promise<StorageUsage> {
@@ -41,8 +43,11 @@ export class StoredFilesService {
       const nodes = rows.slice(0, limit);
       const lastNode = nodes.at(-1);
 
+      const files = await this.addLocations(manager, userId, nodes);
+      await this.hiddenParentsService.hide(manager, userId, nodes);
+
       return {
-        files: await this.addLocations(manager, userId, nodes),
+        files,
         nextCursor:
           rows.length > limit && lastNode
             ? encodeCursor([String(lastNode.sizeBytes), lastNode.id])

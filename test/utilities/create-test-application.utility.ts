@@ -1,3 +1,4 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import type { INestApplication, Type } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
@@ -6,6 +7,7 @@ import { configureApplication } from '../../src/config/application/application.c
 import {
   TEST_ALLOWED_ORIGIN,
   TEST_API_KEY,
+  TEST_SHARE_LINK_SECRET,
   TEST_USER_TOKEN_SECRET,
 } from '../constants/test-environment.constant.js';
 import type { TestStorage } from '../types/test-storage.type.js';
@@ -19,6 +21,7 @@ export async function createTestApplication(
   process.env.ALLOWED_ORIGINS = TEST_ALLOWED_ORIGIN;
   process.env.API_KEY = TEST_API_KEY;
   process.env.USER_TOKEN_SECRET = TEST_USER_TOKEN_SECRET;
+  process.env.SHARE_LINK_SECRET = TEST_SHARE_LINK_SECRET;
   setStorageEnvironment(inject('storage'));
 
   // AppModule reads the environment when it is imported.
@@ -33,7 +36,7 @@ export async function createTestApplication(
     controllers: extraControllers,
   }).compile();
 
-  const app = testingModule.createNestApplication<INestApplication<App>>({
+  const app = testingModule.createNestApplication<NestExpressApplication>({
     logger: false,
   });
 
