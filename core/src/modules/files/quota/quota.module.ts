@@ -7,6 +7,7 @@ import { StorageUsageQuery } from './queries/storage-usage.query.js';
 import { StoredFilesPageQuery } from './queries/stored-files-page.query.js';
 import { QuotaService } from './services/quota.service.js';
 import { StoredFilesService } from './services/stored-files.service.js';
+import { UserDetailsService } from './services/user-details.service.js';
 
 @Module({
   imports: [NodesModule, UsersModule],
@@ -16,6 +17,7 @@ import { StoredFilesService } from './services/stored-files.service.js';
     StorageUsageQuery,
     StoredFilesPageQuery,
     StoredFilesService,
+    UserDetailsService,
   ],
   exports: [QuotaService],
 })
