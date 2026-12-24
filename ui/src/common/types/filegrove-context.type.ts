@@ -9,4 +9,7 @@ export interface FilegroveContextValue {
   focusDrive: () => void;
 
   messages: Messages;
+
+  /** For failures outside of queries and mutations, which report by themselves. */
+  reportFailure: (error: Error) => void;
 }

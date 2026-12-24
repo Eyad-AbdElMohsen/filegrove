@@ -14,3 +14,8 @@
   min-block-size: 3.5rem;
   padding-inline: 1rem;
 }
+
+.addButtons {
+  display: flex;
+  gap: 0.5rem;
+}

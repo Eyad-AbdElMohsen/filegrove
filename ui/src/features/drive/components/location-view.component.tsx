@@ -8,11 +8,14 @@ import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import type { FilegroveLocation } from '../../../types/filegrove-location.type.js';
 import { NewFolderButton } from '../../organizing/components/new-folder-button.component.js';
 import { useMoveNodes } from '../../organizing/hooks/use-move-nodes.hook.js';
+import { UploadButton } from '../../uploads/components/upload-button.component.js';
+import { useAddDroppedFiles } from '../../uploads/hooks/use-add-dropped-files.hook.js';
 import { useCanAddItems } from '../hooks/use-can-add-items.hook.js';
 import { useLocationNodes } from '../hooks/use-location-nodes.hook.js';
 import { useSelection } from '../hooks/use-selection.hook.js';
 import { useStarChange } from '../hooks/use-star-change.hook.js';
 import type { NodeAction } from '../types/node-action.type.js';
+import type { NodeDrag } from '../types/node-drag.type.js';
 import type { OpenDialog } from '../types/open-dialog.type.js';
 import { getHomeSection } from '../utilities/get-home-section.utility.js';
 import { Breadcrumbs } from './breadcrumbs.component.js';
@@ -45,13 +48,20 @@ export function LocationView({
 
   const changeStar = useStarChange();
   const moveNodes = useMoveNodes();
+  const addDroppedFiles = useAddDroppedFiles();
   const canAddItems = useCanAddItems(location);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
-  const drag = {
+  const drag: NodeDrag = {
     // Browsers change types to lower case.
     dragType: `filegrove-${useId()}`.toLowerCase(),
-    moveNodes: (nodeIds: string[], destinationId: string | null) => {
-      onChange(moveNodes.mutateAsync({ nodeIds, destinationId }));
+    moveNodes: (nodeIds, destinationId) => {
+      if (nodeIds.length > 0) {
+        onChange(moveNodes.mutateAsync({ nodeIds, destinationId }));
+      }
+    },
+    openFolderId: canAddItems ? (location.folderId ?? null) : undefined,
+    addDroppedFiles: (items, folderId) => {
+      onChange(addDroppedFiles(items, folderId));
     },
   };
 
@@ -85,6 +95,7 @@ export function LocationView({
         break;
 
       case 'rename':
+      case 'replace':
       case 'move':
       case 'group':
         setDialog({ action, nodes: actionNodes });
@@ -113,7 +124,10 @@ export function LocationView({
           takesFocus={takesFocus}
         />
         {canAddItems && selectedNodes.length === 0 && (
-          <NewFolderButton parentId={location.folderId ?? null} />
+          <div className={styles.addButtons}>
+            <NewFolderButton parentId={location.folderId ?? null} />
+            <UploadButton folderId={location.folderId ?? null} />
+          </div>
         )}
         {selectedNodes.length > 0 && (
           <SelectionBar

@@ -10,6 +10,7 @@ import type { FilegroveProps } from '../../types/filegrove-props.type.js';
 import { FilegroveContext } from '../contexts/filegrove.context.js';
 import { useLatestCallback } from '../hooks/use-latest-callback.hook.js';
 import { useQueryClient } from '../hooks/use-query-client.hook.js';
+import { describeFailure } from '../utilities/describe-failure.utility.js';
 import styles from './filegrove-provider.module.css';
 
 /** Gives one drive its own connection, cache, language and look. */
@@ -22,7 +23,14 @@ export function FilegroveProvider({
   onError,
   children,
 }: FilegroveProps & { children: ReactNode }): ReactElement {
-  const reportFailure = useLatestCallback(onError ?? (() => undefined));
+  const reportFailure = useLatestCallback((error: Error) => {
+    try {
+      onError?.(describeFailure(error));
+    } catch (appError) {
+      // A mistake in the app shows in the console, and the drive goes on.
+      window.reportError(appError);
+    }
+  });
   const queryClient = useQueryClient(reportFailure);
   const api = useApiClient(apiUrl, getToken);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -31,8 +39,9 @@ export function FilegroveProvider({
       api,
       focusDrive: () => rootRef.current?.focus(),
       messages: createMessages(locale, messages),
+      reportFailure,
     }),
-    [api, locale, messages],
+    [api, locale, messages, reportFailure],
   );
 
   return (

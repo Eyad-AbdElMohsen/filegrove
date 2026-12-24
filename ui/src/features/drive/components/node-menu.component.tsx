@@ -4,25 +4,26 @@ import {
   FolderPlus,
   Move,
   Pencil,
+  Replace,
   Star,
   StarOff,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
-import { Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
 import type { Schemas } from '../../../api/types/api-client.type.js';
+import { ActionMenu } from '../../../common/components/action-menu.component.js';
 import { IconButton } from '../../../common/components/icon-button.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useIsStarChanging } from '../hooks/use-is-star-changing.hook.js';
 import type { NodeAction } from '../types/node-action.type.js';
 import { getNodeActions } from '../utilities/get-node-actions.utility.js';
-import styles from './node-menu.module.css';
 
 const ACTION_ICONS: Record<NodeAction, LucideIcon> = {
   open: FolderOpen,
   star: Star,
   unstar: StarOff,
   rename: Pencil,
+  replace: Replace,
   move: Move,
   group: FolderPlus,
 };
@@ -49,32 +50,18 @@ export function NodeMenu({
   }
 
   return (
-    <MenuTrigger>
+    <ActionMenu
+      actions={actions.map((action) => ({
+        icon: ACTION_ICONS[action],
+        isDisabled:
+          (action === 'star' || action === 'unstar') && isStarChanging,
+        label: messages.actions[action],
+        onAction: () => {
+          onAction(action, nodes);
+        },
+      }))}
+    >
       <IconButton icon={EllipsisVertical} label={label} />
-      <Popover className={styles.popover} placement="bottom end">
-        <Menu className={styles.menu}>
-          {actions.map((action) => {
-            const Icon = ACTION_ICONS[action];
-
-            return (
-              <MenuItem
-                className={styles.item}
-                isDisabled={
-                  (action === 'star' || action === 'unstar') && isStarChanging
-                }
-                key={action}
-                onAction={() => {
-                  onAction(action, nodes);
-                }}
-                textValue={messages.actions[action]}
-              >
-                <Icon className={styles.icon} />
-                {messages.actions[action]}
-              </MenuItem>
-            );
-          })}
-        </Menu>
-      </Popover>
-    </MenuTrigger>
+    </ActionMenu>
   );
 }

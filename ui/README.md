@@ -46,7 +46,9 @@ Change the `key` when another user signs in. That removes everything the last us
 
 Without `location`, the drive navigates by itself. With it, the drive shows what you pass, so change it in `onLocationChange`. It is an object with a `section`, and sometimes a `folderId` and a `search`. All are strings, so they fit in the address of your page.
 
-Core must allow the address of your app in `ALLOWED_ORIGINS`.
+Uploads go on while the user opens other folders, but they end when the component leaves the page. If your app has other pages, keep it mounted when that matters.
+
+Core must allow the address of your app in `ALLOWED_ORIGINS`. Files go straight from the browser to the storage of core, so that must allow your address too.
 
 ## Change the look
 

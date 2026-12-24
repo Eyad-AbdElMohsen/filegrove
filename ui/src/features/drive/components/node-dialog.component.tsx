@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { GroupDialog } from '../../organizing/components/group-dialog.component.js';
 import { MoveDialog } from '../../organizing/components/move-dialog.component.js';
 import { RenameDialog } from '../../organizing/components/rename-dialog.component.js';
+import { ReplaceDialog } from '../../uploads/components/replace-dialog.component.js';
 import type { OpenDialog } from '../types/open-dialog.type.js';
 
 /** The dialog of an action that the user chose from a menu. */
@@ -16,6 +17,11 @@ export function NodeDialog({
     case 'rename':
       return firstNode ? (
         <RenameDialog node={firstNode} onClose={onClose} />
+      ) : null;
+
+    case 'replace':
+      return firstNode ? (
+        <ReplaceDialog node={firstNode} onClose={onClose} />
       ) : null;
 
     case 'move':

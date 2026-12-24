@@ -10,11 +10,11 @@ const VIEWER = { role: 'viewer', ownRole: 'viewer', canMove: false } as const;
 describe('getNodeActions', () => {
   it.each([
     ['a folder', createFolder(), ['open', 'star', 'rename', 'move', 'group']],
-    ['a file', createFile(), ['star', 'rename', 'move', 'group']],
+    ['a file', createFile(), ['star', 'rename', 'replace', 'move', 'group']],
     [
       'a starred file',
       createFile({ isStarred: true }),
-      ['unstar', 'rename', 'move', 'group'],
+      ['unstar', 'rename', 'replace', 'move', 'group'],
     ],
     ['a file to view', createFile(VIEWER), ['star']],
     [
@@ -25,7 +25,7 @@ describe('getNodeActions', () => {
     [
       'an own file in a hidden folder of others',
       createFile({ isInOwnDrive: false }),
-      ['star', 'rename', 'move'],
+      ['star', 'rename', 'replace', 'move'],
     ],
     [
       'an own folder in trash',

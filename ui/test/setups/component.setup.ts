@@ -8,6 +8,9 @@ import { MockResizeObserver } from '../mocks/mock-resize-observer.js';
 vi.stubGlobal('ResizeObserver', MockResizeObserver);
 vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
 
+// jsdom does not have folders to choose from.
+Object.defineProperty(File.prototype, 'webkitRelativePath', { value: '' });
+
 beforeAll(() => {
   mockCore.listen({ onUnhandledFrame: 'error' });
 });

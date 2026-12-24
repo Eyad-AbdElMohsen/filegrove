@@ -14,6 +14,14 @@ const MESSAGE_KEYS: Partial<Record<FailureCode, ErrorMessageKey>> = {
   DIFFERENT_FOLDERS: 'differentFolders',
   TOO_DEEP: 'tooDeep',
   IN_TRASH: 'inTrash',
+  VALIDATION_FAILED: 'nameRefused',
+  QUOTA_EXCEEDED: 'quotaExceeded',
+  FILE_TOO_LARGE: 'fileTooLarge',
+  FILE_TYPE_NOT_ALLOWED: 'fileTypeNotAllowed',
+  FILE_CHANGED: 'fileChanged',
+  CHANGED_MEANWHILE: 'changedMeanwhile',
+  UPLOAD_INCOMPLETE: 'uploadLost',
+  UPLOAD_NOT_FOUND: 'uploadLost',
 };
 
 /** Finds the text a user sees for a failed request. */

@@ -11,6 +11,16 @@ function countItems(count: number): string {
   });
 }
 
+function countFiles(count: number): string {
+  return countInArabic(count, {
+    one: 'ملف واحد',
+    two: 'ملفين',
+    few: 'ملفات',
+    many: 'ملفًا',
+    other: 'ملف',
+  });
+}
+
 export const ARABIC: Messages = {
   driveLabel: 'الملفات',
   loading: 'جارٍ التحميل…',
@@ -57,6 +67,7 @@ export const ARABIC: Messages = {
     star: 'إضافة نجمة',
     unstar: 'إزالة النجمة',
     rename: 'إعادة التسمية',
+    replace: 'استبدال المحتوى',
     move: 'نقل',
     group: 'مجلد جديد بالعناصر المحددة',
   },
@@ -80,6 +91,39 @@ export const ARABIC: Messages = {
   moveTitle: (count) => `نقل ${countItems(count)}`,
   moveHere: 'نقل إلى هنا',
   noFolders: 'لا توجد مجلدات هنا.',
+  upload: 'رفع',
+  uploadFiles: 'ملفات',
+  uploadFolder: 'مجلد',
+  uploadsLabel: 'عمليات الرفع',
+  uploadsRunning: (count) => `جارٍ رفع ${countFiles(count)}`,
+  uploadsPaused: (count) => `توقف رفع ${countFiles(count)} مؤقتًا`,
+  uploadsFailed: (count) => `تعذّر رفع ${countFiles(count)}`,
+  uploadsDone: (count) => `اكتمل رفع ${countFiles(count)}`,
+  uploadStatuses: {
+    waiting: 'في الانتظار',
+    sending: 'جارٍ الرفع',
+    finishing: 'جارٍ الإنهاء…',
+    paused: 'متوقف مؤقتًا',
+    done: 'اكتمل الرفع',
+  },
+  sentOf: (sent, total) => `${sent} من ${total}`,
+  showUploads: 'عرض عمليات الرفع',
+  hideUploads: 'إخفاء عمليات الرفع',
+  closeUploads: 'إغلاق عمليات الرفع',
+  pauseAll: 'إيقاف الكل مؤقتًا',
+  resumeAll: 'استئناف الكل',
+  cancelAll: 'إلغاء الكل',
+  cancelUploadsTitle: 'إلغاء كل عمليات الرفع؟',
+  cancelUploadsExplanation:
+    'ستبقى الملفات التي اكتمل رفعها. أما البقية فيبدأ رفعها من جديد إذا رفعتها مرة أخرى.',
+  keepUploading: 'متابعة الرفع',
+  pauseUpload: (name) => `إيقاف رفع ${name} مؤقتًا`,
+  resumeUpload: (name) => `استئناف رفع ${name}`,
+  retryUpload: (name) => `إعادة محاولة رفع ${name}`,
+  cancelUpload: (name) => `إلغاء رفع ${name}`,
+  replaceExplanation:
+    'يحتفظ العنصر باسمه ومكانه ومن تشاركه معهم. أما المحتوى القديم فيُحذف ولا يمكن استعادته.',
+  chooseFile: 'اختيار ملف',
   networkFailed: 'لا يوجد اتصال. تحقق من الشبكة ثم أعد المحاولة.',
   notFound: 'لم يعد هذا العنصر موجودًا، أو لم يعد لديك إذن للوصول إليه.',
   tokenFailed: 'تعذّر تسجيل دخولك. أعد تحميل الصفحة.',
@@ -90,5 +134,12 @@ export const ARABIC: Messages = {
   differentFolders: 'يجب أن تكون العناصر في المجلد نفسه.',
   tooDeep: 'عدد المجلدات المتداخلة هنا كبير جدًا.',
   inTrash: 'هذا العنصر في سلة المحذوفات. استعده أولًا.',
+  nameRefused: 'هذا الاسم غير مسموح به.',
+  quotaExceeded: 'لا توجد مساحة كافية.',
+  fileTooLarge: 'حجم هذا الملف أكبر من المسموح به.',
+  fileTypeNotAllowed: 'هذا النوع من الملفات غير مسموح به.',
+  fileChanged: 'تغيّر الملف على جهازك. ارفعه من جديد.',
+  changedMeanwhile: 'غيّر شخص آخر هذا العنصر في هذه الأثناء. راجعه مرة أخرى.',
+  uploadLost: 'توقف الرفع مدة طويلة. أعد المحاولة.',
   somethingFailed: 'حدث خطأ. أعد المحاولة.',
 };

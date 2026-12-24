@@ -28,6 +28,12 @@ const RULES: NodeActionRule[] = [
     isAllowed: ({ isInTrash, role }) => !isInTrash && role !== 'viewer',
   },
   {
+    action: 'replace',
+    isForMany: false,
+    isAllowed: ({ isInTrash, role, type }) =>
+      type === 'file' && !isInTrash && role !== 'viewer',
+  },
+  {
     action: 'move',
     isForMany: true,
     // Items cannot leave their drive, so two drives have no place in common.

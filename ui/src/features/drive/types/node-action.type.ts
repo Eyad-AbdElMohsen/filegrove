@@ -2,7 +2,7 @@ import type { Schemas } from '../../../api/types/api-client.type.js';
 
 /** What a user can do with one or more items. */
 export type NodeAction =
-  'open' | 'star' | 'unstar' | 'rename' | 'move' | 'group';
+  'open' | 'star' | 'unstar' | 'rename' | 'replace' | 'move' | 'group';
 
 export interface NodeActionRule {
   action: NodeAction;

@@ -7,7 +7,10 @@ export class MockResizeObserver implements ResizeObserver {
   observe(): void {
     const entry = { contentRect: { width: WIDE_WIDTH } } as ResizeObserverEntry;
 
-    this.callback([entry], this);
+    // Like a browser, after the current work.
+    queueMicrotask(() => {
+      this.callback([entry], this);
+    });
   }
 
   unobserve(): void {

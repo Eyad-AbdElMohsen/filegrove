@@ -6,6 +6,7 @@ import styles from './dialog-actions.module.css';
 
 /** The end of a dialog: what went wrong, and the buttons. */
 export function DialogActions({
+  cancelLabel,
   error,
   isConfirmDisabled,
   isPending,
@@ -13,6 +14,8 @@ export function DialogActions({
   onCancel,
   onConfirm,
 }: {
+  /** For when "Cancel" could be misunderstood. */
+  cancelLabel?: string;
   error: Error | null;
   isConfirmDisabled: boolean;
   isPending: boolean;
@@ -32,7 +35,7 @@ export function DialogActions({
       )}
       <div className={styles.actions}>
         <Button isDisabled={isPending} onPress={onCancel}>
-          {messages.cancel}
+          {cancelLabel ?? messages.cancel}
         </Button>
         <Button
           isDisabled={isConfirmDisabled}

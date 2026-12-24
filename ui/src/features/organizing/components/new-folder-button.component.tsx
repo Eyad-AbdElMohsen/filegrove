@@ -5,7 +5,6 @@ import { Button } from '../../../common/components/button.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useCreateFolder } from '../hooks/use-create-folder.hook.js';
 import { NameDialog } from './name-dialog.component.js';
-import styles from './new-folder-button.module.css';
 
 export function NewFolderButton({
   parentId,
@@ -25,14 +24,12 @@ export function NewFolderButton({
   return (
     <>
       <Button
+        icon={FolderPlus}
         onPress={() => {
           setIsOpen(true);
         }}
       >
-        <span className={styles.content}>
-          <FolderPlus className={styles.icon} />
-          {messages.newFolder}
-        </span>
+        {messages.newFolder}
       </Button>
       {isOpen && (
         <NameDialog

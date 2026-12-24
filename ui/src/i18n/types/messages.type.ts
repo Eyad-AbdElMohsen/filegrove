@@ -1,5 +1,6 @@
 import type { NodeAction } from '../../features/drive/types/node-action.type.js';
 import type { NodeColumn } from '../../features/drive/types/node-column.type.js';
+import type { UploadStatus } from '../../features/uploads/types/upload-item.type.js';
 import type { Section } from '../../types/filegrove-location.type.js';
 
 export type Locale = 'en' | 'ar';
@@ -45,6 +46,33 @@ export interface Messages extends Record<Section, string> {
   moveTitle: (count: number) => string;
   moveHere: string;
   noFolders: string;
+  upload: string;
+  uploadFiles: string;
+  uploadFolder: string;
+  uploadsLabel: string;
+  uploadsRunning: (count: number) => string;
+  uploadsPaused: (count: number) => string;
+  uploadsFailed: (count: number) => string;
+  uploadsDone: (count: number) => string;
+  uploadStatuses: Record<Exclude<UploadStatus, 'failed'>, string>;
+  sentOf: (sent: string, total: string) => string;
+  showUploads: string;
+  hideUploads: string;
+  closeUploads: string;
+  pauseAll: string;
+  resumeAll: string;
+  cancelAll: string;
+  cancelUploadsTitle: string;
+  cancelUploadsExplanation: string;
+  keepUploading: string;
+
+  /** The names of these buttons have the file, for screen readers. */
+  pauseUpload: (name: string) => string;
+  resumeUpload: (name: string) => string;
+  retryUpload: (name: string) => string;
+  cancelUpload: (name: string) => string;
+  replaceExplanation: string;
+  chooseFile: string;
   networkFailed: string;
   notFound: string;
   tokenFailed: string;
@@ -55,6 +83,13 @@ export interface Messages extends Record<Section, string> {
   differentFolders: string;
   tooDeep: string;
   inTrash: string;
+  nameRefused: string;
+  quotaExceeded: string;
+  fileTooLarge: string;
+  fileTypeNotAllowed: string;
+  fileChanged: string;
+  changedMeanwhile: string;
+  uploadLost: string;
   somethingFailed: string;
 }
 
@@ -70,4 +105,11 @@ export type ErrorMessageKey =
   | 'differentFolders'
   | 'tooDeep'
   | 'inTrash'
+  | 'nameRefused'
+  | 'quotaExceeded'
+  | 'fileTooLarge'
+  | 'fileTypeNotAllowed'
+  | 'fileChanged'
+  | 'changedMeanwhile'
+  | 'uploadLost'
   | 'somethingFailed';

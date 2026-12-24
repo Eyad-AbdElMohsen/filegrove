@@ -5,6 +5,11 @@ export type ApiClient = Client<paths>;
 
 export type Schemas = components['schemas'];
 
-/** The codes of core, and two for requests that never got an answer from it. */
+/** The codes of core, and ours for what fails without an answer from it. */
 export type FailureCode =
-  Schemas['ErrorDto']['code'] | 'NETWORK_FAILED' | 'TOKEN_FAILED' | 'UNKNOWN';
+  | Schemas['ErrorDto']['code']
+  | 'FILE_CHANGED'
+  | 'NETWORK_FAILED'
+  | 'STORAGE_FAILED'
+  | 'TOKEN_FAILED'
+  | 'UNKNOWN';

@@ -4,6 +4,10 @@ function countItems(count: number): string {
   return `${count.toLocaleString('en')} ${count === 1 ? 'item' : 'items'}`;
 }
 
+function countFiles(count: number): string {
+  return `${count.toLocaleString('en')} ${count === 1 ? 'file' : 'files'}`;
+}
+
 export const ENGLISH: Messages = {
   driveLabel: 'Files',
   loading: 'Loading…',
@@ -50,6 +54,7 @@ export const ENGLISH: Messages = {
     star: 'Add star',
     unstar: 'Remove star',
     rename: 'Rename',
+    replace: 'Replace content',
     move: 'Move',
     group: 'New folder with selection',
   },
@@ -66,6 +71,39 @@ export const ENGLISH: Messages = {
   moveTitle: (count) => `Move ${countItems(count)}`,
   moveHere: 'Move here',
   noFolders: 'There are no folders here.',
+  upload: 'Upload',
+  uploadFiles: 'Files',
+  uploadFolder: 'Folder',
+  uploadsLabel: 'Uploads',
+  uploadsRunning: (count) => `Uploading ${countFiles(count)}`,
+  uploadsPaused: (count) => `${countFiles(count)} paused`,
+  uploadsFailed: (count) => `${countFiles(count)} could not be uploaded`,
+  uploadsDone: (count) => `${countFiles(count)} uploaded`,
+  uploadStatuses: {
+    waiting: 'Waiting',
+    sending: 'Uploading',
+    finishing: 'Finishing…',
+    paused: 'Paused',
+    done: 'Uploaded',
+  },
+  sentOf: (sent, total) => `${sent} of ${total}`,
+  showUploads: 'Show uploads',
+  hideUploads: 'Hide uploads',
+  closeUploads: 'Close uploads',
+  pauseAll: 'Pause all',
+  resumeAll: 'Resume all',
+  cancelAll: 'Cancel all',
+  cancelUploadsTitle: 'Cancel all uploads?',
+  cancelUploadsExplanation:
+    'Files that are already uploaded stay. The others start from the beginning when you upload them again.',
+  keepUploading: 'Keep uploading',
+  pauseUpload: (name) => `Pause ${name}`,
+  resumeUpload: (name) => `Resume ${name}`,
+  retryUpload: (name) => `Try ${name} again`,
+  cancelUpload: (name) => `Cancel ${name}`,
+  replaceExplanation:
+    'The item keeps its name, its place and the people it is shared with. The old content is deleted and cannot come back.',
+  chooseFile: 'Choose a file',
   networkFailed: 'No connection. Check your network and try again.',
   notFound: 'This item is gone, or you no longer have access to it.',
   tokenFailed: 'You could not be signed in. Reload the page.',
@@ -76,5 +114,12 @@ export const ENGLISH: Messages = {
   differentFolders: 'The items must be in the same folder.',
   tooDeep: 'There are too many folders inside each other here.',
   inTrash: 'This is in the trash. Restore it first.',
+  nameRefused: 'This name is not allowed.',
+  quotaExceeded: 'There is not enough space for this.',
+  fileTooLarge: 'This file is too large.',
+  fileTypeNotAllowed: 'Files of this type are not allowed.',
+  fileChanged: 'The file on your computer has changed. Upload it again.',
+  changedMeanwhile: 'Someone else changed this meanwhile. Look at it again.',
+  uploadLost: 'The upload was interrupted for too long. Try again.',
   somethingFailed: 'Something went wrong. Try again.',
 };

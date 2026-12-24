@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ReactElement } from 'react';
+import type { DragEvent, ReactElement } from 'react';
 import { isAccessLost } from '../../../api/utilities/is-access-lost.utility.js';
 import { ErrorState } from '../../../common/components/error-state.component.js';
 import { LoadingState } from '../../../common/components/loading-state.component.js';
@@ -10,6 +10,7 @@ import type {
   Section,
 } from '../../../types/filegrove-location.type.js';
 import type { FilegroveProps } from '../../../types/filegrove-props.type.js';
+import { UploadPanel } from '../../uploads/components/upload-panel.component.js';
 import { useCurrentUser } from '../hooks/use-current-user.hook.js';
 import { useLocation } from '../hooks/use-location.hook.js';
 import { getPlace } from '../utilities/get-place.utility.js';
@@ -57,7 +58,11 @@ export function Drive({
   }
 
   return (
-    <section aria-label={messages.driveLabel} className={styles.drive}>
+    <section
+      aria-label={messages.driveLabel}
+      className={styles.drive}
+      onDragOver={refuseDrop}
+    >
       {user && !isAccessLost(error) ? (
         <>
           <div className={styles.sidebar}>
@@ -99,6 +104,7 @@ export function Drive({
               onNavigate={navigateFromInside}
               userId={user.id}
             />
+            <UploadPanel />
           </div>
         </>
       ) : (
@@ -112,4 +118,13 @@ export function Drive({
       )}
     </section>
   );
+}
+
+/**
+ * The list takes files. Beside it, the browser would open a dropped file and
+ * leave the page of the app.
+ */
+function refuseDrop(event: DragEvent): void {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'none';
 }
