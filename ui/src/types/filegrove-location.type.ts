@@ -1,5 +1,5 @@
 export type Section =
-  'myFiles' | 'recent' | 'sharedWithMe' | 'starred' | 'trash';
+  'myFiles' | 'recent' | 'sharedWithMe' | 'starred' | 'trash' | 'storage';
 
 /** A place in the drive. Every value is a string, so it fits in an address. */
 export interface FilegroveLocation {

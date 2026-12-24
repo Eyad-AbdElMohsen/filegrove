@@ -2,6 +2,9 @@ import type { ReactElement } from 'react';
 import { GroupDialog } from '../../organizing/components/group-dialog.component.js';
 import { MoveDialog } from '../../organizing/components/move-dialog.component.js';
 import { RenameDialog } from '../../organizing/components/rename-dialog.component.js';
+import { DeleteDialog } from '../../trash/components/delete-dialog.component.js';
+import { LeaveDialog } from '../../trash/components/leave-dialog.component.js';
+import { RemoveDialog } from '../../trash/components/remove-dialog.component.js';
 import { ReplaceDialog } from '../../uploads/components/replace-dialog.component.js';
 import type { OpenDialog } from '../types/open-dialog.type.js';
 
@@ -29,5 +32,16 @@ export function NodeDialog({
 
     case 'group':
       return <GroupDialog nodes={nodes} onClose={onClose} />;
+
+    case 'delete':
+      return <DeleteDialog nodes={nodes} onClose={onClose} />;
+
+    case 'remove':
+      return <RemoveDialog nodes={nodes} onClose={onClose} />;
+
+    case 'leave':
+      return firstNode ? (
+        <LeaveDialog node={firstNode} onClose={onClose} />
+      ) : null;
   }
 }

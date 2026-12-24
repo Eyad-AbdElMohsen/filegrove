@@ -10,6 +10,8 @@ import { NewFolderButton } from '../../organizing/components/new-folder-button.c
 import { useMoveNodes } from '../../organizing/hooks/use-move-nodes.hook.js';
 import { PreviewDialog } from '../../preview/components/preview-dialog.component.js';
 import type { OpenPreview } from '../../preview/types/open-preview.type.js';
+import { useRestoreNodes } from '../../trash/hooks/use-restore-nodes.hook.js';
+import { useTrashNodes } from '../../trash/hooks/use-trash-nodes.hook.js';
 import { UploadButton } from '../../uploads/components/upload-button.component.js';
 import { useAddDroppedFiles } from '../../uploads/hooks/use-add-dropped-files.hook.js';
 import { useCanAddItems } from '../hooks/use-can-add-items.hook.js';
@@ -24,6 +26,7 @@ import { Breadcrumbs } from './breadcrumbs.component.js';
 import styles from './location-view.module.css';
 import { NodeDialog } from './node-dialog.component.js';
 import { NodeTable } from './node-table.component.js';
+import { SectionDetails } from './section-details.component.js';
 import { SelectionBar } from './selection-bar.component.js';
 
 /** The items of a section or folder, or the results of a search. */
@@ -52,6 +55,8 @@ export function LocationView({
 
   const changeStar = useStarChange();
   const moveNodes = useMoveNodes();
+  const trashNodes = useTrashNodes();
+  const restoreNodes = useRestoreNodes();
   const addDroppedFiles = useAddDroppedFiles();
   const canAddItems = useCanAddItems(location);
   const [preview, setPreview] = useState<OpenPreview | null>(null);
@@ -111,10 +116,15 @@ export function LocationView({
         );
         break;
 
-      case 'rename':
-      case 'replace':
-      case 'move':
-      case 'group':
+      case 'trash':
+        onChange(trashNodes.mutateAsync(actionNodes.map(({ id }) => id)));
+        break;
+
+      case 'restore':
+        onChange(restoreNodes.mutateAsync(actionNodes.map(({ id }) => id)));
+        break;
+
+      default:
         setDialog({ action, nodes: actionNodes });
         break;
     }
@@ -156,6 +166,9 @@ export function LocationView({
           />
         )}
       </div>
+      {!location.search && !location.folderId && (
+        <SectionDetails section={location.section} />
+      )}
       {nodes && (
         <NodeTable
           // A refresh that is under way would be cancelled by the next page.

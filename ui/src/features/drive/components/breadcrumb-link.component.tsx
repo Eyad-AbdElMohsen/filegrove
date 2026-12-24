@@ -42,7 +42,7 @@ export function BreadcrumbLink({
       className={styles.link}
       data-drop-target={isDropTarget || undefined}
     >
-      <Button isQuiet onPress={onPress} ref={buttonRef}>
+      <Button variant="quiet" onPress={onPress} ref={buttonRef}>
         <bdi className={styles.name}>{name}</bdi>
       </Button>
     </div>

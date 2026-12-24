@@ -12,38 +12,79 @@ describe('getNodeActions', () => {
     [
       'a folder',
       createFolder(),
-      ['open', 'download', 'star', 'rename', 'move', 'group'],
+      ['open', 'download', 'star', 'rename', 'move', 'group', 'trash'],
     ],
     [
       'a file',
       createFile(),
-      ['open', 'download', 'star', 'rename', 'replace', 'move', 'group'],
+      [
+        'open',
+        'download',
+        'star',
+        'rename',
+        'replace',
+        'move',
+        'group',
+        'trash',
+      ],
     ],
     [
       'a starred file',
       createFile({ isStarred: true }),
-      ['open', 'download', 'unstar', 'rename', 'replace', 'move', 'group'],
+      [
+        'open',
+        'download',
+        'unstar',
+        'rename',
+        'replace',
+        'move',
+        'group',
+        'trash',
+      ],
     ],
-    ['a file to view', createFile(VIEWER), ['open', 'download', 'star']],
+    [
+      'a shared file to view',
+      createFile({ ...VIEWER, isInOwnDrive: false }),
+      ['open', 'download', 'star', 'leave'],
+    ],
+    [
+      'a file of someone else in the own drive',
+      createFile(VIEWER),
+      ['open', 'download', 'star', 'remove'],
+    ],
     [
       'a folder to edit by link',
-      createFolder({ role: 'editor', ownRole: null, canMove: false }),
+      createFolder({
+        role: 'editor',
+        ownRole: null,
+        canMove: false,
+        isInOwnDrive: false,
+      }),
       ['open', 'download', 'rename'],
     ],
     [
       'an own file in a hidden folder of others',
       createFile({ isInOwnDrive: false }),
-      ['open', 'download', 'star', 'rename', 'replace', 'move'],
+      ['open', 'download', 'star', 'rename', 'replace', 'move', 'trash'],
     ],
     [
       'an own folder in trash',
-      createFolder({ isInTrash: true, canMove: false }),
-      ['open'],
+      createFolder({
+        isInTrash: true,
+        canMove: false,
+        trashedAt: '2026-01-05T10:00:00.000Z',
+      }),
+      ['open', 'restore', 'delete'],
+    ],
+    [
+      'a file whose folder is in trash',
+      createFile({ isInTrash: true, canMove: false, parentId: 'work' }),
+      ['restore', 'delete'],
     ],
     [
       'a starred file in trash',
       createFile({ isInTrash: true, isStarred: true, canMove: false }),
-      [],
+      ['restore', 'delete'],
     ],
   ])('allows for %s what core allows', (_, node, actions) => {
     expect(getNodeActions([node])).toEqual(actions);
@@ -53,17 +94,17 @@ describe('getNodeActions', () => {
     [
       'one folder',
       [createFile(), createFolder()],
-      ['download', 'move', 'group'],
+      ['download', 'move', 'group', 'trash'],
     ],
     [
       'different folders',
       [createFile({ parentId: 'a' }), createFile({ parentId: 'b' })],
-      ['download', 'move'],
+      ['download', 'move', 'trash'],
     ],
     [
       'different drives',
       [createFile(), createFile({ isInOwnDrive: false })],
-      ['download'],
+      ['download', 'trash'],
     ],
     ['too many files', Array.from({ length: 1001 }, () => createFile()), []],
     [

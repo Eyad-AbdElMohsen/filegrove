@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { MESSAGES } from './locales.constant.js';
 
-/** Reads all texts, also from groups and from functions with a value. */
+/** Reads all texts, also from groups and from functions with values. */
 function listTexts(messages: object): string[] {
   return Object.values(messages).flatMap((message: unknown) => {
     if (typeof message === 'function') {
-      return [(message as (value: unknown) => string)(3)];
+      return [(message as (...values: unknown[]) => string)(3, 3)];
     }
 
     return typeof message === 'string'

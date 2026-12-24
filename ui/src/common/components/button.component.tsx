@@ -2,13 +2,13 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import type { ButtonProps } from 'react-aria-components';
+import type { ButtonVariant } from '../types/button-variant.type.js';
 import styles from './button.module.css';
 
 export function Button({
   children,
   icon: Icon,
-  isPrimary = false,
-  isQuiet = false,
+  variant = 'plain',
   ...props
 }: Omit<ButtonProps, 'children' | 'className'> & {
   children: ReactNode;
@@ -17,14 +17,10 @@ export function Button({
   icon?: LucideIcon;
   ref?: Ref<HTMLButtonElement>;
 
-  /** For the one button that finishes a dialog. */
-  isPrimary?: boolean;
-
-  /** Without a border, for buttons beside or inside text. */
-  isQuiet?: boolean;
+  variant?: ButtonVariant;
 }): ReactElement {
   return (
-    <AriaButton {...props} className={getClassName(isPrimary, isQuiet)}>
+    <AriaButton {...props} className={styles[variant]}>
       {Icon ? (
         <span className={styles.content}>
           <Icon className={styles.icon} />
@@ -35,15 +31,4 @@ export function Button({
       )}
     </AriaButton>
   );
-}
-
-function getClassName(
-  isPrimary: boolean,
-  isQuiet: boolean,
-): string | undefined {
-  if (isPrimary) {
-    return styles.primaryButton;
-  }
-
-  return isQuiet ? styles.quietButton : styles.button;
 }

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { UseMutationResult } from '@tanstack/react-query';
+import type { MutationKey, UseMutationResult } from '@tanstack/react-query';
 import type { ApiClient } from '../../../api/types/api-client.type.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { DRIVE_QUERY_KEYS } from '../constants/drive-query-keys.constant.js';
@@ -10,11 +10,14 @@ import { DRIVE_QUERY_KEYS } from '../constants/drive-query-keys.constant.js';
  */
 export function useNodeChange<Input>(
   sendChange: (api: ApiClient, input: Input) => Promise<unknown>,
+  /** For finding the change while it is pending. */
+  mutationKey?: MutationKey,
 ): UseMutationResult<unknown, Error, Input> {
   const { api } = useFilegrove();
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey,
     mutationFn: (input) => sendChange(api, input),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: DRIVE_QUERY_KEYS.nodes }),

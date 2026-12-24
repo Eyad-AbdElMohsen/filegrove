@@ -1,13 +1,17 @@
 import {
+  ArchiveRestore,
   Download,
   EllipsisVertical,
   Eye,
   FolderPlus,
+  LogOut,
   Move,
   Pencil,
   Replace,
   Star,
   StarOff,
+  Trash2,
+  Undo2,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
@@ -15,12 +19,18 @@ import type { Schemas } from '../../../api/types/api-client.type.js';
 import { ActionMenu } from '../../../common/components/action-menu.component.js';
 import { IconButton } from '../../../common/components/icon-button.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
+import { useIsTrashChanging } from '../../trash/hooks/use-is-trash-changing.hook.js';
 import { useIsStarChanging } from '../hooks/use-is-star-changing.hook.js';
 import type { NodeAction } from '../types/node-action.type.js';
 import { getNodeActions } from '../utilities/get-node-actions.utility.js';
 
 const ACTION_ICONS: Record<NodeAction, LucideIcon> = {
   open: Eye,
+  trash: Trash2,
+  restore: ArchiveRestore,
+  delete: Trash2,
+  remove: Undo2,
+  leave: LogOut,
   download: Download,
   star: Star,
   unstar: StarOff,
@@ -46,6 +56,7 @@ export function NodeMenu({
   const { messages } = useFilegrove();
   const actions = getNodeActions(nodes);
   const isStarChanging = useIsStarChanging(nodes);
+  const isTrashChanging = useIsTrashChanging(nodes);
 
   if (actions.length === 0) {
     return null;
@@ -56,7 +67,8 @@ export function NodeMenu({
       actions={actions.map((action) => ({
         icon: ACTION_ICONS[action],
         isDisabled:
-          (action === 'star' || action === 'unstar') && isStarChanging,
+          isTrashChanging ||
+          (isStarChanging && (action === 'star' || action === 'unstar')),
         label: messages.actions[action],
         onAction: () => {
           onAction(action, nodes);

@@ -145,4 +145,5 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Menus and dialogs render inside the drive through `PortalProvider`, so they get its colours and direction. React Aria still marks it as `UNSAFE`.
 - Files go straight to the storage with `XMLHttpRequest`, because `fetch` does not tell how much is sent.
 - `openapi-typescript` asks for TypeScript 5 but works with 6, so `package.json` overrides it.
+- Core tells only by refusing whether a role or an item in the trash depends on a folder above, so the menu shows those actions and the refusal is explained.
 - `eslint-plugin-jsx-a11y` does not support ESLint 10. React Aria and the axe checks in the browser tests cover it.

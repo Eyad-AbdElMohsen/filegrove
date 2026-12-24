@@ -1,10 +1,10 @@
-import { FilegroveApiError } from '../../../api/errors/filegrove-api.error.js';
 import type { ApiClient } from '../../../api/types/api-client.type.js';
 import { MAX_UPLOADS_AT_ONCE } from '../constants/upload.constant.js';
 import type { ChosenFiles } from '../types/chosen-files.type.js';
 import type { NewUpload } from '../types/new-upload.type.js';
 import type { UploadItem } from '../types/upload-item.type.js';
 import { canRetryUpload } from '../utilities/can-retry-upload.utility.js';
+import { isNetworkFailure } from '../utilities/is-network-failure.utility.js';
 import { FileUploadService } from './file-upload.service.js';
 import { FolderCreationService } from './folder-creation.service.js';
 import { planReplacement, planUploads } from './plan-uploads.service.js';
@@ -37,6 +37,13 @@ export class UploadQueueService {
   close(): void {
     this.isOpen = false;
     this.removeAll();
+  }
+
+  /** Whether an upload of core is on the list of this queue. */
+  hasUpload(uploadId: string): boolean {
+    const items = this.list.getItems();
+
+    return items.some(({ id }) => this.uploads.get(id)?.uploadId === uploadId);
   }
 
   /** Fails when an empty folder cannot be created. */
@@ -91,13 +98,10 @@ export class UploadQueueService {
   /** Also takes an upload that is done off the list. */
   remove(id: string): void {
     this.list.remove(id);
+    this.runs.get(id)?.abort();
 
-    const run = this.runs.get(id);
-
-    if (run) {
-      // It frees the space when it has ended.
-      run.abort();
-    } else {
+    // A run that was stopped frees the space itself when it has ended.
+    if (!this.runs.has(id)) {
       void this.discard(id);
     }
   }
@@ -134,10 +138,7 @@ export class UploadQueueService {
   /** For when the network is back. */
   resumeDisconnected(): void {
     this.forEach(({ error, id }) => {
-      if (
-        error instanceof FilegroveApiError &&
-        error.code === 'NETWORK_FAILED'
-      ) {
+      if (isNetworkFailure(error)) {
         this.resume(id);
       }
     });
@@ -228,7 +229,10 @@ export class UploadQueueService {
   private async discard(id: string): Promise<void> {
     try {
       await this.uploads.get(id)?.discard();
-      this.uploads.delete(id);
+
+      if (this.uploads.delete(id)) {
+        this.onItemsChange();
+      }
     } catch {
       // `resumeDisconnected` tries again.
     }

@@ -195,14 +195,17 @@ describe('Drive', () => {
       'Rename',
       'Move',
       'New folder with selection',
+      'Move to trash',
     ]);
     await userEvent.keyboard('{Escape}');
 
     await openSection('Trash');
-    await screen.findByRole('row', { name: 'old.pdf' });
+    const trashMenu = await openMenu('old.pdf');
     expect(
-      screen.queryByRole('button', { name: /^Actions for/ }),
-    ).not.toBeInTheDocument();
+      within(trashMenu)
+        .getAllByRole('menuitem')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Restore', 'Delete forever']);
   });
 
   it('shows a star before core answers', async () => {

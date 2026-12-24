@@ -52,7 +52,7 @@ for (const locale of ['en', 'ar'] as const) {
 
     await page.keyboard.press('Enter');
     await page
-      .getByRole('menuitem', { name: texts.actions.move })
+      .getByRole('menuitem', { name: texts.actions.move, exact: true })
       .press('Enter');
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Home' }).press('Enter');

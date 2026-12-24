@@ -51,7 +51,7 @@ export function UploadPanel(): ReactElement | null {
         {hasUnfinished && (
           <>
             <Button
-              isQuiet
+              variant="quiet"
               onPress={() => {
                 if (isPaused) {
                   queue.resumeAll();
@@ -63,7 +63,7 @@ export function UploadPanel(): ReactElement | null {
               {isPaused ? messages.resumeAll : messages.pauseAll}
             </Button>
             <Button
-              isQuiet
+              variant="quiet"
               onPress={() => {
                 setIsCanceling(true);
               }}

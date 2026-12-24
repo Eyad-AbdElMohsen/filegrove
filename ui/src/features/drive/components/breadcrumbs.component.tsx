@@ -75,7 +75,7 @@ export function Breadcrumbs({
         </li>
       </ol>
       {error && (
-        <Button isQuiet onPress={() => void refetch()}>
+        <Button variant="quiet" onPress={() => void refetch()}>
           {messages.retryPath}
         </Button>
       )}

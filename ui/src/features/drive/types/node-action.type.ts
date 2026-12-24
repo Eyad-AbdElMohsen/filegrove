@@ -9,7 +9,12 @@ export type NodeAction =
   | 'rename'
   | 'replace'
   | 'move'
-  | 'group';
+  | 'group'
+  | 'trash'
+  | 'restore'
+  | 'delete'
+  | 'remove'
+  | 'leave';
 
 export interface NodeActionRule {
   action: NodeAction;

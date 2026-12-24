@@ -14,7 +14,7 @@ export function IconButton({
   label: string;
 }): ReactElement {
   return (
-    <Button {...props} aria-label={label} isQuiet>
+    <Button {...props} aria-label={label} variant="quiet">
       <Icon className={styles.icon} />
     </Button>
   );

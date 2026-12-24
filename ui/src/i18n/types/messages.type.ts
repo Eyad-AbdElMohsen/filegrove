@@ -74,6 +74,22 @@ export interface Messages extends Record<Section, string> {
   cancelUpload: (name: string) => string;
   replaceExplanation: string;
   chooseFile: string;
+
+  /** Core decides how long items stay, so do not name a number of days. */
+  trashNote: string;
+  deleteTitle: (count: number) => string;
+  deleteExplanation: string;
+  remove: string;
+  removeTitle: (count: number) => string;
+  removeExplanation: string;
+  removalEffect: (itemCount: number, userCount: number) => string;
+  leaveTitle: string;
+  leaveExplanation: string;
+  usedOf: (used: string, limit: string) => string;
+  heldForUploads: (size: string) => string;
+  storageNote: string;
+  openUploads: string;
+  openUploadsExplanation: string;
   preparingZips: (count: number) => string;
   noPreview: string;
   previousFile: string;
@@ -88,6 +104,9 @@ export interface Messages extends Record<Section, string> {
   differentFolders: string;
   tooDeep: string;
   inTrash: string;
+  notInTrash: string;
+  parentInTrash: string;
+  inheritedRole: string;
   nameRefused: string;
   quotaExceeded: string;
   fileTooLarge: string;
@@ -113,6 +132,9 @@ export type ErrorMessageKey =
   | 'differentFolders'
   | 'tooDeep'
   | 'inTrash'
+  | 'notInTrash'
+  | 'parentInTrash'
+  | 'inheritedRole'
   | 'nameRefused'
   | 'quotaExceeded'
   | 'fileTooLarge'

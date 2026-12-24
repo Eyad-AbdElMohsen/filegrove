@@ -27,6 +27,11 @@ export class FileUploadService {
     private readonly newUpload: NewUpload,
   ) {}
 
+  /** The id at core. Null before the start and after the end. */
+  get uploadId(): string | null {
+    return this.upload?.id ?? null;
+  }
+
   /** Starts, or goes on after the last part that was sent. */
   async run(signal: AbortSignal, progress: UploadProgress): Promise<void> {
     try {

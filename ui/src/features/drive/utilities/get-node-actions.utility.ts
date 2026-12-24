@@ -54,6 +54,35 @@ const RULES: NodeActionRule[] = [
       (isInOwnDrive || parentId !== null) &&
       parentId === firstNode?.parentId,
   },
+  {
+    action: 'trash',
+    isForMany: true,
+    isAllowed: ({ isInTrash, role }) => !isInTrash && role === 'owner',
+  },
+  {
+    action: 'restore',
+    isForMany: true,
+    isAllowed: ({ isInTrash, role }) => isInTrash && role === 'owner',
+  },
+  {
+    action: 'delete',
+    isForMany: true,
+    isAllowed: ({ isInTrash, role }) => isInTrash && role === 'owner',
+  },
+  {
+    // The owner of a drive can send items of others back to them.
+    action: 'remove',
+    isForMany: true,
+    isAllowed: ({ isInOwnDrive, isInTrash, role }) =>
+      isInOwnDrive && !isInTrash && role !== 'owner',
+  },
+  {
+    // Only core knows whether the access comes from a folder above.
+    action: 'leave',
+    isForMany: false,
+    isAllowed: ({ isInOwnDrive, isInTrash, ownRole }) =>
+      !isInOwnDrive && !isInTrash && ownRole !== null && ownRole !== 'owner',
+  },
 ];
 
 /**

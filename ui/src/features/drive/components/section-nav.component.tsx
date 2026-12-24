@@ -1,4 +1,4 @@
-import { Clock, Folder, Star, Trash2, Users } from 'lucide-react';
+import { Clock, Folder, HardDrive, Star, Trash2, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { Button } from 'react-aria-components';
@@ -12,6 +12,7 @@ const SECTIONS: [section: Section, icon: LucideIcon][] = [
   ['sharedWithMe', Users],
   ['starred', Star],
   ['trash', Trash2],
+  ['storage', HardDrive],
 ];
 
 export function SectionNav({

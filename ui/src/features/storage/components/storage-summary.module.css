@@ -1,0 +1,38 @@
+.summary {
+  /* A small screen keeps room for the files. */
+  max-block-size: 50%;
+  overflow: auto;
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 1rem 0.75rem;
+}
+
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-inline-size: 32rem;
+}
+
+.track {
+  background: var(--_border);
+  block-size: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.fill {
+  background: var(--_accent);
+  block-size: 100%;
+}
+
+.fill[data-full] {
+  background: var(--_danger);
+}
+
+.note {
+  color: var(--_text-muted);
+}

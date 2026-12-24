@@ -9,6 +9,7 @@ export function DialogActions({
   cancelLabel,
   error,
   isConfirmDisabled,
+  isDangerous = false,
   isPending,
   label,
   onCancel,
@@ -18,6 +19,8 @@ export function DialogActions({
   cancelLabel?: string;
   error: Error | null;
   isConfirmDisabled: boolean;
+  /** For what nobody can undo. */
+  isDangerous?: boolean;
   isPending: boolean;
   label: string;
   onCancel: () => void;
@@ -40,9 +43,9 @@ export function DialogActions({
         <Button
           isDisabled={isConfirmDisabled}
           isPending={isPending}
-          isPrimary
           onPress={onConfirm}
           type={onConfirm ? 'button' : 'submit'}
+          variant={isDangerous ? 'danger' : 'primary'}
         >
           {label}
         </Button>

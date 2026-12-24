@@ -46,7 +46,7 @@ for (const locale of ['en', 'ar'] as const) {
   test(`shows files with the keyboard only (${locale})`, async ({ page }) => {
     await openDrive(page, locale, {
       'a-sea.png': IMAGE,
-      'b-plan.txt': 'The plan',
+      'b-plan.txt': 'خطة العمل',
       'c-page.html': '<script>alert(1)</script>',
     });
 
@@ -66,7 +66,7 @@ for (const locale of ['en', 'ar'] as const) {
 
     await page.getByRole('button', { name: texts.nextFile }).press('Enter');
     await expect(
-      page.frameLocator('iframe[title="b-plan.txt"]').getByText('The plan'),
+      page.frameLocator('iframe[title="b-plan.txt"]').getByText('خطة العمل'),
     ).toBeVisible();
 
     await page.keyboard.press(locale === 'en' ? 'ArrowRight' : 'ArrowLeft');

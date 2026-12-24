@@ -43,7 +43,7 @@ export function FolderPicker({
           <li key={id}>
             <Button
               isDisabled={movingIds.includes(id)}
-              isQuiet
+              variant="quiet"
               onPress={() => {
                 onOpenFolder(id);
               }}

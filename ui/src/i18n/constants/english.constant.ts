@@ -8,6 +8,10 @@ function countFiles(count: number): string {
   return `${count.toLocaleString('en')} ${count === 1 ? 'file' : 'files'}`;
 }
 
+function countPeople(count: number): string {
+  return `${count.toLocaleString('en')} ${count === 1 ? 'person' : 'people'}`;
+}
+
 export const ENGLISH: Messages = {
   driveLabel: 'Files',
   loading: 'Loading…',
@@ -25,6 +29,7 @@ export const ENGLISH: Messages = {
   sharedWithMe: 'Shared with me',
   starred: 'Starred',
   trash: 'Trash',
+  storage: 'Storage',
   search: 'Search by name',
   clearSearch: 'Clear search',
   searchResults: (search) => `Results for “\u2068${search}\u2069”`,
@@ -48,6 +53,7 @@ export const ENGLISH: Messages = {
     sharedWithMe: 'What others share with you appears here.',
     starred: 'Star an item to find it here.',
     trash: 'The trash is empty.',
+    storage: 'You have no files yet.',
   },
   emptySearch: 'Nothing has this in its name.',
   actions: {
@@ -59,6 +65,11 @@ export const ENGLISH: Messages = {
     replace: 'Replace content',
     move: 'Move',
     group: 'New folder with selection',
+    trash: 'Move to trash',
+    restore: 'Restore',
+    delete: 'Delete forever',
+    remove: 'Remove from my drive',
+    leave: 'Remove my access',
   },
   actionsLabel: (name) => `Actions for ${name}`,
   itemCount: countItems,
@@ -105,6 +116,29 @@ export const ENGLISH: Messages = {
   cancelUpload: (name) => `Cancel ${name}`,
   replaceExplanation:
     'The item keeps its name, its place and the people it is shared with. The old content is deleted and cannot come back.',
+  trashNote:
+    'Items here still use your storage, and are deleted for good after a while.',
+  deleteTitle: (count) => `Delete ${countItems(count)} forever?`,
+  deleteExplanation:
+    'This cannot be undone. Folders are deleted with what is inside. Only what others own goes back to their drives, together with everything in it.',
+  remove: 'Remove',
+  removeTitle: (count) => `Remove ${countItems(count)} from your drive?`,
+  removeExplanation:
+    'You do not own this, so it goes back to the drive of its owner and is not deleted.',
+  removalEffect: (itemCount, userCount) =>
+    userCount === 0
+      ? `This removes ${countItems(itemCount)} in total. Nobody else loses access.`
+      : `This removes ${countItems(itemCount)} in total, and ${countPeople(userCount)} can lose access.`,
+  leaveTitle: 'Remove your access?',
+  leaveExplanation:
+    'Only someone who may share this can give you access again. If a folder above it is shared with you too, you can still open it from there.',
+  usedOf: (used, limit) => `${used} of ${limit} used`,
+  heldForUploads: (size) => `${size} more is held for unfinished uploads.`,
+  storageNote:
+    'These are the files you own, the largest first. Files in the trash and in the folders of others count too.',
+  openUploads: 'Unfinished uploads',
+  openUploadsExplanation:
+    'They stopped before the end, or still run on another page or device. Cancel them to free their space.',
   chooseFile: 'Choose a file',
   preparingZips: (count) =>
     count === 1
@@ -123,6 +157,9 @@ export const ENGLISH: Messages = {
   differentFolders: 'The items must be in the same folder.',
   tooDeep: 'There are too many folders inside each other here.',
   inTrash: 'This is in the trash. Restore it first.',
+  notInTrash: 'This is no longer in the trash.',
+  parentInTrash: 'The folder of this item is in the trash. Restore it first.',
+  inheritedRole: 'Your access comes from a folder above. Remove it there.',
   nameRefused: 'This name is not allowed.',
   quotaExceeded: 'There is not enough space for this.',
   fileTooLarge: 'This file is too large.',

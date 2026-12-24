@@ -1,6 +1,7 @@
-.button,
-.primaryButton,
-.quietButton {
+.plain,
+.primary,
+.danger,
+.quiet {
   background: var(--_surface);
   border: 1px solid var(--_border);
   border-radius: var(--_radius);
@@ -15,34 +16,43 @@
   text-transform: none;
 }
 
-.quietButton {
+.quiet {
   background: transparent;
   border-color: transparent;
   padding-inline: 0.5rem;
 }
 
-.primaryButton {
+.primary {
   background: var(--_accent);
   border-color: var(--_accent);
   color: var(--_on-accent);
 }
 
-.button[data-hovered],
-.quietButton[data-hovered] {
+.danger {
+  background: var(--_danger);
+  border-color: var(--_danger);
+  color: var(--_background);
+}
+
+.plain[data-hovered],
+.quiet[data-hovered] {
   background: var(--_hover);
 }
 
-.button[data-focus-visible],
-.primaryButton[data-focus-visible],
-.quietButton[data-focus-visible] {
+.plain[data-focus-visible],
+.primary[data-focus-visible],
+.danger[data-focus-visible],
+.quiet[data-focus-visible] {
   outline: 2px solid var(--_accent);
   outline-offset: 2px;
 }
 
-.button[data-disabled],
-.primaryButton[data-disabled],
-.primaryButton[data-pending],
-.quietButton[data-disabled] {
+.plain[data-disabled],
+.primary[data-disabled],
+.primary[data-pending],
+.danger[data-disabled],
+.danger[data-pending],
+.quiet[data-disabled] {
   cursor: default;
   opacity: 0.5;
 }

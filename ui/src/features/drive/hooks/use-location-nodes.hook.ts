@@ -75,6 +75,22 @@ function createRequest(
     };
   }
 
+  if (section === 'storage') {
+    return {
+      queryKey: DRIVE_QUERY_KEYS.sectionNodes(section),
+      loadPage: async (cursor, signal) => {
+        const { items, nextCursor } = getData(
+          await api.GET('/v1/storage/files', {
+            params: { query: { cursor } },
+            signal,
+          }),
+        );
+
+        return { items: items.map(({ file }) => file), nextCursor };
+      },
+    };
+  }
+
   return {
     queryKey: DRIVE_QUERY_KEYS.sectionNodes(section),
     loadPage: async (cursor, signal) =>

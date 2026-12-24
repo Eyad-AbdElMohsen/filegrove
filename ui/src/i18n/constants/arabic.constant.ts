@@ -21,6 +21,16 @@ function countFiles(count: number): string {
   });
 }
 
+function countPeople(count: number): string {
+  return countInArabic(count, {
+    one: 'شخص واحد',
+    two: 'شخصين',
+    few: 'أشخاص',
+    many: 'شخصًا',
+    other: 'شخص',
+  });
+}
+
 export const ARABIC: Messages = {
   driveLabel: 'الملفات',
   loading: 'جارٍ التحميل…',
@@ -38,6 +48,7 @@ export const ARABIC: Messages = {
   sharedWithMe: 'المشتركة معي',
   starred: 'المميزة بنجمة',
   trash: 'سلة المحذوفات',
+  storage: 'المساحة',
   search: 'البحث بالاسم',
   clearSearch: 'مسح البحث',
   searchResults: (search) => `نتائج البحث عن «\u2068${search}\u2069»`,
@@ -61,6 +72,7 @@ export const ARABIC: Messages = {
     sharedWithMe: 'يظهر هنا ما يشاركه الآخرون معك.',
     starred: 'ميّز عنصرًا بنجمة لتجده هنا.',
     trash: 'سلة المحذوفات فارغة.',
+    storage: 'ليس لديك ملفات بعد.',
   },
   emptySearch: 'لا يوجد عنصر بهذا الاسم.',
   actions: {
@@ -72,6 +84,11 @@ export const ARABIC: Messages = {
     replace: 'استبدال المحتوى',
     move: 'نقل',
     group: 'مجلد جديد بالعناصر المحددة',
+    trash: 'نقل إلى سلة المحذوفات',
+    restore: 'استعادة',
+    delete: 'حذف نهائي',
+    remove: 'إزالة من ملفاتي',
+    leave: 'إزالة وصولي',
   },
   actionsLabel: (name) => `إجراءات ${name}`,
   itemCount: countItems,
@@ -125,6 +142,27 @@ export const ARABIC: Messages = {
   cancelUpload: (name) => `إلغاء رفع ${name}`,
   replaceExplanation:
     'يحتفظ العنصر باسمه ومكانه ومن تشاركه معهم. أما المحتوى القديم فيُحذف ولا يمكن استعادته.',
+  trashNote: 'ما زالت العناصر هنا تشغل مساحتك، وتُحذف نهائيًا بعد فترة.',
+  deleteTitle: (count) => `حذف ${countItems(count)} نهائيًا؟`,
+  deleteExplanation:
+    'لا يمكن التراجع عن هذا. تُحذف المجلدات بما فيها. وما يملكه آخرون فقط يعود إلى ملفاتهم مع كل ما بداخله.',
+  remove: 'إزالة',
+  removeTitle: (count) => `إزالة ${countItems(count)} من ملفاتك؟`,
+  removeExplanation: 'أنت لا تملك هذا، لذلك يعود إلى ملفات مالكه ولا يُحذف.',
+  removalEffect: (itemCount, userCount) =>
+    userCount === 0
+      ? `الإجمالي: إزالة ${countItems(itemCount)}. لن يفقد أحد غيرك الوصول.`
+      : `الإجمالي: إزالة ${countItems(itemCount)}، وقد يتأثر وصول ${countPeople(userCount)}.`,
+  leaveTitle: 'إزالة وصولك؟',
+  leaveExplanation:
+    'لا يستطيع إعادة وصولك إلا من يحق له مشاركة هذا العنصر. وإن كان مجلد أعلى منه مشتركًا معك أيضًا، فسيظل بإمكانك فتحه من هناك.',
+  usedOf: (used, limit) => `تم استخدام ${used} من ${limit}`,
+  heldForUploads: (size) => `${size} إضافية محجوزة لعمليات رفع لم تكتمل.`,
+  storageNote:
+    'هذه هي الملفات التي تملكها، الأكبر أولًا. وتشمل ما في سلة المحذوفات وما في مجلدات الآخرين.',
+  openUploads: 'عمليات رفع لم تكتمل',
+  openUploadsExplanation:
+    'توقفت قبل أن تنتهي، أو ما زالت تعمل في صفحة أو على جهاز آخر. ألغِها لتحرير مساحتها.',
   chooseFile: 'اختيار ملف',
   preparingZips: (count) =>
     count === 1
@@ -143,6 +181,9 @@ export const ARABIC: Messages = {
   differentFolders: 'يجب أن تكون العناصر في المجلد نفسه.',
   tooDeep: 'عدد المجلدات المتداخلة هنا كبير جدًا.',
   inTrash: 'هذا العنصر في سلة المحذوفات. استعده أولًا.',
+  notInTrash: 'لم يعد هذا العنصر في سلة المحذوفات.',
+  parentInTrash: 'مجلد هذا العنصر في سلة المحذوفات. استعده أولًا.',
+  inheritedRole: 'وصولك يأتي من مجلد أعلى. أزِله من هناك.',
   nameRefused: 'هذا الاسم غير مسموح به.',
   quotaExceeded: 'لا توجد مساحة كافية.',
   fileTooLarge: 'حجم هذا الملف أكبر من المسموح به.',
