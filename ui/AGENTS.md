@@ -1,27 +1,21 @@
 # Filegrove UI agent guide
 
-Filegrove UI is a React component that puts the file drive of [Filegrove core](https://github.com/Eyad-AbdElMohsen/filegrove) into any app. React 19, TypeScript 6, Vite 8, CSS Modules, React Aria Components, TanStack Query. These rules apply to people and agents alike.
+The rules in [../AGENTS.md](../AGENTS.md) apply here too, so read them first.
 
-The code must be simple, ordinary and easy to change. A frontend developer who opens it for the first time should find nothing clever. When two solutions are both correct, take the one that is easier to read.
+Filegrove UI is a React component that puts the file drive of [core](../core) into any app. React 19, TypeScript 6, Vite 8, CSS Modules, React Aria Components, TanStack Query.
+
+A frontend developer who opens the code for the first time should find nothing clever.
 
 ## How we work
 
-- One step of the plan at a time. Finish, review and commit a step before starting the next one.
-- Ask the owner when a decision is missing. If the work depends on the answer, stop and wait.
-- Before coding, write a short brief: goal, files to add, done condition.
-- Write code and tests together. A behaviour rule without a test is not finished.
 - Look at every new screen in a browser: wide and narrow, English and Arabic, light and dark, with the keyboard only.
-- Before handing off, run `npm run check`, `npm test` and `npm run test:e2e`, and report the real results.
-- Another reviewer, not the author, reviews every step against this file. Tokens, permissions, public links and deleting get their own focused review.
-- Commit each reviewed step as small, focused commits that pass every check. Messages use the imperative: `Add the file table`. Do not add `Co-Authored-By` or any other attribution line.
-- Never push, publish or create a remote repository without the owner's request. Any remote stays private until the owner says otherwise.
-- Code, comments, commits and docs are in English.
-- Update this file and `README.md` in the same change when a rule, command or folder changes.
+- Before handing off, run `npm run check`, `npm test` and `npm run test:e2e`.
+- Tokens, permissions, public links and deleting get their own focused review.
 
 ## Structure
 
 ```text
-openapi/filegrove.json   core's API description
+openapi/filegrove.json   core's API description, written by core
 playground/              a small app that uses the component, for development and as an example
 src/
   public.ts              everything a React app can import, and nothing else
@@ -81,7 +75,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Named types live only in `.type.ts` files. The props of a component that nobody else needs can stand in its signature.
 - Every named function declares its return type.
 - Use unions of strings instead of enums.
-- Types of requests and answers come from `src/api/generated`. Never edit or repeat them. After core changes, copy its `/docs-json` to `openapi/filegrove.json` and run `npm run api:types`.
+- Types of requests and answers come from `src/api/generated`. Never edit or repeat them. After core changes, run `npm run api:describe` in `../core`, and then `npm run api:types` here.
 
 ## Components and hooks
 
@@ -133,13 +127,8 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 
 ## Readability
 
-- A function does one thing, and its name says what. Return early instead of nesting.
-- Names are full words. Booleans read as a question: `isStarred`, `canMove`.
-- No magic numbers or strings. Name them in a constant.
-- Comments explain why, not what. No commented-out code, and no TODO without an issue.
+- Every dependency reaches the users of each app, so think twice before you add one.
 - Extract something shared at its second real use, not before.
-- Add a dependency only when it clearly beats a few lines of our own code. Every dependency reaches the users of each app.
-- Do not write code for a feature we have not started.
 
 ## Technical notes
 

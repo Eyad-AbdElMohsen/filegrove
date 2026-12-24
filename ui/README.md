@@ -157,7 +157,7 @@ The drive fills its parent, so give that a height. Set any of these on an elemen
 
 ## Develop
 
-1. In the folder of core, run `docker compose up -d --build --wait api`.
+1. In `../core`, run `docker compose up -d --build --wait api`.
 2. Here, run `npm install` and `npm run dev`, and open http://localhost:5173. Add `?user=sara&locale=ar` to start as someone else or in Arabic. `/shared.html` is the page for links.
 
 | Command                | Does                                                        |
@@ -170,7 +170,7 @@ The drive fills its parent, so give that a height. Set any of these on an elemen
 
 If core runs elsewhere, set `VITE_FILEGROVE_API_URL` and `FILEGROVE_API_KEY`.
 
-The rules for the code are in [AGENTS.md](AGENTS.md).
+The rules for the code are in [AGENTS.md](AGENTS.md) and [../AGENTS.md](../AGENTS.md).
 
 ## License
 

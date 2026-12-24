@@ -1,6 +1,6 @@
-# Filegrove
+# Filegrove core
 
-A self-hosted file drive for your app: folders, uploads, sharing and trash, behind a REST API.
+The backend of [Filegrove](../README.md): folders, uploads, sharing and trash, behind a REST API. To show the drive in your app, add the React component in [ui](../ui/README.md).
 
 > Not released yet. The API can still change.
 
@@ -170,8 +170,9 @@ npm run start:dev
 | `npm run check`            | Format check, lint, type check and build                            |
 | `npm test`                 | Unit and integration tests. Starts its own PostgreSQL and SeaweedFS |
 | `npm run test:unit`        | Unit tests only, without Docker                                     |
+| `npm run api:describe`     | Writes the API description that the UI builds its types from        |
 
-Read [AGENTS.md](AGENTS.md) before changing code.
+Read [AGENTS.md](AGENTS.md) and [../AGENTS.md](../AGENTS.md) before changing code.
 
 ## License
 

@@ -1,22 +1,13 @@
-# Filegrove agent guide
+# Filegrove core agent guide
 
-Filegrove is a self-hosted file service (a Google Drive-like backend) that developers run next to their own app. NestJS 12, TypeScript 6, ESM, PostgreSQL 16, TypeORM. These rules apply to people and agents alike.
+The rules in [../AGENTS.md](../AGENTS.md) apply here too, so read them first.
 
-The code must be simple, readable and well structured. When two solutions are both correct, take the one that is easier to read.
+Core is a self-hosted file service (a Google Drive-like backend) that developers run next to their own app. NestJS 12, TypeScript 6, ESM, PostgreSQL 16, TypeORM.
 
 ## How we work
 
-- One implementation step at a time. Finish, review and commit a step before starting the next one.
-- Ask the owner when a decision is missing. If the work depends on the answer, stop and wait. Never guess and move on.
-- Before coding, write a short brief: goal, files to add, done condition.
-- Write code and tests together. A behaviour rule without a test is not finished.
-- Before handing off, run `npm run check` and `npm test`, and report the real results.
-- Another reviewer, not the author, reviews every step against this file. Changes to permissions, transactions or locks get their own focused review.
-- Commit each reviewed step as small, focused commits that pass every check. Messages use the imperative: `Add user tokens`. Do not add `Co-Authored-By` or any other attribution line.
-- Never push, publish or create a remote repository without the owner's request. Any remote stays private until the owner says otherwise.
-- Code, comments, commits and docs are in English.
-- Update this file and `README.md` in the same change when a rule, command or folder changes.
-- Update `../docs/filegrove-for-ai.md` in the same change when a route, field, error code or setting changes. AI assistants integrate Filegrove from that file alone, so it must match the code. Its React part follows `src/public.ts` of Filegrove UI.
+- Before handing off, run `npm run check` and `npm test`.
+- Changes to permissions, transactions or locks get their own focused review.
 
 ## Structure
 
@@ -31,7 +22,6 @@ src/
       controllers/  services/  queries/  entities/  dtos/
       types/  enums/  constants/  jobs/  utilities/
 test/          tests that need the running app or a real database
-docs/          the integration guide that developers give to an AI assistant
 demo/          a small page and backend that use the API, in plain JavaScript without a build
 ```
 
@@ -121,15 +111,10 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 
 ## Readability
 
-- A function does one thing, and its name says what. Return early instead of nesting.
-- Names are full words: `parentFolder`, not `pf`. Booleans read as a question: `isTrashed`, `canEdit`.
-- No magic numbers or strings. Name them in a constant or an enum.
 - No flag arguments that switch what a function does. Write two functions.
-- Comments explain why, not what. No commented-out code, and no TODO without an issue.
 - Leave a blank line between class members and between logical steps.
+- Check the official `@nestjs/*` packages before you add another dependency.
 - Add an interface only when it has two real implementations. No CQRS, event bus or generic base classes.
-- Add a dependency only when it clearly beats a few lines of our own code. Check the official `@nestjs/*` packages first.
-- Do not write code for a feature we have not started.
 
 ## Technical notes
 
@@ -150,5 +135,5 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Every upload is multipart, also with one part, so its URLs stop working when it is complete and nobody can overwrite the file.
 - Integration tests start their own PostgreSQL and SeaweedFS containers, so Docker must be running. The files share one database and run in parallel, so every test creates its own users.
 - Background jobs run on BullMQ with its PostgreSQL backend, so there is no Redis. Its tables live in the schema `bullmq` and come from `npm run migration:deploy`.
-- The UI generates its types from `/docs-json`. Mark an input that has a default with `@ApiPropertyOptional()`, or clients must always send it.
+- The UI generates its types from the description that `npm run api:describe` writes, which is also at `/docs-json`. Mark an input that has a default with `@ApiPropertyOptional()`, or clients must always send it.
 - NestJS docs for this version: https://docs.nestjs.com/llms.txt

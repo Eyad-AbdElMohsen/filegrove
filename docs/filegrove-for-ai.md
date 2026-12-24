@@ -48,9 +48,9 @@ browser ── own session ──> app backend ── X-API-Key ──> core
 
 ## Step 1: Run core
 
-Filegrove is not published yet. There is no public Docker image and no npm package, so `docker pull` and `npm install @filegrove/react` do not work. The developer needs both repositories on their computer: `filegrove` and `filegrove-ui`.
+Filegrove is not published yet. There is no public Docker image and no npm package, so `docker pull` and `npm install @filegrove/react` do not work. The developer needs the repository `filegrove` on their computer. Core is in its folder `core`, and the React component in `ui`.
 
-In the folder of core, with the port of the app's **frontend** as `DEMO_PORT`:
+In the folder `core`, with the port of the app's **frontend** as `DEMO_PORT`:
 
 ```bash
 DEMO_PORT=3001 docker compose up --build --wait api
@@ -163,7 +163,7 @@ When these happen in the app:
 
 ## Step 3: Show the drive
 
-Build the package in the folder of `filegrove-ui`:
+Build the package in the folder `ui`:
 
 ```bash
 npm ci
@@ -176,7 +176,7 @@ npm pack
 The app needs a bundler that imports CSS from packages. Install the file that `npm pack` made, with the right path:
 
 ```bash
-npm install ../filegrove-ui/filegrove-react-0.0.0.tgz
+npm install ../filegrove/ui/filegrove-react-0.0.0.tgz
 ```
 
 ```tsx
@@ -216,7 +216,7 @@ export function FilesPage({ userId }: { userId: string }) {
 
 ### Without React
 
-`mountFilegrove` shows the same drive in any element. React is inside the script, so the app does not need it. Copy `dist/filegrove-mount.js` and `dist/filegrove.css` from `filegrove-ui` to the public files of the app:
+`mountFilegrove` shows the same drive in any element. React is inside the script, so the app does not need it. Copy `dist/filegrove-mount.js` and `dist/filegrove.css` from the folder `ui` to the public files of the app:
 
 ```html
 <link rel="stylesheet" href="/filegrove/filegrove.css" />
