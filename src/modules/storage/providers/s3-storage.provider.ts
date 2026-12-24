@@ -1,8 +1,10 @@
+import { Readable } from 'node:stream';
 import {
   AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
   CreateMultipartUploadCommand,
   DeleteObjectCommand,
+  GetObjectCommand,
   HeadObjectCommand,
   ListPartsCommand,
   NoSuchUpload,
@@ -11,12 +13,14 @@ import {
   UploadPartCommand,
 } from '@aws-sdk/client-s3';
 import type { Part } from '@aws-sdk/client-s3';
+import { Upload } from '@aws-sdk/lib-storage';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from '@nestjs/common';
 import type { OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createStorageClientOptions } from '../../../config/storage/storage.config.js';
 import type { EnvironmentConfig } from '../../../config/environment/environment.config.js';
+import type { DownloadHeaders } from '../types/download-headers.type.js';
 import type {
   PartToSign,
   SignedPart,
@@ -24,6 +28,11 @@ import type {
 } from '../types/storage-part.type.js';
 import type { StorageUpload } from '../types/storage-upload.type.js';
 import { StorageProvider } from './storage.provider.js';
+
+/** S3 allows 10,000 parts. A few stay free, because the size is a guess. */
+const MAX_PARTS_PER_STREAM = 9000;
+
+const MIN_STREAM_PART_SIZE_BYTES = 8 * 1024 ** 2;
 
 /** Works with Amazon S3 and with servers that speak its API. */
 @Injectable()
@@ -131,6 +140,57 @@ export class S3StorageProvider
       if (!(error instanceof NoSuchUpload)) {
         throw error;
       }
+    }
+  }
+
+  signDownload(
+    key: string,
+    { contentType, contentDisposition }: DownloadHeaders,
+    expiresInSeconds: number,
+  ): Promise<string> {
+    return getSignedUrl(
+      this.signingClient,
+      new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        ResponseContentType: contentType,
+        ResponseContentDisposition: contentDisposition,
+      }),
+      { expiresIn: expiresInSeconds },
+    );
+  }
+
+  async readObject(key: string): Promise<Readable> {
+    const { Body: body } = await this.client.send(
+      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+    );
+
+    if (!(body instanceof Readable)) {
+      throw new Error('Storage returned no content');
+    }
+
+    return body;
+  }
+
+  async writeObject(
+    key: string,
+    content: Readable,
+    approximateSizeBytes: number,
+  ): Promise<void> {
+    const upload = new Upload({
+      client: this.client,
+      params: { Bucket: this.bucket, Key: key, Body: content },
+      partSize: Math.max(
+        MIN_STREAM_PART_SIZE_BYTES,
+        Math.ceil(approximateSizeBytes / MAX_PARTS_PER_STREAM),
+      ),
+    });
+
+    try {
+      await upload.done();
+    } finally {
+      // After an error, nobody reads the rest.
+      content.destroy();
     }
   }
 

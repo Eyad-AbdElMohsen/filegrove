@@ -15,7 +15,7 @@ import type { NewUpload } from '../types/new-upload.type.js';
 import type { UploadWithParts } from '../types/upload-with-parts.type.js';
 import { choosePartSize } from '../utilities/choose-part-size.utility.js';
 import { countParts } from '../utilities/count-parts.utility.js';
-import { getFileKey } from '../utilities/get-file-key.utility.js';
+import { getFileKey } from '../../data/utilities/get-file-key.utility.js';
 import { UploadPartsService } from './upload-parts.service.js';
 import { UploadRulesService } from './upload-rules.service.js';
 

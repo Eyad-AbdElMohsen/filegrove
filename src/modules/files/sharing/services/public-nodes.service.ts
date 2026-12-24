@@ -3,6 +3,9 @@ import { DataSource } from 'typeorm';
 import type { EntityManager } from 'typeorm';
 import type { PageQueryDto } from '../../../../common/dtos/page-query.dto.js';
 import { Node } from '../../data/entities/node.entity.js';
+import type { Disposition } from '../../downloads/enums/disposition.enum.js';
+import { FileUrlsService } from '../../downloads/services/file-urls.service.js';
+import type { FileUrl } from '../../downloads/types/file-url.type.js';
 import { FolderContentsService } from '../../nodes/services/folder-contents.service.js';
 import type { NodePage } from '../../nodes/types/node-page.type.js';
 import { LinkAccessService } from '../../permissions/services/link-access.service.js';
@@ -17,12 +20,19 @@ export class PublicNodesService {
     private readonly linkAccessService: LinkAccessService,
     private readonly nodeAccessService: NodeAccessService,
     private readonly folderContentsService: FolderContentsService,
+    private readonly fileUrlsService: FileUrlsService,
   ) {}
 
   getNode(nodeId: string): Promise<Node> {
     return this.dataSource.transaction('REPEATABLE READ', (manager) =>
       this.requireOpenNode(manager, nodeId),
     );
+  }
+
+  async getFileUrl(nodeId: string, disposition: Disposition): Promise<FileUrl> {
+    const node = await this.getNode(nodeId);
+
+    return this.fileUrlsService.create(node, disposition);
   }
 
   listFolder(folderId: string, page: PageQueryDto): Promise<NodePage> {

@@ -14,7 +14,7 @@ import { StorageDeletion } from '../../src/modules/files/data/entities/storage-d
 import { Node } from '../../src/modules/files/data/entities/node.entity.js';
 import { Upload } from '../../src/modules/files/uploads/entities/upload.entity.js';
 import { StorageCleanupService } from '../../src/modules/files/uploads/services/storage-cleanup.service.js';
-import { getFileKey } from '../../src/modules/files/uploads/utilities/get-file-key.utility.js';
+import { getFileKey } from '../../src/modules/files/data/utilities/get-file-key.utility.js';
 import { StorageProvider } from '../../src/modules/storage/providers/storage.provider.js';
 import { createFilesClient } from '../utilities/create-files-client.utility.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';

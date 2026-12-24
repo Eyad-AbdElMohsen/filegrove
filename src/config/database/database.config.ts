@@ -4,6 +4,7 @@ import { Node } from '../../modules/files/data/entities/node.entity.js';
 import { StorageDeletion } from '../../modules/files/data/entities/storage-deletion.entity.js';
 import { NodeGrant } from '../../modules/files/permissions/entities/node-grant.entity.js';
 import { OwnershipInvitation } from '../../modules/files/ownership/entities/ownership-invitation.entity.js';
+import { Download } from '../../modules/files/downloads/entities/download.entity.js';
 import { NodeRecent } from '../../modules/files/recents/entities/node-recent.entity.js';
 import { NodeStar } from '../../modules/files/stars/entities/node-star.entity.js';
 import { ShareLink } from '../../modules/files/share-links/entities/share-link.entity.js';
@@ -20,6 +21,7 @@ import { AddLinkAccess1798124400000 } from './migrations/1798124400000-add-link-
 import { CreateShareLinks1798128000000 } from './migrations/1798128000000-create-share-links.migration.js';
 import { AddContentReplacement1798131600000 } from './migrations/1798131600000-add-content-replacement.migration.js';
 import { AddNameSearch1798142400000 } from './migrations/1798142400000-add-name-search.migration.js';
+import { CreateDownloads1798146000000 } from './migrations/1798146000000-create-downloads.migration.js';
 import { CreateNodeStarsAndRecents1798138800000 } from './migrations/1798138800000-create-node-stars-and-recents.migration.js';
 import { CreateOwnershipInvitations1798135200000 } from './migrations/1798135200000-create-ownership-invitations.migration.js';
 
@@ -33,6 +35,7 @@ export function createDatabaseOptions(url: string): DataSourceOptions {
     connectTimeoutMS: CONNECT_TIMEOUT_MILLISECONDS,
     synchronize: false,
     entities: [
+      Download,
       User,
       Node,
       NodeGrant,
@@ -58,6 +61,7 @@ export function createDatabaseOptions(url: string): DataSourceOptions {
       CreateOwnershipInvitations1798135200000,
       CreateNodeStarsAndRecents1798138800000,
       AddNameSearch1798142400000,
+      CreateDownloads1798146000000,
     ],
     migrationsTransactionMode: 'each',
     // Makes ids with gen_random_uuid(), which PostgreSQL has built in.

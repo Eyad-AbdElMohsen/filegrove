@@ -6,7 +6,7 @@ import type { SignedPart } from '../../../storage/types/storage-part.type.js';
 import { PART_URL_LIFETIME_SECONDS } from '../constants/upload.constant.js';
 import type { Upload } from '../entities/upload.entity.js';
 import { countParts } from '../utilities/count-parts.utility.js';
-import { getFileKey } from '../utilities/get-file-key.utility.js';
+import { getFileKey } from '../../data/utilities/get-file-key.utility.js';
 import { getPartSize } from '../utilities/get-part-size.utility.js';
 import { OpenUploadsService } from './open-uploads.service.js';
 

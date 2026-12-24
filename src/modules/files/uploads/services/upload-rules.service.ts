@@ -4,7 +4,7 @@ import { ErrorCode } from '../../../../common/enums/error-code.enum.js';
 import { AppException } from '../../../../common/exceptions/app.exception.js';
 import { EnvironmentConfig } from '../../../../config/environment/environment.config.js';
 import type { NewUpload } from '../types/new-upload.type.js';
-import { matchesMimeType } from '../utilities/matches-mime-type.utility.js';
+import { matchesMimeType } from '../../data/utilities/matches-mime-type.utility.js';
 
 /** The limits that whoever runs the service sets for uploads. */
 @Injectable()

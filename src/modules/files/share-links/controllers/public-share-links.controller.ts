@@ -14,6 +14,8 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 import { PageQueryDto } from '../../../../common/dtos/page-query.dto.js';
 import { PublicAccess } from '../../../auth/decorators/public-access.decorator.js';
 import { NodeParamsDto } from '../../data/dtos/node-params.dto.js';
+import { FileUrlQueryDto } from '../../downloads/dtos/file-url-query.dto.js';
+import { FileUrlResponseDto } from '../../downloads/dtos/file-url-response.dto.js';
 import { PublicNodePageResponseDto } from '../../nodes/dtos/public-node-page-response.dto.js';
 import { PublicNodeResponseDto } from '../../nodes/dtos/public-node-response.dto.js';
 import { VisitorToken } from '../decorators/visitor-token.decorator.js';
@@ -51,6 +53,26 @@ export class PublicShareLinksController {
     const node = await this.visitorNodesService.getNode(visitorToken, nodeId);
 
     return PublicNodeResponseDto.fromNode(node);
+  }
+
+  /**
+   * Needs the token of a visit. When the link does not allow downloads, only
+   * `inline` works.
+   */
+  @Get('nodes/:nodeId/download')
+  @ApiBearerAuth()
+  async getFileUrl(
+    @VisitorToken() visitorToken: string | undefined,
+    @Param() { nodeId }: NodeParamsDto,
+    @Query() { disposition }: FileUrlQueryDto,
+  ): Promise<FileUrlResponseDto> {
+    const fileUrl = await this.visitorNodesService.getFileUrl(
+      visitorToken,
+      nodeId,
+      disposition,
+    );
+
+    return FileUrlResponseDto.fromFileUrl(fileUrl);
   }
 
   /** Needs the token of a visit. */

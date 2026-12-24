@@ -9,7 +9,7 @@ const EXTENSION_MAX_LENGTH = 20;
 /** Returns the name itself when free, or the first free `name (1).ext`. */
 export function findAvailableName(
   { type, name }: NamedNode,
-  takenNames: ReadonlySet<string>,
+  takenNames: Pick<ReadonlySet<string>, 'has'>,
 ): string {
   if (!takenNames.has(name)) {
     return name;

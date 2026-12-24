@@ -60,19 +60,26 @@ The type is what the client says about the file. Filegrove does not look inside,
 
 To replace the content of a file, call `POST /v1/nodes/:id/content` with the new size and the `fileId` you last saw, then send the parts and complete it in the same way. The item keeps its name, owner and sharing. The owner of the file pays for the space, and needs room for the new content until the old one is gone.
 
+## Download files
+
+- **One file:** `GET /v1/nodes/:id/download` returns a URL that works for one hour without a token. Add `?disposition=inline` to show an image, PDF, text, audio or video in the browser. Other types, such as HTML and SVG, can hold scripts and are only saved.
+- **Folders, or several items:** `POST /v1/downloads` with the `nodeIds` starts a zip in the background. Call `GET /v1/downloads/:id` until the status is `ready`, then open its `url`. If a file in it was moved, changed or deleted meanwhile, the answer is 409 and you start again. A zip holds up to 5,000 items and is deleted after 24 hours.
+
+If the service stops while it writes a zip, storage can keep parts of it. Add a rule to your bucket that aborts incomplete multipart uploads after 8 days. Uploads need 7.
+
 ## Share with a link
 
 There are two kinds. Your app builds the address of the page in both.
 
 - **Link access** opens an item to anyone who has its id. `PUT /v1/nodes/:id/link-access` with the role `viewer`, `editor` or `null`. People without an account read it at `/v1/public/nodes/:id`. Editing needs a user token.
-- **Share links** are view only and can have a password, an expiry date and downloads turned off. Create one with `POST /v1/nodes/:id/share-links` and put its token in your address. Your page sends the token to `POST /v1/public/share-links/open`, gets a visitor token for one hour, and reads `/v1/public/share-links/nodes/:id` with it.
+- **Share links** are view only and can have a password, an expiry date and downloads turned off. With downloads off, visitors only get files that a browser can show. They can still save what they see. Create one with `POST /v1/nodes/:id/share-links` and put its token in your address. Your page sends the token to `POST /v1/public/share-links/open`, gets a visitor token for one hour, and reads `/v1/public/share-links/nodes/:id` with it.
 
 Both work only while the person who turned them on may still edit the item. If the API runs behind a proxy, set `TRUSTED_PROXY_COUNT`, so that password attempts are counted for each visitor and not for the proxy. Each API container counts on its own.
 
 ## Find files
 
 - `GET /v1/search?name=report` finds any part of a name in the user's files and in everything shared with them.
-- `GET /v1/nodes?section=recent` lists the files a user uploaded or changed. `section=starred` lists what they marked with `PUT /v1/nodes/:id/star`.
+- `GET /v1/nodes?section=recent` lists the files a user uploaded, changed or opened. `section=starred` lists what they marked with `PUT /v1/nodes/:id/star`.
 
 ## Change the owner
 

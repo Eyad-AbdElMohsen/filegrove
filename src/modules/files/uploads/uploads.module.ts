@@ -5,6 +5,7 @@ import { SchedulesModule } from '../../schedules/schedules.module.js';
 import { StorageModule } from '../../storage/storage.module.js';
 import { AuditModule } from '../audit/audit.module.js';
 import { DataModule } from '../data/data.module.js';
+import { DownloadsModule } from '../downloads/downloads.module.js';
 import { PermissionsModule } from '../permissions/permissions.module.js';
 import { QuotaModule } from '../quota/quota.module.js';
 import { RecentsModule } from '../recents/recents.module.js';
@@ -30,6 +31,7 @@ import { UploadRulesService } from './services/upload-rules.service.js';
   imports: [
     AuditModule,
     DataModule,
+    DownloadsModule,
     PermissionsModule,
     QuotaModule,
     RecentsModule,

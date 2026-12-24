@@ -36,7 +36,7 @@ test/          tests that need the running app or a real database
 
 Create a folder only when it has a file to hold.
 
-`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages roles and link access, `files/share-links` serves view-only links, `files/ownership` changes owners, `files/search`, `files/stars` and `files/recents` help users find items, `files/trash` covers trash, removal and deletion, `files/uploads` takes new files and deletes unused bytes, `files/quota` limits and lists what a user stores, and `files/audit` records history.
+`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages roles and link access, `files/share-links` serves view-only links, `files/ownership` changes owners, `files/search`, `files/stars` and `files/recents` help users find items, `files/trash` covers trash, removal and deletion, `files/uploads` takes new files and deletes unused bytes, `files/downloads` hands out files and builds zips, `files/quota` limits and lists what a user stores, and `files/audit` records history.
 
 | Layer      | Does                                                             | Never does                             |
 | ---------- | ---------------------------------------------------------------- | -------------------------------------- |
@@ -140,6 +140,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - A new `fileId` means new content, so it also detects conflicts. Content is never changed in place.
 - Bytes are never deleted inside a request. The transaction that makes them useless adds a row to `storageDeletions`, and a job deletes them.
 - Used space is the sum of `nodes.sizeBytes` by owner plus open uploads. There is no counter to keep in sync. Take space only through `QuotaService`.
+- Files leave storage only through signed URLs from `FileUrlsService`, which decides what a browser may show. The API never sends file bytes itself.
 - Every upload is multipart, also with one part, so its URLs stop working when it is complete and nobody can overwrite the file.
 - Integration tests start their own PostgreSQL and SeaweedFS containers, so Docker must be running. The files share one database and run in parallel, so every test creates its own users.
 - Background jobs run on BullMQ with its PostgreSQL backend, so there is no Redis. Its tables live in the schema `bullmq` and come from `npm run migration:deploy`.

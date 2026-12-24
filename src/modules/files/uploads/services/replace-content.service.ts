@@ -1,8 +1,6 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { DataSource, In, MoreThan } from 'typeorm';
 import type { EntityManager } from 'typeorm';
-import { ErrorCode } from '../../../../common/enums/error-code.enum.js';
-import { AppException } from '../../../../common/exceptions/app.exception.js';
 import { AuditAction } from '../../audit/enums/audit-action.enum.js';
 import { AuditService } from '../../audit/services/audit.service.js';
 import { Node } from '../../data/entities/node.entity.js';
@@ -11,6 +9,7 @@ import { NodeType } from '../../data/enums/node-type.enum.js';
 import { DriveLocksService } from '../../data/services/drive-locks.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
+import { createNotAFileException } from '../../permissions/utilities/create-not-a-file-exception.utility.js';
 import { RecentsService } from '../../recents/services/recents.service.js';
 import type { ReplaceContentDto } from '../dtos/replace-content.dto.js';
 import { Upload } from '../entities/upload.entity.js';
@@ -126,11 +125,7 @@ export class ReplaceContentService {
     );
 
     if (node.type !== NodeType.File) {
-      throw new AppException(
-        HttpStatus.BAD_REQUEST,
-        ErrorCode.NotAFile,
-        'The item is not a file.',
-      );
+      throw createNotAFileException();
     }
 
     if (node.fileId !== fileId) {

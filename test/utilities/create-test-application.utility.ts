@@ -30,6 +30,8 @@ export async function createTestApplication(
     await import('../../src/modules/files/uploads/jobs/storage-cleanup.job.js');
   const { TrashCleanupJob } =
     await import('../../src/modules/files/trash/jobs/trash-cleanup.job.js');
+  const { ZipJob } =
+    await import('../../src/modules/files/downloads/jobs/zip.job.js');
 
   const testingModule = await Test.createTestingModule({
     imports: [AppModule],
@@ -48,6 +50,7 @@ export async function createTestApplication(
   // another and disturb it. A test that needs the worker resumes it.
   await app.get(TrashCleanupJob).worker.pause();
   await app.get(StorageCleanupJob).worker.pause();
+  await app.get(ZipJob).worker.pause();
 
   return app;
 }

@@ -5,6 +5,9 @@ import type { EnvironmentConfig } from '../environment/environment.config.js';
 const CONNECTION_TIMEOUT_MILLISECONDS = 5_000;
 const REQUEST_TIMEOUT_MILLISECONDS = 60_000;
 
+/** Ends a transfer that stands still. */
+const SOCKET_TIMEOUT_MILLISECONDS = 120_000;
+
 export function createStorageClientOptions(
   config: ConfigService<EnvironmentConfig, true>,
   endpoint: string | undefined,
@@ -28,6 +31,7 @@ export function createStorageClientOptions(
       connectionTimeout: CONNECTION_TIMEOUT_MILLISECONDS,
       requestTimeout: REQUEST_TIMEOUT_MILLISECONDS,
       throwOnRequestTimeout: true,
+      socketTimeout: SOCKET_TIMEOUT_MILLISECONDS,
     },
   };
 }

@@ -2,24 +2,27 @@ import { Injectable } from '@nestjs/common';
 import { DataSource, In, MoreThan } from 'typeorm';
 import { StorageProvider } from '../../../storage/providers/storage.provider.js';
 import { StorageDeletion } from '../../data/entities/storage-deletion.entity.js';
+import { ExpireDownloadsQuery } from '../../downloads/queries/expire-downloads.query.js';
 import { STORAGE_CLEANUP_BATCH_SIZE } from '../constants/storage-cleanup.constant.js';
 import { CloseUploadsQuery } from '../queries/close-uploads.query.js';
-import { getFileKey } from '../utilities/get-file-key.utility.js';
+import { getFileKey } from '../../data/utilities/get-file-key.utility.js';
 
 @Injectable()
 export class StorageCleanupService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly closeUploadsQuery: CloseUploadsQuery,
+    private readonly expireDownloadsQuery: ExpireDownloadsQuery,
     private readonly storageProvider: StorageProvider,
   ) {}
 
   /**
-   * Closes expired uploads, then deletes all bytes nobody needs. One file that
+   * Closes expired uploads and zips, then deletes all bytes nobody needs. One file that
    * storage cannot delete does not hold up the others. The next run retries it.
    */
   async cleanUp(): Promise<void> {
     await this.closeUploadsQuery.closeExpired(this.dataSource.manager);
+    await this.expireDownloadsQuery.execute(this.dataSource.manager);
 
     let batch = await this.findBatch();
     let failureCount = 0;

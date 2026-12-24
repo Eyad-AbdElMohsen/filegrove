@@ -5,7 +5,7 @@ import { StorageProvider } from '../../../storage/providers/storage.provider.js'
 import type { StorageUpload } from '../../../storage/types/storage-upload.type.js';
 import type { Upload } from '../entities/upload.entity.js';
 import { findMissingParts } from '../utilities/find-missing-parts.utility.js';
-import { getFileKey } from '../utilities/get-file-key.utility.js';
+import { getFileKey } from '../../data/utilities/get-file-key.utility.js';
 import { OpenUploadsService } from './open-uploads.service.js';
 
 @Injectable()
