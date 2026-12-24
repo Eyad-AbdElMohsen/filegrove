@@ -74,6 +74,50 @@ export interface Messages extends Record<Section, string> {
   cancelUpload: (name: string) => string;
   replaceExplanation: string;
   chooseFile: string;
+  done: string;
+
+  /** Isolate the name, because it can be in the other direction. */
+  shareTitle: (name: string) => string;
+  people: string;
+  links: string;
+  addPerson: string;
+  nobodyFound: string;
+  roles: Record<'owner' | 'editor' | 'viewer', string>;
+  roleOf: (name: string) => string;
+  removeAccess: string;
+
+  /** Takes the own setting of an item away, so the folder above decides. */
+  sameAsFolder: string;
+
+  /** The name of a folder above, when the user may know it. */
+  accessFrom: (folderName: string | undefined) => string;
+  anyoneWithLink: string;
+  linkOff: string;
+  linkOpenAbove: (role: string) => string;
+  linkAccessNote: string;
+  copyLink: string;
+  copied: string;
+  copyByHand: string;
+  shareLinks: string;
+  shareLinksNote: string;
+  newShareLink: string;
+  shareLinkFrom: (day: string) => string;
+  linkInactive: string;
+  linkUntil: (day: string) => string;
+  linkHasPassword: string;
+  linkOnlyShows: string;
+  editLink: (name: string) => string;
+  deleteLink: (name: string) => string;
+  deleteLinkQuestion: string;
+  deleteForGood: string;
+  allowDownload: string;
+  usePassword: string;
+  password: string;
+  newPassword: string;
+  passwordTooShort: (length: number) => string;
+  useLastDay: string;
+  lastDay: string;
+  dayIsOver: string;
 
   /** Core decides how long items stay, so do not name a number of days. */
   trashNote: string;
@@ -105,6 +149,9 @@ export interface Messages extends Record<Section, string> {
   tooDeep: string;
   inTrash: string;
   notInTrash: string;
+  userNotFound: string;
+  ownerRoleFixed: string;
+  shareLinkGone: string;
   parentInTrash: string;
   inheritedRole: string;
   nameRefused: string;
@@ -133,6 +180,9 @@ export type ErrorMessageKey =
   | 'tooDeep'
   | 'inTrash'
   | 'notInTrash'
+  | 'userNotFound'
+  | 'ownerRoleFixed'
+  | 'shareLinkGone'
   | 'parentInTrash'
   | 'inheritedRole'
   | 'nameRefused'

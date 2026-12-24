@@ -1,4 +1,5 @@
 import type { Locale, Messages } from '../i18n/types/messages.type.js';
+import type { AppUser } from './app-user.type.js';
 import type { FilegroveFailure } from './filegrove-failure.type.js';
 import type { FilegroveLocation } from './filegrove-location.type.js';
 
@@ -11,6 +12,19 @@ export interface FilegroveProps {
    * To show the drive of another user, also change the `key` of the component.
    */
   getToken: () => Promise<string>;
+
+  /**
+   * Finds people in your app by what the user types. Without it, nobody new can
+   * be added to an item.
+   */
+  searchUsers?: (query: string, signal: AbortSignal) => Promise<AppUser[]>;
+
+  /**
+   * The page of your app that shows `FilegroveShared`. What to show is added
+   * after a `#`. The address cannot have a `#` of
+   * its own. Without it, no new links can be made.
+   */
+  sharePageUrl?: string;
 
   /** English by default. */
   locale?: Locale;

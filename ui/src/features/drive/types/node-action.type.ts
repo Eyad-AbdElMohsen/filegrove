@@ -4,6 +4,7 @@ import type { Schemas } from '../../../api/types/api-client.type.js';
 export type NodeAction =
   | 'open'
   | 'download'
+  | 'share'
   | 'star'
   | 'unstar'
   | 'rename'

@@ -4,7 +4,3 @@
   gap: 0.5rem;
   justify-content: end;
 }
-
-.error {
-  color: var(--_danger);
-}

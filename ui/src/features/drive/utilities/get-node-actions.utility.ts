@@ -16,6 +16,13 @@ const RULES: NodeActionRule[] = [
     isAllowed: ({ isInTrash }) => !isInTrash,
   },
   {
+    // Whoever has only the link cannot share.
+    action: 'share',
+    isForMany: false,
+    isAllowed: ({ isInTrash, ownRole }) =>
+      !isInTrash && (ownRole === 'owner' || ownRole === 'editor'),
+  },
+  {
     // Whoever has only the link cannot star.
     action: 'star',
     isForMany: false,

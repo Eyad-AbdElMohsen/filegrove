@@ -13,7 +13,8 @@ export default {
   rules: {
     // Class names are properties in TypeScript: styles.selectedRow.
     'selector-class-pattern': '^[a-z][a-zA-Z0-9]*$',
-    'custom-property-pattern': '^(fg|_)-?[a-z][a-z0-9-]*$',
+    // React Aria sets --trigger-width.
+    'custom-property-pattern': '^((fg|_)-?[a-z][a-z0-9-]*|trigger-width)$',
     'property-disallowed-list': [
       PHYSICAL_PROPERTIES,
       {

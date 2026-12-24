@@ -3,8 +3,10 @@
 }
 
 .checkbox {
+  align-items: center;
   cursor: pointer;
   display: inline-flex;
+  gap: 0.5rem;
 
   /* Easier to hit than the box alone. */
   margin: -0.25rem;

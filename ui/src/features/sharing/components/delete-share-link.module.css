@@ -1,0 +1,7 @@
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  inline-size: 100%;
+  outline: none;
+}

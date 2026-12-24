@@ -18,6 +18,8 @@ export function useNodeChange<Input>(
 
   return useMutation({
     mutationKey,
+    // Some changes have a password, which must not stay in the memory.
+    gcTime: 0,
     mutationFn: (input) => sendChange(api, input),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: DRIVE_QUERY_KEYS.nodes }),

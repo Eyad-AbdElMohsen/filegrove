@@ -15,6 +15,19 @@ export function tokenPlugin(): Plugin {
   return {
     name: 'filegrove-token',
     configureServer(server) {
+      server.middlewares.use('/people', (request, response) => {
+        const query = decodeURIComponent((request.url ?? '').slice(1));
+
+        findPeople(query).then(
+          (people) => {
+            sendJson(response, 200, people);
+          },
+          (error: unknown) => {
+            server.config.logger.error(String(error));
+            sendJson(response, 502, { message: 'Filegrove did not answer' });
+          },
+        );
+      });
       server.middlewares.use('/token', (request, response) => {
         const name = decodeURIComponent((request.url ?? '').slice(1));
 
@@ -30,6 +43,26 @@ export function tokenPlugin(): Plugin {
       });
     },
   };
+}
+
+const PEOPLE = [
+  { externalId: 'mona', name: 'mona', details: 'mona@example.com' },
+  { externalId: 'ali', name: 'ali', details: 'ali@example.com' },
+  { externalId: 'aliaa', name: 'aliaa', details: 'aliaa@example.com' },
+];
+
+/** Core has to know a person before anyone can share with them. */
+async function findPeople(query: string): Promise<typeof PEOPLE> {
+  const people = PEOPLE.filter(({ name }) =>
+    name.includes(query.toLowerCase()),
+  );
+  await Promise.all(
+    people.map(({ externalId, name }) =>
+      callCore(`${API_URL}/v1/users/${externalId}`, 'PUT', { name }),
+    ),
+  );
+
+  return people;
 }
 
 async function createToken(name: string): Promise<string> {

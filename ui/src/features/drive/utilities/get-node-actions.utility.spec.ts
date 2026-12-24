@@ -12,7 +12,7 @@ describe('getNodeActions', () => {
     [
       'a folder',
       createFolder(),
-      ['open', 'download', 'star', 'rename', 'move', 'group', 'trash'],
+      ['open', 'download', 'share', 'star', 'rename', 'move', 'group', 'trash'],
     ],
     [
       'a file',
@@ -20,6 +20,7 @@ describe('getNodeActions', () => {
       [
         'open',
         'download',
+        'share',
         'star',
         'rename',
         'replace',
@@ -34,6 +35,7 @@ describe('getNodeActions', () => {
       [
         'open',
         'download',
+        'share',
         'unstar',
         'rename',
         'replace',
@@ -65,7 +67,16 @@ describe('getNodeActions', () => {
     [
       'an own file in a hidden folder of others',
       createFile({ isInOwnDrive: false }),
-      ['open', 'download', 'star', 'rename', 'replace', 'move', 'trash'],
+      [
+        'open',
+        'download',
+        'share',
+        'star',
+        'rename',
+        'replace',
+        'move',
+        'trash',
+      ],
     ],
     [
       'an own folder in trash',

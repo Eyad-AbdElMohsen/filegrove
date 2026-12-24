@@ -59,6 +59,7 @@ export const ENGLISH: Messages = {
   actions: {
     open: 'Open',
     download: 'Download',
+    share: 'Share',
     star: 'Add star',
     unstar: 'Remove star',
     rename: 'Rename',
@@ -139,6 +140,51 @@ export const ENGLISH: Messages = {
   openUploads: 'Unfinished uploads',
   openUploadsExplanation:
     'They stopped before the end, or still run on another page or device. Cancel them to free their space.',
+  done: 'Done',
+  shareTitle: (name) => `Share “\u2068${name}\u2069”`,
+  people: 'People',
+  links: 'Links',
+  addPerson: 'Add someone by name',
+  nobodyFound: 'Nobody new found.',
+  roles: { owner: 'Owner', editor: 'Can edit', viewer: 'Can view' },
+  roleOf: (name) => `Role of ${name}`,
+  removeAccess: 'Remove access',
+  sameAsFolder: 'Same as the folder',
+  accessFrom: (folderName) =>
+    folderName === undefined
+      ? 'Access comes from a folder above.'
+      : `Access comes from the folder “\u2068${folderName}\u2069”.`,
+  anyoneWithLink: 'Anyone with the link',
+  linkOff: 'No access',
+  linkOpenAbove: (role) =>
+    `The folder is open too: “${role}”. Less than that is only possible there.`,
+  linkAccessNote:
+    'Viewing needs no account. To edit, people have to be signed in to this app.',
+  copyLink: 'Copy link',
+  copied: 'Copied',
+  copyByHand: 'Your browser does not allow copying. Copy the link yourself:',
+  shareLinks: 'Links with their own rules',
+  shareLinksNote:
+    'They only show the item, and can have a password and a last day. They need no account.',
+  newShareLink: 'New link',
+  shareLinkFrom: (day) => `Link from ${day}`,
+  linkInactive: 'No longer works',
+  linkUntil: (day) => `Until ${day}`,
+  linkHasPassword: 'With a password',
+  linkOnlyShows: 'No downloads',
+  editLink: (name) => `Change ${name}`,
+  deleteLink: (name) => `Delete ${name}`,
+  deleteLinkQuestion:
+    'The link stops working for everyone who has it, and cannot come back.',
+  deleteForGood: 'Delete link',
+  allowDownload: 'Allow downloads',
+  usePassword: 'Ask for a password',
+  password: 'Password',
+  newPassword: 'New password (leave it empty to keep the old one)',
+  passwordTooShort: (length) => `Use at least ${String(length)} characters.`,
+  useLastDay: 'Stop working after a day',
+  lastDay: 'Last day',
+  dayIsOver: 'Choose today or a later day.',
   chooseFile: 'Choose a file',
   preparingZips: (count) =>
     count === 1
@@ -157,6 +203,10 @@ export const ENGLISH: Messages = {
   differentFolders: 'The items must be in the same folder.',
   tooDeep: 'There are too many folders inside each other here.',
   inTrash: 'This is in the trash. Restore it first.',
+  userNotFound:
+    'This person has not used the files yet, so nothing can be shared with them.',
+  ownerRoleFixed: 'This person owns the item, so their role cannot change.',
+  shareLinkGone: 'This link is gone.',
   notInTrash: 'This is no longer in the trash.',
   parentInTrash: 'The folder of this item is in the trash. Restore it first.',
   inheritedRole: 'Your access comes from a folder above. Remove it there.',

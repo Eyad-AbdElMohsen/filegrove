@@ -1,0 +1,21 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.input {
+  background: var(--_background);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  outline: none;
+  padding: 0.5rem 0.75rem;
+}
+
+.input[data-focused] {
+  outline: 2px solid var(--_accent);
+}
+
+.error {
+  color: var(--_danger);
+}

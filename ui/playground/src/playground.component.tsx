@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { Filegrove } from '../../src/public.js';
 import type { Locale } from '../../src/public.js';
 import { getToken } from './get-token.utility.js';
+import { searchUsers } from './search-users.utility.js';
 
 const API_URL: string =
   import.meta.env.VITE_FILEGROVE_API_URL ?? 'http://localhost:3000';
@@ -48,6 +49,8 @@ export function Playground(): ReactElement {
           apiUrl={API_URL}
           getToken={() => getToken(userName)}
           locale={locale}
+          searchUsers={searchUsers}
+          sharePageUrl="/shared.html"
         />
       </main>
     </div>

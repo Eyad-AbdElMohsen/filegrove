@@ -35,6 +35,8 @@ export function FilesPage() {
 | ------------------ | ------ | ------------------------------------------------------------------- |
 | `apiUrl`           | Yes    | Address of core, without `/v1`                                      |
 | `getToken`         | Yes    | Returns a new user token                                            |
+| `searchUsers`      | No     | Finds people in your app, so users can share with them              |
+| `sharePageUrl`     | No     | The page of your app that shows shared links                        |
 | `locale`           | No     | `en` (default) or `ar`                                              |
 | `messages`         | No     | Your own words for single texts                                     |
 | `theme`            | No     | `system` (default), `light` or `dark`                               |
@@ -45,6 +47,10 @@ export function FilesPage() {
 Change the `key` when another user signs in. That removes everything the last user has seen.
 
 Without `location`, the drive navigates by itself. With it, the drive shows what you pass, so change it in `onLocationChange`. It is an object with a `section`, and sometimes a `folderId` and a `search`. All are strings, so they fit in the address of your page.
+
+`searchUsers` gets what the user types and a signal that ends the search, and returns people as `{ externalId, name, details }`. `details` is optional and tells people with the same name apart. Return only people whom the user may find, and whom your backend has saved in core with `PUT /v1/users/:id`. Without `searchUsers`, users can change who has access but add nobody.
+
+`sharePageUrl` is where links lead. What to show comes after a `#`, which browsers do not send to servers, so the address cannot have a `#` of its own. Without it, users can only turn links off.
 
 Uploads go on while the user opens other folders, but they end when the component leaves the page. If your app has other pages, keep it mounted when that matters.
 

@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import type { ReactElement } from 'react';
 import { Button } from '../../../common/components/button.component.js';
+import { ErrorText } from '../../../common/components/error-text.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
-import { describeError } from '../../../i18n/utilities/describe-error.utility.js';
 import { useAbortUpload } from '../hooks/use-abort-upload.hook.js';
 import { useOpenUploads } from '../hooks/use-open-uploads.hook.js';
 import { useUploadQueue } from '../hooks/use-upload-queue.hook.js';
@@ -40,11 +40,7 @@ export function OpenUploads(): ReactElement | null {
         {messages.openUploads}
       </h3>
       <p>{messages.openUploadsExplanation}</p>
-      {error && (
-        <p className={styles.error} role="alert">
-          {describeError(error, messages)}
-        </p>
-      )}
+      <ErrorText error={error} />
       <ul className={styles.list}>
         {uploads.map((upload) => (
           <OpenUploadRow

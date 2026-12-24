@@ -12,6 +12,7 @@ import {
   StarOff,
   Trash2,
   Undo2,
+  UserPlus,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
@@ -26,6 +27,7 @@ import { getNodeActions } from '../utilities/get-node-actions.utility.js';
 
 const ACTION_ICONS: Record<NodeAction, LucideIcon> = {
   open: Eye,
+  share: UserPlus,
   trash: Trash2,
   restore: ArchiveRestore,
   delete: Trash2,

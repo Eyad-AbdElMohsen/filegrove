@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
-import { describeError } from '../../i18n/utilities/describe-error.utility.js';
 import { useFilegrove } from '../hooks/use-filegrove.hook.js';
 import { Button } from './button.component.js';
+import { ErrorText } from './error-text.component.js';
 import styles from './dialog-actions.module.css';
 
 /** The end of a dialog: what went wrong, and the buttons. */
@@ -31,11 +31,7 @@ export function DialogActions({
 
   return (
     <>
-      {error && (
-        <p className={styles.error} role="alert">
-          {describeError(error, messages)}
-        </p>
-      )}
+      <ErrorText error={error} />
       <div className={styles.actions}>
         <Button isDisabled={isPending} onPress={onCancel}>
           {cancelLabel ?? messages.cancel}

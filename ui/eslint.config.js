@@ -77,6 +77,14 @@ export default tseslint.config(
     rules: { 'max-lines': ['warn', { max: 300, skipBlankLines: true }] },
   },
   {
+    // One flat list of texts. Splitting it would not make it easier to read.
+    files: [
+      'src/i18n/constants/*.constant.ts',
+      'src/i18n/types/messages.type.ts',
+    ],
+    rules: { 'max-lines': 'off' },
+  },
+  {
     files: ['src/**/*.component.tsx'],
     rules: {
       'no-restricted-globals': [

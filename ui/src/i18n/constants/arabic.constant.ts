@@ -78,6 +78,7 @@ export const ARABIC: Messages = {
   actions: {
     open: 'فتح',
     download: 'تنزيل',
+    share: 'مشاركة',
     star: 'إضافة نجمة',
     unstar: 'إزالة النجمة',
     rename: 'إعادة التسمية',
@@ -163,6 +164,50 @@ export const ARABIC: Messages = {
   openUploads: 'عمليات رفع لم تكتمل',
   openUploadsExplanation:
     'توقفت قبل أن تنتهي، أو ما زالت تعمل في صفحة أو على جهاز آخر. ألغِها لتحرير مساحتها.',
+  done: 'تم',
+  shareTitle: (name) => `مشاركة «\u2068${name}\u2069»`,
+  people: 'الأشخاص',
+  links: 'الروابط',
+  addPerson: 'إضافة شخص بالاسم',
+  nobodyFound: 'لم يُعثر على أحد جديد.',
+  roles: { owner: 'المالك', editor: 'يمكنه التعديل', viewer: 'يمكنه العرض' },
+  roleOf: (name) => `دور ${name}`,
+  removeAccess: 'إزالة الوصول',
+  sameAsFolder: 'مثل المجلد',
+  accessFrom: (folderName) =>
+    folderName === undefined
+      ? 'الوصول يأتي من مجلد أعلى.'
+      : `الوصول يأتي من المجلد «\u2068${folderName}\u2069».`,
+  anyoneWithLink: 'أي شخص لديه الرابط',
+  linkOff: 'لا وصول',
+  linkOpenAbove: (role) =>
+    `المجلد مفتوح أيضًا: «${role}». لا يمكن تقليل ذلك إلا من هناك.`,
+  linkAccessNote:
+    'العرض لا يحتاج إلى حساب. أما التعديل فيحتاج إلى تسجيل الدخول في هذا التطبيق.',
+  copyLink: 'نسخ الرابط',
+  copied: 'تم النسخ',
+  copyByHand: 'متصفحك لا يسمح بالنسخ. انسخ الرابط بنفسك:',
+  shareLinks: 'روابط بشروط خاصة',
+  shareLinksNote:
+    'تعرض العنصر فقط، ويمكن أن يكون لها كلمة مرور ويوم أخير. لا تحتاج إلى حساب.',
+  newShareLink: 'رابط جديد',
+  shareLinkFrom: (day) => `رابط بتاريخ ${day}`,
+  linkInactive: 'لم يعد يعمل',
+  linkUntil: (day) => `حتى ${day}`,
+  linkHasPassword: 'بكلمة مرور',
+  linkOnlyShows: 'بدون تنزيل',
+  editLink: (name) => `تعديل ${name}`,
+  deleteLink: (name) => `حذف ${name}`,
+  deleteLinkQuestion: 'سيتوقف الرابط لدى كل من يملكه، ولا يمكن استعادته.',
+  deleteForGood: 'حذف الرابط',
+  allowDownload: 'السماح بالتنزيل',
+  usePassword: 'طلب كلمة مرور',
+  password: 'كلمة المرور',
+  newPassword: 'كلمة مرور جديدة (اتركها فارغة للإبقاء على القديمة)',
+  passwordTooShort: (length) => `استخدم ${String(length)} أحرف على الأقل.`,
+  useLastDay: 'التوقف بعد يوم محدد',
+  lastDay: 'اليوم الأخير',
+  dayIsOver: 'اختر اليوم أو يومًا لاحقًا.',
   chooseFile: 'اختيار ملف',
   preparingZips: (count) =>
     count === 1
@@ -181,6 +226,9 @@ export const ARABIC: Messages = {
   differentFolders: 'يجب أن تكون العناصر في المجلد نفسه.',
   tooDeep: 'عدد المجلدات المتداخلة هنا كبير جدًا.',
   inTrash: 'هذا العنصر في سلة المحذوفات. استعده أولًا.',
+  userNotFound: 'لم يستخدم هذا الشخص الملفات بعد، لذلك لا يمكن مشاركة شيء معه.',
+  ownerRoleFixed: 'هذا الشخص هو المالك، لذلك لا يمكن تغيير دوره.',
+  shareLinkGone: 'لم يعد هذا الرابط موجودًا.',
   notInTrash: 'لم يعد هذا العنصر في سلة المحذوفات.',
   parentInTrash: 'مجلد هذا العنصر في سلة المحذوفات. استعده أولًا.',
   inheritedRole: 'وصولك يأتي من مجلد أعلى. أزِله من هناك.',

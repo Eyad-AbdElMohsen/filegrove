@@ -21,6 +21,8 @@ export function FilegroveProvider({
   messages,
   theme = 'system',
   onError,
+  searchUsers,
+  sharePageUrl,
   children,
 }: FilegroveProps & { children: ReactNode }): ReactElement {
   const reportFailure = useLatestCallback((error: Error) => {
@@ -38,6 +40,11 @@ export function FilegroveProvider({
   });
   const queryClient = useQueryClient(reportFailure);
   const api = useApiClient(apiUrl, getToken);
+  const searchLatestUsers = useLatestCallback(
+    async (query: string, signal: AbortSignal) =>
+      searchUsers?.(query, signal) ?? [],
+  );
+  const canSearchUsers = searchUsers !== undefined;
   const rootRef = useRef<HTMLDivElement>(null);
   const context = useMemo(
     () => ({
@@ -45,8 +52,18 @@ export function FilegroveProvider({
       focusDrive: () => rootRef.current?.focus(),
       messages: createMessages(locale, messages),
       reportFailure,
+      searchUsers: canSearchUsers ? searchLatestUsers : undefined,
+      sharePageUrl,
     }),
-    [api, locale, messages, reportFailure],
+    [
+      api,
+      canSearchUsers,
+      locale,
+      messages,
+      reportFailure,
+      searchLatestUsers,
+      sharePageUrl,
+    ],
   );
 
   return (

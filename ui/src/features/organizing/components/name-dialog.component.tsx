@@ -1,14 +1,9 @@
 import { useState } from 'react';
 import type { FocusEvent, ReactElement } from 'react';
-import {
-  FieldError,
-  Form,
-  Input,
-  Label,
-  TextField,
-} from 'react-aria-components';
+import { Form } from 'react-aria-components';
 import { DialogActions } from '../../../common/components/dialog-actions.component.js';
 import { Dialog } from '../../../common/components/dialog.component.js';
+import { TextField } from '../../../common/components/text-field.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { isAllowedName } from '../utilities/is-allowed-name.utility.js';
 import styles from './name-dialog.module.css';
@@ -55,18 +50,14 @@ export function NameDialog({
       >
         <TextField
           autoFocus
-          className={styles.field}
+          errorText={messages.nameNotAllowed}
           isInvalid={!isAllowed}
+          label={messages.columns.name}
           maxLength={MAX_LENGTH}
           onChange={setText}
+          onInputFocus={selectBaseName}
           value={text}
-        >
-          <Label>{messages.columns.name}</Label>
-          <Input className={styles.input} dir="auto" onFocus={selectBaseName} />
-          <FieldError className={styles.error}>
-            {messages.nameNotAllowed}
-          </FieldError>
-        </TextField>
+        />
         <DialogActions
           error={error}
           isConfirmDisabled={name.trim() === '' || !isAllowed}

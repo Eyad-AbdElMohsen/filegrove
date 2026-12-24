@@ -1,4 +1,5 @@
 export { Filegrove } from './filegrove.component.js';
+export type { AppUser } from './types/app-user.type.js';
 export type { FilegroveFailure } from './types/filegrove-failure.type.js';
 export type {
   FilegroveLocation,

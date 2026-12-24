@@ -1,0 +1,55 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.input {
+  background: var(--_background);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  outline: none;
+  padding: 0.5rem 0.75rem;
+}
+
+.input[data-focused] {
+  outline: 2px solid var(--_accent);
+}
+
+.popover {
+  background: var(--_surface);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  box-shadow: var(--_shadow);
+  box-sizing: border-box;
+  inline-size: var(--trigger-width);
+  overflow: auto;
+}
+
+.list {
+  outline: none;
+  padding: 0.25rem;
+}
+
+.person {
+  border-radius: calc(var(--_radius) / 2);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  overflow-wrap: anywhere;
+  padding: 0.5rem 0.75rem;
+}
+
+.person[data-focused] {
+  background: var(--_selected);
+}
+
+.details,
+.empty {
+  color: var(--_text-muted);
+}
+
+.empty {
+  padding: 0.5rem 0.75rem;
+}

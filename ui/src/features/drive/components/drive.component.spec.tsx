@@ -191,6 +191,7 @@ describe('Drive', () => {
     expect(items.map(({ textContent }) => textContent)).toEqual([
       'Open',
       'Download',
+      'Share',
       'Add star',
       'Rename',
       'Move',
