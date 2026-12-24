@@ -5,7 +5,7 @@ This file has everything needed to add Filegrove to an existing app. A developer
 Filegrove is a self-hosted file drive: folders, uploads, sharing, links, search and trash. It has two parts:
 
 - **Core** is a separate service with a REST API. It runs in Docker, next to the app, with PostgreSQL 16 and S3 storage.
-- **`@filegrove/react`** is a React 19 component that shows the whole drive and calls core. It is optional: any client can use the REST API.
+- **`@filegrove/react`** shows the whole drive and calls core. It is a React 19 component, and also a script for pages without React. It is optional: any client can use the REST API.
 
 ## Instructions for the assistant
 
@@ -24,11 +24,12 @@ Follow these when you write code from this guide.
 
 **Which way to take**
 
-| The app                                 | Do                                            |
-| --------------------------------------- | --------------------------------------------- |
-| React 19, wants a complete files page   | Steps 1, 2, 3, and 4 for links                |
-| Another framework, or its own design    | Steps 1, 2 and 5                              |
-| Only a backend that stores users' files | Steps 1, 2 and 5, with calls from the backend |
+| The app                                                                | Do                                                     |
+| ---------------------------------------------------------------------- | ------------------------------------------------------ |
+| React 19, wants a complete files page                                  | Steps 1, 2, 3, and 4 for links                         |
+| Vue, Angular, older React or no framework, wants a complete files page | Steps 1, 2, "Without React" in step 3, and 4 for links |
+| Its own design                                                         | Steps 1, 2 and 5                                       |
+| Only a backend that stores users' files                                | Steps 1, 2 and 5, with calls from the backend          |
 
 ## How it fits together
 
@@ -160,9 +161,9 @@ When these happen in the app:
 
 **Check:** signed in to the app, `POST /api/filegrove-token` answers with a `token`. Signed out, it refuses.
 
-## Step 3: Show the drive in React
+## Step 3: Show the drive
 
-The app needs React 19 and a bundler that imports CSS from packages. Build the package from the folder of `filegrove-ui`:
+Build the package in the folder of `filegrove-ui`:
 
 ```bash
 npm ci
@@ -170,7 +171,9 @@ npm run build
 npm pack
 ```
 
-Then, in the app, install the file that this made, with the right path:
+### With React 19
+
+The app needs a bundler that imports CSS from packages. Install the file that `npm pack` made, with the right path:
 
 ```bash
 npm install ../filegrove-ui/filegrove-react-0.0.0.tgz
@@ -211,7 +214,42 @@ export function FilesPage({ userId }: { userId: string }) {
 - In a framework with server components, such as Next.js, put `FilesPage` in a file that starts with `'use client'`, because it passes functions.
 - Uploads end when the component leaves the page. Keep it mounted when that matters.
 
-All props:
+### Without React
+
+`mountFilegrove` shows the same drive in any element. React is inside the script, so the app does not need it. Copy `dist/filegrove-mount.js` and `dist/filegrove.css` from `filegrove-ui` to the public files of the app:
+
+```html
+<link rel="stylesheet" href="/filegrove/filegrove.css" />
+<div id="files" style="height: 80vh"></div>
+
+<script type="module">
+  import { mountFilegrove } from '/filegrove/filegrove-mount.js';
+
+  const drive = mountFilegrove(document.querySelector('#files'), {
+    apiUrl: 'http://localhost:3000',
+    getToken: async () => {
+      const response = await fetch('/api/filegrove-token', { method: 'POST' });
+
+      if (!response.ok) {
+        throw new Error('Could not get a Filegrove token');
+      }
+
+      return (await response.json()).token;
+    },
+  });
+</script>
+```
+
+An app with a bundler can install the package as above, and import `mountFilegrove` from `@filegrove/react/mount` and the styles from `@filegrove/react/styles.css`.
+
+- The options are the props below.
+- `drive.update(options)` replaces **all** options, so pass the complete object again.
+- Call `drive.unmount()` when the app takes the element away, such as in `onUnmounted` of Vue or `ngOnDestroy` of Angular.
+- For another user, unmount and mount again. There is no `key`.
+
+### Props
+
+These are the same with and without React:
 
 ```ts
 interface FilegroveProps {
@@ -227,7 +265,28 @@ interface FilegroveProps {
   /** Pass both of these to keep the open place in the address of the app. */
   location?: FilegroveLocation;
   onLocationChange?: (location: FilegroveLocation) => void;
+  /** Called after core saved a change of this user. Not for stars. */
+  onChange?: (change: FilegroveChange) => void;
   onError?: (failure: { code: string; status: number | null }) => void;
+}
+
+interface FilegroveChange {
+  action:
+    | 'createFolder'
+    | 'delete'
+    | 'group'
+    | 'leave'
+    | 'move'
+    | 'offer'
+    | 'remove'
+    | 'rename'
+    | 'replaceContent'
+    | 'restore'
+    | 'share'
+    | 'takeOver'
+    | 'trash'
+    | 'upload';
+  nodeIds: string[];
 }
 
 interface AppUser {
@@ -245,6 +304,8 @@ interface FilegroveLocation {
 ```
 
 `searchUsers` calls a route of the app that finds people by what the user types. Return only people whom this user may find, and only people already saved in core. Otherwise sharing fails with `USER_NOT_FOUND`.
+
+Use `onChange` to keep the id of a new file in the app, or to load the app's own data again. It comes from the browser and tells only what this user does here, so the backend must not trust it. Changes by others and by the API are only in `GET /v1/audit-events`.
 
 Change the look with CSS variables on any element around the drive: `--fg-background`, `--fg-surface`, `--fg-text`, `--fg-text-muted`, `--fg-border`, `--fg-accent`, `--fg-on-accent`, `--fg-hover`, `--fg-selected`, `--fg-danger`, `--fg-radius`, `--fg-font`. Do not style the class names inside: they change.
 
@@ -269,7 +330,9 @@ export function SharedPage() {
 }
 ```
 
-Then pass `sharePageUrl="/shared"` to `Filegrove`. The component adds `#node=<id>` or `#share=<token>` to that address, and `FilegroveShared` reads it. Do not remove the part after `#` with a redirect. Keep analytics and other foreign scripts off this page, because they could read the link.
+Without React, use `mountFilegroveShared` in the same way as `mountFilegrove`.
+
+Then pass `sharePageUrl: '/shared'` to the drive, as a prop or an option. The component adds `#node=<id>` or `#share=<token>` to that address, and `FilegroveShared` reads it. Do not remove the part after `#` with a redirect. Keep analytics and other foreign scripts off this page, because they could read the link.
 
 `FilegroveShared` also takes `locale`, `messages`, `theme`, `onError` and `onOpenFolder(folderId)`. Pass `onOpenFolder` only when the visitor is signed in, and show `Filegrove` there with the location `{ section: 'sharedWithMe', folderId }`.
 
@@ -731,7 +794,7 @@ Environment variables. Core stops at startup when one is missing or not valid, a
 4. Put HTTPS in front of core and set `TRUSTED_PROXY_COUNT`.
 5. Set `ALLOWED_ORIGINS` to the address of the app, and allow `PUT` from it in the CORS rules of the bucket.
 6. Delete incomplete multipart uploads after 8 days, and everything under `zips/` after 2 days, with lifecycle rules of the bucket.
-7. If the app has a Content Security Policy, add the address of core to `connect-src`, and the address of storage to `connect-src`, `frame-src`, `img-src` and `media-src`.
+7. If the app has a Content Security Policy, add the address of core to `connect-src`, and the address of storage to `connect-src`, `frame-src`, `img-src` and `media-src`. The drive also needs `style-src-attr 'unsafe-inline'`. With a nonce for styles, repeat it in `<meta property="csp-nonce" nonce="...">`.
 8. Back up both the database and the bucket. Neither is enough alone.
 
 On Amazon S3, core needs `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`, `s3:ListBucket`, `s3:AbortMultipartUpload` and `s3:ListMultipartUploadParts`.
