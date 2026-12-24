@@ -1,0 +1,21 @@
+import type { LucideIcon } from 'lucide-react';
+import type { ReactElement } from 'react';
+import type { ButtonProps } from 'react-aria-components';
+import { Button } from './button.component.js';
+import styles from './icon-button.module.css';
+
+/** A button that is only an icon. The label is for screen readers. */
+export function IconButton({
+  icon: Icon,
+  label,
+  ...props
+}: Omit<ButtonProps, 'aria-label' | 'children' | 'className'> & {
+  icon: LucideIcon;
+  label: string;
+}): ReactElement {
+  return (
+    <Button {...props} aria-label={label} isQuiet>
+      <Icon className={styles.icon} />
+    </Button>
+  );
+}

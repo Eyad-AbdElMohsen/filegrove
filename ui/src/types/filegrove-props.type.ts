@@ -1,5 +1,6 @@
 import type { Locale, Messages } from '../i18n/types/messages.type.js';
 import type { FilegroveFailure } from './filegrove-failure.type.js';
+import type { FilegroveLocation } from './filegrove-location.type.js';
 
 export interface FilegroveProps {
   /** Address of Filegrove core, such as `https://files.example.com`. */
@@ -19,6 +20,14 @@ export interface FilegroveProps {
 
   /** Follows the system by default. */
   theme?: Theme;
+
+  /**
+   * The place to show, for apps that keep it in their address. Change it when
+   * `onLocationChange` is called. Without it, the drive navigates by itself.
+   */
+  location?: FilegroveLocation;
+
+  onLocationChange?: (location: FilegroveLocation) => void;
 
   /** For your own logs. The user has already seen a message. */
   onError?: (failure: FilegroveFailure) => void;

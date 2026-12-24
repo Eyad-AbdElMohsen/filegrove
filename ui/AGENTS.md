@@ -93,12 +93,13 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 ## State and requests
 
 - Everything that comes from core lives in TanStack Query. Never copy it into other state.
+- `useLocation` holds the place on screen. The app can own it, so change it only through `navigate`.
 - Query keys come from one constant per feature, and hooks are the only place that uses them.
 - State stays in the component that needs it. Context is for what the whole drive shares. There is no store library.
 - Only stars change on screen before core answers. Everything else waits.
 - After a change, invalidate every list it may touch. A list too many is better than old data.
 - Requests go through the client in `api/services`. It adds the token, replaces an expired one once, and throws `FilegroveApiError`.
-- Core decides what is allowed. The UI hides actions that would always fail, through one function, and explains the refusals that remain.
+- Core decides what is allowed. The UI hides actions that would always fail, through one function, and explains the refusals that remain. For items that function is `getNodeActions`.
 
 ## Styles
 
@@ -138,5 +139,6 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 
 - Tests beside the code run in jsdom with MSW as core. Anything about size, scrolling, focus order or dragging belongs in a browser test.
 - `src/api/generated` and React Aria are details. The public API is `src/public.ts`, its types, the `--fg-*` variables and the names of the messages.
+- Menus and dialogs render inside the drive through `PortalProvider`, so they get its colours and direction. React Aria still marks it as `UNSAFE`.
 - `openapi-typescript` asks for TypeScript 5 but works with 6, so `package.json` overrides it.
 - `eslint-plugin-jsx-a11y` does not support ESLint 10. React Aria and the axe checks in the browser tests cover it.

@@ -1,0 +1,9 @@
+.notice {
+  align-items: center;
+  border-block-start: 1px solid var(--_border);
+  color: var(--_danger);
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  padding: 0.25rem 1rem;
+}

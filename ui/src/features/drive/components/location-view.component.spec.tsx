@@ -35,7 +35,7 @@ function refresh(): void {
   window.dispatchEvent(new Event('visibilitychange'));
 }
 
-describe('FolderView', () => {
+describe('LocationView', () => {
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -55,10 +55,10 @@ describe('FolderView', () => {
     expect(file).toHaveTextContent('plan.pdfAliJan 5, 20261.5 kB');
   });
 
-  it('says that a folder is empty', async () => {
+  it('says that there is nothing yet', async () => {
     renderDrive();
 
-    expect(await screen.findByText('This folder is empty.')).toBeVisible();
+    expect(await screen.findByText('You have no files yet.')).toBeVisible();
   });
 
   it('can try again after a failure', async () => {
@@ -73,7 +73,7 @@ describe('FolderView', () => {
       await screen.findByRole('button', { name: 'Try again' }),
     );
 
-    expect(await screen.findByText('This folder is empty.')).toBeVisible();
+    expect(await screen.findByText('You have no files yet.')).toBeVisible();
   });
 
   it('loads all pages, and stops when one fails', async () => {
@@ -134,7 +134,10 @@ describe('FolderView', () => {
     expect(await screen.findByRole('row', { name: 'plan.pdf' })).toBeVisible();
     expect(await screen.findByRole('heading', { name: 'Work' })).toHaveFocus();
 
-    await userEvent.click(screen.getByRole('button', { name: 'My files' }));
+    const path = screen.getByRole('navigation', { name: 'Path' });
+    await userEvent.click(
+      within(path).getByRole('button', { name: 'My files' }),
+    );
 
     expect(
       await screen.findByRole('row', { name: 'Folder Work' }),

@@ -1,4 +1,4 @@
-import { QueryCache, QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { FilegroveApiError } from '../../api/errors/filegrove-api.error.js';
 import { shouldRetry } from '../../api/utilities/should-retry.utility.js';
@@ -15,11 +15,12 @@ export function useQueryClient(
       new QueryClient({
         queryCache: new QueryCache({
           onError: (error) => {
-            reportFailure(
-              error instanceof FilegroveApiError
-                ? { code: error.code, status: error.status }
-                : { code: 'UNKNOWN', status: null },
-            );
+            reportFailure(describeFailure(error));
+          },
+        }),
+        mutationCache: new MutationCache({
+          onError: (error) => {
+            reportFailure(describeFailure(error));
           },
         }),
         defaultOptions: {
@@ -29,4 +30,10 @@ export function useQueryClient(
   );
 
   return queryClient;
+}
+
+function describeFailure(error: Error): FilegroveFailure {
+  return error instanceof FilegroveApiError
+    ? { code: error.code, status: error.status }
+    : { code: 'UNKNOWN', status: null };
 }

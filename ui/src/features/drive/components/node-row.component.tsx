@@ -2,7 +2,10 @@ import type { ReactElement } from 'react';
 import { Cell, Row } from 'react-aria-components';
 import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Checkbox } from '../../../common/components/checkbox.component.js';
+import type { NodeAction } from '../types/node-action.type.js';
 import type { NodeColumn } from '../types/node-column.type.js';
+import { getNodeActions } from '../utilities/get-node-actions.utility.js';
+import { NodeMenu } from './node-menu.component.js';
 import { NodeName } from './node-name.component.js';
 import { NodeProperty } from './node-property.component.js';
 import styles from './node-table.module.css';
@@ -10,12 +13,12 @@ import styles from './node-table.module.css';
 export function NodeRow({
   columns,
   node,
-  onOpenFolder,
+  onAction,
   userId,
 }: {
   columns: NodeColumn[];
   node: Schemas['NodeViewResponseDto'];
-  onOpenFolder: (folderId: string) => void;
+  onAction: (action: NodeAction, node: Schemas['NodeViewResponseDto']) => void;
   userId: string;
 }): ReactElement {
   return (
@@ -23,9 +26,9 @@ export function NodeRow({
       className={styles.row}
       id={node.id}
       onAction={
-        node.type === 'folder'
+        getNodeActions(node).includes('open')
           ? () => {
-              onOpenFolder(node.id);
+              onAction('open', node);
             }
           : undefined
       }
@@ -43,6 +46,9 @@ export function NodeRow({
           )}
         </Cell>
       ))}
+      <Cell className={styles.menuCell}>
+        <NodeMenu node={node} onAction={onAction} />
+      </Cell>
     </Row>
   );
 }

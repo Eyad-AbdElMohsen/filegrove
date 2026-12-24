@@ -2,7 +2,7 @@ import type { NodeColumn } from '../types/node-column.type.js';
 
 const MEDIUM_WIDTH = 576;
 
-const WIDE_WIDTH = 896;
+const WIDE_WIDTH = 768;
 
 const NARROW_COLUMNS: NodeColumn[] = ['name'];
 

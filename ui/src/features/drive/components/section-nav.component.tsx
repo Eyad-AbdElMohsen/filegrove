@@ -1,0 +1,47 @@
+import { Clock, Folder, Star, Trash2, Users } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import type { ReactElement } from 'react';
+import { Button } from 'react-aria-components';
+import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
+import type { Section } from '../../../types/filegrove-location.type.js';
+import styles from './section-nav.module.css';
+
+const SECTIONS: [section: Section, icon: LucideIcon][] = [
+  ['myFiles', Folder],
+  ['recent', Clock],
+  ['sharedWithMe', Users],
+  ['starred', Star],
+  ['trash', Trash2],
+];
+
+export function SectionNav({
+  currentSection,
+  onOpenSection,
+}: {
+  /** Null during a search, which looks everywhere. */
+  currentSection: Section | null;
+  onOpenSection: (section: Section) => void;
+}): ReactElement {
+  const { messages } = useFilegrove();
+
+  return (
+    <nav aria-label={messages.sectionsLabel}>
+      <ul className={styles.sections}>
+        {SECTIONS.map(([section, Icon]) => (
+          <li key={section}>
+            <Button
+              aria-current={section === currentSection ? 'page' : undefined}
+              className={styles.section}
+              onPress={() => {
+                onOpenSection(section);
+              }}
+            >
+              <Icon className={styles.icon} />
+              {messages[section]}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

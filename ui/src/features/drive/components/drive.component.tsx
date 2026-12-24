@@ -3,37 +3,100 @@ import type { ReactElement } from 'react';
 import { isAccessLost } from '../../../api/utilities/is-access-lost.utility.js';
 import { ErrorState } from '../../../common/components/error-state.component.js';
 import { LoadingState } from '../../../common/components/loading-state.component.js';
+import { Notice } from '../../../common/components/notice.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
+import type {
+  FilegroveLocation,
+  Section,
+} from '../../../types/filegrove-location.type.js';
+import type { FilegroveProps } from '../../../types/filegrove-props.type.js';
 import { useCurrentUser } from '../hooks/use-current-user.hook.js';
+import { useLocation } from '../hooks/use-location.hook.js';
+import { useStarChange } from '../hooks/use-star-change.hook.js';
+import { getPlace } from '../utilities/get-place.utility.js';
 import styles from './drive.module.css';
-import { FolderView } from './folder-view.component.js';
+import { LocationView } from './location-view.component.js';
+import { SearchBox } from './search-box.component.js';
+import { SectionMenu } from './section-menu.component.js';
+import { SectionNav } from './section-nav.component.js';
 
-export function Drive(): ReactElement {
+export function Drive({
+  location: appLocation,
+  onLocationChange,
+}: Pick<FilegroveProps, 'location' | 'onLocationChange'>): ReactElement {
   const { messages } = useFilegrove();
   const { data: user, error, refetch } = useCurrentUser();
-  const [folderId, setFolderId] = useState<string | null>(null);
-  const [hasNavigated, setHasNavigated] = useState(false);
+  const { location, navigate } = useLocation(appLocation, onLocationChange);
+  const { changeStar, dismissError, error: starError } = useStarChange();
+  const [focusedPlace, setFocusedPlace] = useState<string | null>(null);
+  const place = getPlace(location);
+  const currentSection = location.search ? null : location.section;
 
-  function openFolder(newFolderId: string | null): void {
-    setFolderId(newFolderId);
-    setHasNavigated(true);
+  /** For the sidebar and the search box, which stay and keep the focus. */
+  function navigateFromOutside(newLocation: FilegroveLocation): void {
+    setFocusedPlace(null);
+    navigate(newLocation);
+  }
+
+  /**
+   * For rows and breadcrumbs, which go away together with the focus. The app may
+   * decide against the new place, so only that place takes the focus.
+   */
+  function navigateFromInside(newLocation: FilegroveLocation): void {
+    setFocusedPlace(getPlace(newLocation));
+    navigate(newLocation);
+  }
+
+  function openSection(section: Section): void {
+    navigateFromOutside({ section });
   }
 
   return (
     <section aria-label={messages.driveLabel} className={styles.drive}>
       {user && !isAccessLost(error) ? (
-        <FolderView
-          // A new folder starts without a selection.
-          key={folderId}
-          folderId={folderId}
-          isFocusedOnMount={hasNavigated}
-          onOpenFolder={openFolder}
-          userId={user.id}
-        />
-      ) : error ? (
-        <ErrorState error={error} onRetry={() => void refetch()} />
+        <>
+          <div className={styles.sidebar}>
+            <SectionNav
+              currentSection={currentSection}
+              onOpenSection={openSection}
+            />
+          </div>
+          <div className={styles.main}>
+            <div className={styles.toolbar}>
+              <SectionMenu
+                currentSection={currentSection}
+                onOpenSection={openSection}
+              />
+              <SearchBox
+                onSearch={(search) => {
+                  navigateFromOutside({ ...location, search });
+                }}
+                search={location.search}
+              />
+            </div>
+            {starError && <Notice error={starError} onDismiss={dismissError} />}
+            <LocationView
+              // A new place starts without a selection.
+              key={place}
+              takesFocus={focusedPlace === place}
+              location={location}
+              onChangeStar={(change) => void changeStar(change)}
+              onFocusTaken={() => {
+                setFocusedPlace(null);
+              }}
+              onNavigate={navigateFromInside}
+              userId={user.id}
+            />
+          </div>
+        </>
       ) : (
-        <LoadingState />
+        <div className={styles.main}>
+          {error ? (
+            <ErrorState error={error} onRetry={() => void refetch()} />
+          ) : (
+            <LoadingState />
+          )}
+        </div>
       )}
     </section>
   );

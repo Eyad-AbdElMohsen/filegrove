@@ -26,7 +26,7 @@ describe('Filegrove', () => {
   it('is in Arabic, from right to left', async () => {
     render(<Filegrove apiUrl={API_URL} getToken={getToken} locale="ar" />);
 
-    const text = await screen.findByText('ملفاتي');
+    const text = await screen.findByRole('heading', { name: 'ملفاتي' });
     expect(text.closest('[dir]')).toHaveAttribute('dir', 'rtl');
     expect(text.closest('[lang]')).toHaveAttribute('lang', 'ar');
   });
@@ -41,7 +41,9 @@ describe('Filegrove', () => {
     );
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading');
-    expect(await screen.findByText('Team files')).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'Team files' }),
+    ).toBeVisible();
   });
 
   it('explains a failure, tells the app, and can try again', async () => {

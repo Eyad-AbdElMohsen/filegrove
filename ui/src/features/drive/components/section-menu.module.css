@@ -1,0 +1,20 @@
+.popover {
+  background: var(--_surface);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  box-shadow: var(--_shadow);
+  box-sizing: border-box;
+  inline-size: 15rem;
+  overflow: auto;
+  padding: 0.5rem;
+}
+
+.dialog {
+  outline: none;
+}
+
+@container filegrove (inline-size >= 56rem) {
+  .menu {
+    display: none;
+  }
+}

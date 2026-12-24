@@ -31,16 +31,20 @@ export function FilesPage() {
 
 `getToken` calls your own backend. It knows who is signed in, holds the API key of core, and asks core for a token with `POST /v1/users/:id/tokens`. The component asks for a new one when it expires.
 
-| Setting    | Needed | Meaning                                                             |
-| ---------- | ------ | ------------------------------------------------------------------- |
-| `apiUrl`   | Yes    | Address of core, without `/v1`                                      |
-| `getToken` | Yes    | Returns a new user token                                            |
-| `locale`   | No     | `en` (default) or `ar`                                              |
-| `messages` | No     | Your own words for single texts                                     |
-| `theme`    | No     | `system` (default), `light` or `dark`                               |
-| `onError`  | No     | Gets the code and HTTP status of failed requests, for your own logs |
+| Setting            | Needed | Meaning                                                             |
+| ------------------ | ------ | ------------------------------------------------------------------- |
+| `apiUrl`           | Yes    | Address of core, without `/v1`                                      |
+| `getToken`         | Yes    | Returns a new user token                                            |
+| `locale`           | No     | `en` (default) or `ar`                                              |
+| `messages`         | No     | Your own words for single texts                                     |
+| `theme`            | No     | `system` (default), `light` or `dark`                               |
+| `location`         | No     | The place to show, if your app keeps it in its address              |
+| `onLocationChange` | No     | Gets the new place when the user opens a section, folder or search  |
+| `onError`          | No     | Gets the code and HTTP status of failed requests, for your own logs |
 
 Change the `key` when another user signs in. That removes everything the last user has seen.
+
+Without `location`, the drive navigates by itself. With it, the drive shows what you pass, so change it in `onLocationChange`. It is an object with a `section`, and sometimes a `folderId` and a `search`. All are strings, so they fit in the address of your page.
 
 Core must allow the address of your app in `ALLOWED_ORIGINS`.
 

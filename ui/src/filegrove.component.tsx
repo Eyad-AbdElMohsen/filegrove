@@ -8,7 +8,10 @@ export function Filegrove(props: FilegroveProps): ReactElement {
   return (
     // Another core has other users and files, so nothing may be kept.
     <FilegroveProvider key={props.apiUrl} {...props}>
-      <Drive />
+      <Drive
+        location={props.location}
+        onLocationChange={props.onLocationChange}
+      />
     </FilegroveProvider>
   );
 }

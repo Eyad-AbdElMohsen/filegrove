@@ -5,16 +5,16 @@ import { getData } from '../../../api/utilities/get-data.utility.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { DRIVE_QUERY_KEYS } from '../constants/drive-query-keys.constant.js';
 
-/** Loads an item with the folders above it. Loads nothing for null. */
+/** Loads an item with the folders above it. Loads nothing without an id. */
 export function useNodeDetails(
-  nodeId: string | null,
+  nodeId: string | undefined,
 ): UseQueryResult<Schemas['NodeDetailsResponseDto']> {
   const { api } = useFilegrove();
 
   return useQuery({
     queryKey: DRIVE_QUERY_KEYS.nodeDetails(nodeId ?? ''),
     queryFn:
-      nodeId === null
+      nodeId === undefined
         ? skipToken
         : async ({ signal }) =>
             getData(

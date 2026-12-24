@@ -91,7 +91,7 @@ test('fits a narrow place, also with long names', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(`/?user=${userName}`);
 
-  await expect(page.getByRole('columnheader')).toHaveCount(2);
+  await expect(page.getByRole('columnheader')).toHaveCount(3);
   await page.getByRole('row', { name }).dblclick();
   await expect(page.getByRole('heading', { name })).toBeFocused();
 

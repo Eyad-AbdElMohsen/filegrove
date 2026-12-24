@@ -1,0 +1,39 @@
+.field {
+  align-items: center;
+  background: var(--_surface);
+  border: 1px solid var(--_border);
+  border-radius: var(--_radius);
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  max-inline-size: 32rem;
+  min-block-size: 2.25rem;
+  min-inline-size: 0;
+}
+
+.field:focus-within {
+  outline: 2px solid var(--_accent);
+}
+
+.icon {
+  block-size: 1rem;
+  color: var(--_text-muted);
+  flex: none;
+  inline-size: 1rem;
+  margin-inline: 0.75rem 0.5rem;
+}
+
+.input {
+  appearance: none;
+  flex: 1;
+  min-inline-size: 0;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--_text-muted);
+}
+
+.input::-webkit-search-cancel-button {
+  display: none;
+}

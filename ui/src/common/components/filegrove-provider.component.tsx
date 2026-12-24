@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useMemo, useRef } from 'react';
 import type { ReactElement, ReactNode } from 'react';
+import { UNSAFE_PortalProvider as PortalProvider } from 'react-aria';
 import { I18nProvider } from 'react-aria-components';
 import { useApiClient } from '../../api/hooks/use-api-client.hook.js';
 import { DIRECTIONS } from '../../i18n/constants/locales.constant.js';
@@ -46,7 +47,10 @@ export function FilegroveProvider({
             ref={rootRef}
             tabIndex={-1}
           >
-            {children}
+            {/* Menus and dialogs keep the look and direction of the drive. */}
+            <PortalProvider getContainer={() => rootRef.current}>
+              {children}
+            </PortalProvider>
           </div>
         </I18nProvider>
       </QueryClientProvider>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { KeyboardEvent, ReactElement } from 'react';
+import { VisuallyHidden } from 'react-aria';
 import {
   Collection,
   Column,
@@ -16,6 +17,7 @@ import { Checkbox } from '../../../common/components/checkbox.component.js';
 import { useElementWidth } from '../../../common/hooks/use-element-width.hook.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { NodeTableLayout } from '../layouts/node-table.layout.js';
+import type { NodeAction } from '../types/node-action.type.js';
 import { getNodeColumns } from '../utilities/get-node-columns.utility.js';
 import { NodeRow } from './node-row.component.js';
 import styles from './node-table.module.css';
@@ -49,19 +51,21 @@ const COLUMN_WIDTHS = {
  */
 export function NodeTable({
   canLoadMore,
+  emptyText,
   isLoadingMore,
   nodes,
+  onAction,
   onLoadMore,
-  onOpenFolder,
   onSelect,
   selectedIds,
   userId,
 }: {
   canLoadMore: boolean;
+  emptyText: string;
   isLoadingMore: boolean;
   nodes: Schemas['NodeViewResponseDto'][];
+  onAction: (action: NodeAction, node: Schemas['NodeViewResponseDto']) => void;
   onLoadMore: () => void;
-  onOpenFolder: (folderId: string) => void;
   onSelect: (selection: Selection) => void;
   selectedIds: ReadonlySet<Key>;
   userId: string;
@@ -96,7 +100,7 @@ export function NodeTable({
           selectionMode="multiple"
         >
           <TableHeader className={styles.header}>
-            <Column className={styles.column} width={44}>
+            <Column className={styles.column} minWidth={44} width={44}>
               <Checkbox slot="selection" />
             </Column>
             {columns.map((column) => (
@@ -110,21 +114,22 @@ export function NodeTable({
                 {messages.columns[column]}
               </Column>
             ))}
+            <Column className={styles.column} minWidth={52} width={52}>
+              <VisuallyHidden>{messages.columnOfActions}</VisuallyHidden>
+            </Column>
           </TableHeader>
           <TableBody
-            renderEmptyState={() => (
-              <p className={styles.empty}>{messages.emptyFolder}</p>
-            )}
+            renderEmptyState={() => <p className={styles.empty}>{emptyText}</p>}
           >
             <Collection
-              dependencies={[columns, onOpenFolder, userId]}
+              dependencies={[columns, onAction, userId]}
               items={nodes}
             >
               {(node) => (
                 <NodeRow
                   columns={columns}
                   node={node}
-                  onOpenFolder={onOpenFolder}
+                  onAction={onAction}
                   userId={userId}
                 />
               )}

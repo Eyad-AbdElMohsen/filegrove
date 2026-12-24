@@ -30,6 +30,7 @@ const ENUM_DECLARATION = {
 const REACT_PACKAGES = [
   'react',
   'react-dom',
+  'react-aria',
   'react-aria-components',
   '@tanstack/react-query',
 ];
