@@ -277,6 +277,14 @@ describe('Share links', () => {
       await open(token, change.password ?? undefined).expect(200);
     });
 
+    it('refuses to change a link while the item is in trash', async () => {
+      const { id } = await createLink(ali, child.id);
+      await ali.trash(folder.id).expect(200);
+
+      await ali.patch(`/share-links/${id}`, { password: null }).expect(409);
+      await ali.deletePath(`/share-links/${id}`).expect(409);
+    });
+
     it('keeps visits and other settings when only downloads change', async () => {
       const { token, id } = await createLink(ali, child.id, {
         password: 'open sesame',

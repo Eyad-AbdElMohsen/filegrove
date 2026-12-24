@@ -11,8 +11,10 @@ import { DriveLocksService } from '../../data/services/drive-locks.service.js';
 import { NodeGrant } from '../../permissions/entities/node-grant.entity.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessQuery } from '../../permissions/queries/node-access.query.js';
+import { HiddenParentsService } from '../../permissions/services/hidden-parents.service.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import type { NodeAccess } from '../../permissions/types/node-access.type.js';
+import type { RoleSource } from '../../permissions/types/role-source.type.js';
 import type { GrantParamsDto } from '../dtos/grant-params.dto.js';
 
 @Injectable()
@@ -22,6 +24,7 @@ export class GrantsService {
     private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
     private readonly nodeAccessQuery: NodeAccessQuery,
+    private readonly hiddenParentsService: HiddenParentsService,
     private readonly usersService: UsersService,
     private readonly auditService: AuditService,
   ) {}
@@ -31,7 +34,7 @@ export class GrantsService {
     actor: User,
     { nodeId, externalId }: GrantParamsDto,
     role: NodeRole,
-  ): Promise<NodeAccess | null> {
+  ): Promise<RoleSource | null> {
     return this.dataSource.transaction(async (manager) => {
       await this.driveLocksService.lockForNodes(manager, [nodeId]);
       await this.nodeAccessService.requireOwnRole(
@@ -62,7 +65,11 @@ export class GrantsService {
         metadata: { userId, role, previousRole: currentAccess?.role ?? null },
       });
 
-      return this.findAccess(manager, nodeId, userId);
+      return this.describe(
+        manager,
+        actor,
+        await this.findAccess(manager, nodeId, userId),
+      );
     });
   }
 
@@ -73,7 +80,7 @@ export class GrantsService {
   remove(
     actor: User,
     { nodeId, externalId }: GrantParamsDto,
-  ): Promise<NodeAccess | null> {
+  ): Promise<RoleSource | null> {
     const requiredRole =
       externalId === actor.externalId ? NodeRole.Viewer : NodeRole.Editor;
 
@@ -95,7 +102,10 @@ export class GrantsService {
       if (!grant) {
         const access = await this.findAccess(manager, nodeId, userId);
 
-        throw this.createNoDirectRoleException(access);
+        throw this.createNoDirectRoleException(
+          access,
+          await this.describe(manager, actor, access),
+        );
       }
 
       await manager.delete(NodeGrant, { nodeId, userId });
@@ -106,7 +116,11 @@ export class GrantsService {
         metadata: { userId, previousRole: grant.role },
       });
 
-      return this.findAccess(manager, nodeId, userId);
+      return this.describe(
+        manager,
+        actor,
+        await this.findAccess(manager, nodeId, userId),
+      );
     });
   }
 
@@ -124,7 +138,25 @@ export class GrantsService {
     return access ?? null;
   }
 
-  private createNoDirectRoleException(access: NodeAccess | null): AppException {
+  /** What the actor may know about the access of someone else. */
+  private async describe(
+    manager: EntityManager,
+    actor: User,
+    access: NodeAccess | null,
+  ): Promise<RoleSource | null> {
+    const [source = null] = await this.hiddenParentsService.hideSources(
+      manager,
+      actor.id,
+      access ? [access] : [],
+    );
+
+    return source;
+  }
+
+  private createNoDirectRoleException(
+    access: NodeAccess | null,
+    source: RoleSource | null,
+  ): AppException {
     if (!access) {
       return new AppException(
         HttpStatus.NOT_FOUND,
@@ -140,8 +172,8 @@ export class GrantsService {
     return new AppException(
       HttpStatus.CONFLICT,
       ErrorCode.InheritedRole,
-      'The role comes from the folder in the details. Remove it there.',
-      [access.sourceNodeId],
+      'The role comes from a folder above. Remove it there.',
+      source?.sourceNodeId ? [source.sourceNodeId] : [],
     );
   }
 

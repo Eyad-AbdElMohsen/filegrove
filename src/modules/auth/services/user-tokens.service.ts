@@ -3,8 +3,8 @@ import { JwtService } from '@nestjs/jwt';
 import { ErrorCode } from '../../../common/enums/error-code.enum.js';
 import { AppException } from '../../../common/exceptions/app.exception.js';
 import type { User } from '../../users/entities/user.entity.js';
-import { UserStatus } from '../../users/enums/user-status.enum.js';
 import { UsersService } from '../../users/services/users.service.js';
+import { assertActive } from '../../users/utilities/assert-active.utility.js';
 import { USER_TOKEN_LIFETIME_SECONDS } from '../constants/auth.constant.js';
 import type { UserTokenResponseDto } from '../dtos/user-token-response.dto.js';
 import type { UserTokenPayload } from '../types/user-token-payload.type.js';
@@ -19,7 +19,7 @@ export class UserTokensService {
   async issue(externalId: string): Promise<UserTokenResponseDto> {
     const user = await this.usersService.getByExternalId(externalId);
 
-    this.assertActive(user);
+    assertActive(user);
 
     const payload: UserTokenPayload = { sub: user.id };
 
@@ -42,7 +42,7 @@ export class UserTokensService {
       );
     }
 
-    this.assertActive(user);
+    assertActive(user);
 
     return user;
   }
@@ -59,16 +59,6 @@ export class UserTokensService {
       return payload.sub;
     } catch {
       return null;
-    }
-  }
-
-  private assertActive(user: User): void {
-    if (user.status !== UserStatus.Active) {
-      throw new AppException(
-        HttpStatus.FORBIDDEN,
-        ErrorCode.UserSuspended,
-        'The user is suspended.',
-      );
     }
   }
 }

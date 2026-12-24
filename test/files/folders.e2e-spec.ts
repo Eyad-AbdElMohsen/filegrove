@@ -138,17 +138,26 @@ describe('Folders', () => {
     it('runs the same number of queries for a longer page', async () => {
       const folder = await client.createFolder('Work');
       await client.createFolder('First', folder.id);
-      const countPageQueries = (): Promise<number> =>
-        countQueries(() => client.get(`/nodes/${folder.id}/children`));
-      await countPageQueries();
+      const countPageQueries = (itemCount: number): Promise<number> =>
+        countQueries(() =>
+          client
+            .get(`/nodes/${folder.id}/children`)
+            .expect(200)
+            .expect(({ body }) => {
+              expect((body as NodePageResponseDto).items).toHaveLength(
+                itemCount,
+              );
+            }),
+        );
+      await countPageQueries(1);
 
-      const forOne = await countPageQueries();
+      const forOne = await countPageQueries(1);
       await Promise.all(
         Array.from({ length: 10 }, () =>
           client.createFolder('More', folder.id),
         ),
       );
-      const forMany = await countPageQueries();
+      const forMany = await countPageQueries(11);
 
       expect(forOne).toBeGreaterThan(0);
       expect(forMany).toBe(forOne);

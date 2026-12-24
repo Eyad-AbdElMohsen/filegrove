@@ -16,6 +16,7 @@ import { StorageProvider } from '../../src/modules/storage/providers/storage.pro
 import { createFilesClient } from '../utilities/create-files-client.utility.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';
 import type { FilesClient } from '../utilities/files-client.utility.js';
+import { runAfterAssembly } from '../utilities/run-after-assembly.utility.js';
 import { sendPart } from '../utilities/send-part.utility.js';
 
 /** Ali owns the folder and the file. Mona edits them. */
@@ -195,6 +196,16 @@ describe('Replace content', () => {
   it('checks the role again at the end', async () => {
     const uploadId = await sendContent(mona, 5);
     await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+
+    await mona.completeUpload(uploadId).expect(403);
+
+    const response = await ali.get(`/nodes/${file.id}`).expect(200);
+    expect(response.body).toMatchObject({ fileId: file.fileId });
+  });
+
+  it('is refused when the user was suspended while it was assembled', async () => {
+    const uploadId = await sendContent(mona, 20);
+    runAfterAssembly(app, () => mona.suspend());
 
     await mona.completeUpload(uploadId).expect(403);
 

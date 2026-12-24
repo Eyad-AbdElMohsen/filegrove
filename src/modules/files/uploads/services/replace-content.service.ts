@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, In, MoreThan } from 'typeorm';
 import type { EntityManager } from 'typeorm';
+import { UsersService } from '../../../users/services/users.service.js';
 import { AuditAction } from '../../audit/enums/audit-action.enum.js';
 import { AuditService } from '../../audit/services/audit.service.js';
 import { Node } from '../../data/entities/node.entity.js';
@@ -24,6 +25,7 @@ export class ReplaceContentService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly driveLocksService: DriveLocksService,
+    private readonly usersService: UsersService,
     private readonly nodeAccessService: NodeAccessService,
     private readonly createUploadService: CreateUploadService,
     private readonly recentsService: RecentsService,
@@ -94,6 +96,8 @@ export class ReplaceContentService {
       if (affected === 0) {
         throw createUploadNotFoundException();
       }
+
+      await this.usersService.requireActive(upload.userId, manager);
 
       node.fileId = upload.id;
       node.mimeType = upload.mimeType;

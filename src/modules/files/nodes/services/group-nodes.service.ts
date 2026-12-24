@@ -5,6 +5,7 @@ import { AppException } from '../../../../common/exceptions/app.exception.js';
 import type { Node } from '../../data/entities/node.entity.js';
 import { DriveLocksService } from '../../data/services/drive-locks.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
+import { HiddenParentsService } from '../../permissions/services/hidden-parents.service.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import { createInsufficientRoleException } from '../../permissions/utilities/create-insufficient-role-exception.utility.js';
 import type { GroupNodesDto } from '../dtos/group-nodes.dto.js';
@@ -17,6 +18,7 @@ export class GroupNodesService {
     private readonly dataSource: DataSource,
     private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
+    private readonly hiddenParentsService: HiddenParentsService,
     private readonly createFolderService: CreateFolderService,
     private readonly moveNodesService: MoveNodesService,
   ) {}
@@ -43,6 +45,8 @@ export class GroupNodesService {
         nodeIds,
         destinationId: folder.id,
       });
+
+      await this.hiddenParentsService.hide(manager, userId, [folder]);
 
       return folder;
     });

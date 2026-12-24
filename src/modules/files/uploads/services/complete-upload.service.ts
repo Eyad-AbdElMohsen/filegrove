@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, MoreThan } from 'typeorm';
 import type { EntityManager } from 'typeorm';
+import { UsersService } from '../../../users/services/users.service.js';
 import { AuditAction } from '../../audit/enums/audit-action.enum.js';
 import { AuditService } from '../../audit/services/audit.service.js';
 import { Node } from '../../data/entities/node.entity.js';
@@ -24,6 +25,7 @@ export class CompleteUploadService {
     private readonly openUploadsService: OpenUploadsService,
     private readonly assembleUploadService: AssembleUploadService,
     private readonly driveLocksService: DriveLocksService,
+    private readonly usersService: UsersService,
     private readonly nodeAccessService: NodeAccessService,
     private readonly hiddenParentsService: HiddenParentsService,
     private readonly insertNodeService: InsertNodeService,
@@ -65,6 +67,9 @@ export class CompleteUploadService {
     upload: Upload,
   ): Promise<void> {
     await this.lockDrive(manager, upload);
+    // Storage can take minutes to put a large file together. A user who was
+    // suspended since then may have lost their drive to someone else.
+    await this.usersService.requireActive(upload.userId, manager);
 
     // Whoever deletes the row decides what happens to the upload. The file
     // takes over its space, so the quota needs no second check.

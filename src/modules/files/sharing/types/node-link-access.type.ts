@@ -1,8 +1,9 @@
-import type { LinkSetting } from '../../permissions/types/link-setting.type.js';
+import type { NodeRole } from '../../permissions/enums/node-role.enum.js';
+import type { RoleSource } from '../../permissions/types/role-source.type.js';
 
 export interface NodeLinkAccess {
   /** Set on the item itself. */
-  ownSetting: LinkSetting | null;
+  ownRole: NodeRole | null;
   /** The highest one that applies, from the item or a folder above it. */
-  effectiveSetting: LinkSetting | null;
+  effective: RoleSource | null;
 }

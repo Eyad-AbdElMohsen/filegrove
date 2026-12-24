@@ -77,6 +77,8 @@ services:
     command: ['node', '/demo/server.js']
     user: node
     environment:
+      # Inside the container. The port below is open to this computer only.
+      HOST: 0.0.0.0
       API_URL: http://api:3000
       PUBLIC_API_URL: http://localhost:${API_PORT:-3000}
       API_KEY: local-only-api-key-never-use-in-production

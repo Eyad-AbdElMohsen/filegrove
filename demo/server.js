@@ -10,6 +10,7 @@ const {
   API_URL = 'http://localhost:3000',
   PUBLIC_API_URL = API_URL,
   API_KEY,
+  HOST = '127.0.0.1',
   PORT = '5173',
 } = process.env;
 
@@ -97,7 +98,7 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(Number(PORT), () => {
+server.listen(Number(PORT), HOST, () => {
   console.log(`Demo: http://localhost:${PORT}`);
 });
 

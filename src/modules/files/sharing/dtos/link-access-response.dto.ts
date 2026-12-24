@@ -8,17 +8,20 @@ export class LinkAccessResponseDto {
   /** What the link allows now, including what a folder above opens. */
   effectiveRole: NodeRole | null;
 
-  /** The item itself, or the folder above it that gives the effective role. */
+  /**
+   * The item itself, or the folder above it that gives the effective role. Null
+   * when you have no role of your own on that folder.
+   */
   sourceNodeId: string | null;
 
   static fromLinkAccess({
-    ownSetting,
-    effectiveSetting,
+    ownRole,
+    effective,
   }: NodeLinkAccess): LinkAccessResponseDto {
     return {
-      role: ownSetting?.role ?? null,
-      effectiveRole: effectiveSetting?.role ?? null,
-      sourceNodeId: effectiveSetting?.sourceNodeId ?? null,
+      role: ownRole,
+      effectiveRole: effective?.role ?? null,
+      sourceNodeId: effective?.sourceNodeId ?? null,
     };
   }
 }

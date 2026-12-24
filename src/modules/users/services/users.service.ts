@@ -10,6 +10,7 @@ import { SaveUserDto } from '../dtos/save-user.dto.js';
 import { User } from '../entities/user.entity.js';
 import { UserStatus } from '../enums/user-status.enum.js';
 import { SaveUserQuery } from '../queries/save-user.query.js';
+import { assertActive } from '../utilities/assert-active.utility.js';
 import { SetUserStatusQuery } from '../queries/set-user-status.query.js';
 
 @Injectable()
@@ -54,6 +55,16 @@ export class UsersService {
 
   findByIds(ids: string[], manager: EntityManager): Promise<User[]> {
     return manager.findBy(User, { id: In(ids) });
+  }
+
+  /** A suspension waits until the transaction ends, so nothing follows it. */
+  async requireActive(id: string, manager: EntityManager): Promise<void> {
+    const user = await manager.findOne(User, {
+      where: { id },
+      lock: { mode: 'pessimistic_read' },
+    });
+
+    assertActive(this.assertFound(user));
   }
 
   async findActiveIds(

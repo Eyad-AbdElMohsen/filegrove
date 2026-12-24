@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { SchedulesModule } from '../../schedules/schedules.module.js';
 import { StorageModule } from '../../storage/storage.module.js';
+import { UsersModule } from '../../users/users.module.js';
 import { AuditModule } from '../audit/audit.module.js';
 import { DataModule } from '../data/data.module.js';
 import { DownloadsModule } from '../downloads/downloads.module.js';
@@ -38,6 +39,7 @@ import { UploadRulesService } from './services/upload-rules.service.js';
     SchedulesModule,
     StorageModule,
     TypeOrmModule.forFeature([Upload]),
+    UsersModule,
     BullModule.registerQueue({ name: STORAGE_CLEANUP_QUEUE }),
   ],
   controllers: [ContentController, UploadsController],

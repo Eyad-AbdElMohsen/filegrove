@@ -6,6 +6,7 @@ import { AuditService } from '../../audit/services/audit.service.js';
 import { Node } from '../../data/entities/node.entity.js';
 import { DriveLocksService } from '../../data/services/drive-locks.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
+import { HiddenParentsService } from '../../permissions/services/hidden-parents.service.js';
 import { LinkAccessService } from '../../permissions/services/link-access.service.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import { keepHighestSettings } from '../../permissions/utilities/keep-highest-settings.utility.js';
@@ -18,6 +19,7 @@ export class SetLinkAccessService {
     private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
     private readonly linkAccessService: LinkAccessService,
+    private readonly hiddenParentsService: HiddenParentsService,
     private readonly auditService: AuditService,
   ) {}
 
@@ -25,7 +27,7 @@ export class SetLinkAccessService {
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
       await this.requireEditor(manager, userId, nodeId);
 
-      return this.findLinkAccess(manager, nodeId);
+      return this.findLinkAccess(manager, userId, nodeId);
     });
   }
 
@@ -56,7 +58,7 @@ export class SetLinkAccessService {
         metadata: { role, previousRole: node.linkAccess },
       });
 
-      return this.findLinkAccess(manager, nodeId);
+      return this.findLinkAccess(manager, userId, nodeId);
     });
   }
 
@@ -75,16 +77,25 @@ export class SetLinkAccessService {
 
   private async findLinkAccess(
     manager: EntityManager,
+    userId: string,
     nodeId: string,
   ): Promise<NodeLinkAccess> {
     const settings = await this.linkAccessService.findSettings(manager, [
       nodeId,
     ]);
 
+    const effectiveSetting = keepHighestSettings(settings).get(nodeId);
+    const [effective = null] = await this.hiddenParentsService.hideSources(
+      manager,
+      userId,
+      effectiveSetting ? [effectiveSetting] : [],
+    );
+
     return {
-      ownSetting:
-        settings.find(({ sourceNodeId }) => sourceNodeId === nodeId) ?? null,
-      effectiveSetting: keepHighestSettings(settings).get(nodeId) ?? null,
+      ownRole:
+        settings.find(({ sourceNodeId }) => sourceNodeId === nodeId)?.role ??
+        null,
+      effective,
     };
   }
 }

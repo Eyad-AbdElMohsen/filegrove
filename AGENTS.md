@@ -137,7 +137,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - The id of a folder with link access is enough to open it, so never return a `parentId` to someone without a role of their own there. Use `HiddenParentsService`.
 - Managing how an item is shared uses `requireOwnRole`, so people who only have the link cannot do it.
 - `NodeAccessQuery` decides roles. Lists that collect items from many places use `VISIBLE_NODE_CONDITION`, which follows the same rules. Change both together.
-- An ownership invitation is a row only while it waits for an answer. Trash and a new owner delete it. A suspension or a lost role only pauses it, like links, so it is checked on every read.
+- An ownership invitation is a row only while it waits for an answer. Trash and a new owner delete it. A suspension or a lost role only pauses it, like links, so it is checked on every read. A new offer of the item replaces a paused one.
 - A new `fileId` means new content, so it also detects conflicts. Content is never changed in place.
 - Storage keys are `files/<fileId>` and `zips/<fileId>` and never change. The tree lives only in the database: S3 has no real folders, so keys that follow it would mean copying every file on a move, and signed URLs would show folder names.
 - Bytes are never deleted inside a request. The transaction that makes them useless adds a row to `storageDeletions`, and a job deletes them.

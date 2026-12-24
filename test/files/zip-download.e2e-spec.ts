@@ -174,6 +174,13 @@ describe('Zip download', () => {
     expect(keys).toHaveLength(2);
     expect(keys).toContain(getZipKey(fileId ?? ''));
     expect(await deletions.existsBy({ fileId: fileId ?? '' })).toBe(false);
+    const unusedKey = keys.find((key) => key !== getZipKey(fileId ?? ''));
+    expect(
+      await deletions.existsBy({
+        fileId: unusedKey?.replace('zips/', ''),
+        isZip: true,
+      }),
+    ).toBe(true);
     const { url } = await find(ali, id);
     expect(Object.keys(await readZip(url ?? ''))).toHaveLength(2);
   });
@@ -196,6 +203,18 @@ describe('Zip download', () => {
     expect(response.body).toMatchObject({
       error: { code: 'TOO_MANY_DOWNLOADS' },
     });
+  });
+
+  it('keeps the limit when many requests come at once', async () => {
+    const responses = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        ali.post('/downloads', { nodeIds: [folder.id] }),
+      ),
+    );
+
+    const statuses = responses.map(({ status }) => status);
+    expect(statuses.filter((status) => status === 202)).toHaveLength(3);
+    expect(statuses.filter((status) => status === 409)).toHaveLength(3);
   });
 
   it('refuses more items than a zip can hold', async () => {

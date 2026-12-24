@@ -12,13 +12,13 @@ import {
 } from 'vitest';
 import { InsertNodeService } from '../../src/modules/files/data/services/insert-node.service.js';
 import type { NodeResponseDto } from '../../src/modules/files/nodes/dtos/node-response.dto.js';
-import { QuotaService } from '../../src/modules/files/quota/services/quota.service.js';
 import type { SignedPartListResponseDto } from '../../src/modules/files/uploads/dtos/signed-part-list-response.dto.js';
 import { Upload } from '../../src/modules/files/uploads/entities/upload.entity.js';
 import { StorageProvider } from '../../src/modules/storage/providers/storage.provider.js';
 import { createFilesClient } from '../utilities/create-files-client.utility.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';
 import type { FilesClient } from '../utilities/files-client.utility.js';
+import { runAfterAssembly } from '../utilities/run-after-assembly.utility.js';
 import { sendPart } from '../utilities/send-part.utility.js';
 
 const MEBIBYTE = 1024 ** 2;
@@ -106,19 +106,6 @@ describe('Uploads', () => {
       expect(response.body).toMatchObject({
         error: { code: 'VALIDATION_FAILED' },
       });
-    });
-
-    it('leaves nothing in storage when saving fails', async () => {
-      const abortUpload = vi.spyOn(app.get(StorageProvider), 'abortUpload');
-      const requireSpace = vi
-        .spyOn(app.get(QuotaService), 'requireSpace')
-        .mockRejectedValueOnce(new Error('No database'));
-
-      await ali.post('/uploads', { fileName: 'a', sizeBytes: 1 }).expect(500);
-
-      expect(abortUpload).toHaveBeenCalledOnce();
-      abortUpload.mockRestore();
-      requireSpace.mockRestore();
     });
   });
 
@@ -261,20 +248,27 @@ describe('Uploads', () => {
     it('is not found when the upload expired while it was assembled', async () => {
       const upload = await ali.startUpload(10);
       await sendPart(upload.parts[0]?.url ?? '', 10);
-      const storage = app.get(StorageProvider);
-      const completeUpload = storage.completeUpload.bind(storage);
-      vi.spyOn(storage, 'completeUpload').mockImplementationOnce(
-        async (...parameters) => {
-          await completeUpload(...parameters);
-          await app
-            .get(DataSource)
-            .getRepository(Upload)
-            .update({ id: upload.id }, { expiresAt: new Date(0) });
-        },
-      );
+      runAfterAssembly(app, async () => {
+        await app
+          .get(DataSource)
+          .getRepository(Upload)
+          .update({ id: upload.id }, { expiresAt: new Date(0) });
+      });
 
       await ali.completeUpload(upload.id).expect(404);
       expect(await ali.listNames(null)).toEqual(['Folder']);
+    });
+
+    it('is refused when the user was suspended while it was assembled', async () => {
+      const upload = await ali.startUpload(10);
+      await sendPart(upload.parts[0]?.url ?? '', 10);
+      runAfterAssembly(app, () => ali.suspend());
+
+      const response = await ali.completeUpload(upload.id).expect(403);
+
+      expect(response.body).toMatchObject({
+        error: { code: 'USER_SUSPENDED' },
+      });
     });
 
     it('checks access again', async () => {

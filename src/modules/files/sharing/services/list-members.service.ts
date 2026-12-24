@@ -6,6 +6,7 @@ import { encodeCursor } from '../../../../common/utilities/encode-cursor.utility
 import { UsersService } from '../../../users/services/users.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessQuery } from '../../permissions/queries/node-access.query.js';
+import { HiddenParentsService } from '../../permissions/services/hidden-parents.service.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import type { NodeAccess } from '../../permissions/types/node-access.type.js';
 import { decodeMemberCursor } from '../utilities/decode-member-cursor.utility.js';
@@ -18,6 +19,7 @@ export class ListMembersService {
     private readonly dataSource: DataSource,
     private readonly nodeAccessService: NodeAccessService,
     private readonly nodeAccessQuery: NodeAccessQuery,
+    private readonly hiddenParentsService: HiddenParentsService,
     private readonly usersService: UsersService,
   ) {}
 
@@ -44,7 +46,7 @@ export class ListMembersService {
       const lastAccess = accesses.at(-1);
 
       return {
-        members: await this.addUsers(manager, accesses),
+        members: await this.addDetails(manager, userId, accesses),
         nextCursor:
           rows.length > limit && lastAccess
             ? encodeCursor([lastAccess.userId])
@@ -53,8 +55,9 @@ export class ListMembersService {
     });
   }
 
-  private async addUsers(
+  private async addDetails(
     manager: EntityManager,
+    readerId: string,
     accesses: NodeAccess[],
   ): Promise<Member[]> {
     const users = await this.usersService.findByIds(
@@ -63,10 +66,16 @@ export class ListMembersService {
     );
     const usersById = new Map(users.map((user) => [user.id, user]));
 
-    return accesses.flatMap((access) => {
-      const user = usersById.get(access.userId);
+    const sources = await this.hiddenParentsService.hideSources(
+      manager,
+      readerId,
+      accesses,
+    );
 
-      return user ? [{ user, access }] : [];
+    return sources.flatMap((source, index) => {
+      const user = usersById.get(accesses[index]?.userId ?? '');
+
+      return user ? [{ ...source, user }] : [];
     });
   }
 }

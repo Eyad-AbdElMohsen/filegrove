@@ -213,13 +213,24 @@ describe('Storage page', () => {
 
     it('runs the same number of queries for one file and for many', async () => {
       const folder = await ali.createFolder('Folder');
+      const countPageQueries = (fileCount: number): Promise<number> =>
+        countQueries(() =>
+          ali
+            .get('/storage/files')
+            .expect(200)
+            .expect(({ body }) => {
+              expect((body as { items: unknown[] }).items).toHaveLength(
+                fileCount,
+              );
+            }),
+        );
       await ali.uploadFile('0', 1, folder.id);
-      const forOne = await countQueries(() => ali.get('/storage/files'));
+      const forOne = await countPageQueries(1);
       await Promise.all(
         ['1', '2', '3', '4'].map((name) => ali.uploadFile(name, 1, folder.id)),
       );
 
-      const forMany = await countQueries(() => ali.get('/storage/files'));
+      const forMany = await countPageQueries(5);
 
       expect(forMany).toBe(forOne);
     });

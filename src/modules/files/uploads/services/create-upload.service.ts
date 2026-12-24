@@ -48,15 +48,16 @@ export class CreateUploadService {
     const upload = this.buildUpload(id, newUpload, storageUpload);
 
     try {
+      const parts = await this.signFirstParts(upload);
       await this.save(upload, checkAgain);
+
+      return { upload, parts };
     } catch (error) {
       // Nothing points to the upload in storage, so nobody could clean it up.
       await this.storageProvider.abortUpload(storageUpload);
 
       throw error;
     }
-
-    return { upload, parts: await this.signFirstParts(upload) };
   }
 
   private buildUpload(

@@ -147,6 +147,14 @@ export class ManageShareLinksService {
       throw createShareLinkNotFoundException();
     }
 
+    // Refuses an item in trash, like the list of its links does.
+    await this.nodeAccessService.requireNode(
+      manager,
+      userId,
+      foundLink.nodeId,
+      NodeRole.Editor,
+    );
+
     return shareLink;
   }
 

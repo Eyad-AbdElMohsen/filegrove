@@ -34,25 +34,30 @@ export class CreateDownloadService {
 
   /** Checks everything now, and leaves the zip to a job. */
   async create(userId: string, nodeIds: string[]): Promise<Download> {
-    const download = await this.dataSource.transaction(
-      'REPEATABLE READ',
-      async (manager) => {
-        const nodes = await this.nodeAccessService.requireNodes(
-          manager,
-          userId,
-          nodeIds,
-          NodeRole.Viewer,
-        );
-        await this.zipContentsService.find(manager, nodeIds);
-        await this.assertFewPending(manager, userId);
+    const nodes = await this.requireNodes(userId, nodeIds);
+    const download = await this.dataSource.transaction(async (manager) => {
+      await this.assertFewPending(manager, userId);
 
-        return this.save(manager, userId, nodes);
-      },
-    );
+      return this.save(manager, userId, nodes);
+    });
 
     await this.startJob(download.id);
 
     return download;
+  }
+
+  private requireNodes(userId: string, nodeIds: string[]): Promise<Node[]> {
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      const nodes = await this.nodeAccessService.requireNodes(
+        manager,
+        userId,
+        nodeIds,
+        NodeRole.Viewer,
+      );
+      await this.zipContentsService.find(manager, nodeIds);
+
+      return nodes;
+    });
   }
 
   private async startJob(downloadId: string): Promise<void> {
@@ -73,14 +78,16 @@ export class CreateDownloadService {
     }
   }
 
-  /**
-   * Keeps one user from filling the queue. Requests at the same moment can pass
-   * together, which does no harm.
-   */
+  /** Keeps one user from filling the queue. Their requests take turns. */
   private async assertFewPending(
     manager: EntityManager,
     userId: string,
   ): Promise<void> {
+    await manager.query(
+      `SELECT pg_advisory_xact_lock(hashtextextended('downloads:' || $1, 0))`,
+      [userId],
+    );
+
     const pendingCount = await manager.countBy(Download, {
       userId,
       status: DownloadStatus.Pending,

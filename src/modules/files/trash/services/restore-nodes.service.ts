@@ -9,6 +9,7 @@ import { Node } from '../../data/entities/node.entity.js';
 import { DriveLocksService } from '../../data/services/drive-locks.service.js';
 import { PlaceNodesService } from '../../data/services/place-nodes.service.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
+import { HiddenParentsService } from '../../permissions/services/hidden-parents.service.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import { TrashedParentsQuery } from '../queries/trashed-parents.query.js';
 import type { TrashedParent } from '../types/trashed-parent.type.js';
@@ -20,6 +21,7 @@ export class RestoreNodesService {
     private readonly dataSource: DataSource,
     private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
+    private readonly hiddenParentsService: HiddenParentsService,
     private readonly trashAccessService: TrashAccessService,
     private readonly trashedParentsQuery: TrashedParentsQuery,
     private readonly placeNodesService: PlaceNodesService,
@@ -52,12 +54,15 @@ export class RestoreNodesService {
         nodeIds,
       });
 
-      return this.nodeAccessService.requireNodes(
+      const restoredNodes = await this.nodeAccessService.requireNodes(
         manager,
         userId,
         nodeIds,
         NodeRole.Owner,
       );
+      await this.hiddenParentsService.hide(manager, userId, restoredNodes);
+
+      return restoredNodes;
     });
   }
 

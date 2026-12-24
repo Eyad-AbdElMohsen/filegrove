@@ -9,15 +9,18 @@ export class MemberResponseDto {
 
   role: NodeRole;
 
-  /** The item itself, or the folder above it that gives the role. */
-  sourceNodeId: string;
+  /**
+   * The item itself, or the folder above it that gives the role. Null when you
+   * have no role of your own on that folder.
+   */
+  sourceNodeId: string | null;
 
-  static fromMember({ user, access }: Member): MemberResponseDto {
+  static fromMember({ user, role, sourceNodeId }: Member): MemberResponseDto {
     return {
       externalId: user.externalId,
       name: user.name,
-      role: access.role,
-      sourceNodeId: access.sourceNodeId,
+      role,
+      sourceNodeId,
     };
   }
 }
