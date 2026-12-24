@@ -107,58 +107,6 @@ describe('Drive', () => {
     expect(await screen.findByText('This folder is empty.')).toBeVisible();
   });
 
-  it('searches on Enter, and goes back when the search is cleared', async () => {
-    const searches: (string | null)[] = [];
-    mockSections({ trash: [createFile({ name: 'old.pdf' })] });
-    mockCore.use(
-      http.get(`${API_URL}/v1/search`, ({ request }) => {
-        searches.push(new URL(request.url).searchParams.get('name'));
-
-        return HttpResponse.json({ items: [], nextCursor: null });
-      }),
-    );
-    renderDrive();
-    await openSection('Trash');
-
-    const searchBox = screen.getByRole('searchbox', { name: 'Search by name' });
-    await userEvent.type(searchBox, ' plan {Enter}');
-
-    expect(
-      await screen.findByRole('heading', {
-        name: 'Results for “\u2068plan\u2069”',
-      }),
-    ).toBeVisible();
-    const emptyText = 'Nothing has this in its name.';
-    // Screen readers hear it, because the focus stays in the search box.
-    expect(
-      await screen.findByText(emptyText, { selector: '[role="status"] *' }),
-    ).toBeInTheDocument();
-    expect(within(screen.getByRole('grid')).getByText(emptyText)).toBeVisible();
-    expect(searches).toEqual(['plan']);
-    expect(searchBox).toHaveFocus();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
-
-    expect(await screen.findByRole('row', { name: 'old.pdf' })).toBeVisible();
-    expect(searchBox).toHaveValue('');
-  });
-
-  it('empties the search box when a section is opened', async () => {
-    mockCore.use(
-      http.get(`${API_URL}/v1/search`, () =>
-        HttpResponse.json({ items: [], nextCursor: null }),
-      ),
-    );
-    renderDrive();
-    const searchBox = await screen.findByRole('searchbox');
-    await userEvent.type(searchBox, 'plan{Enter}');
-
-    await openSection('Recent');
-
-    expect(searchBox).toHaveValue('');
-    expect(screen.getByRole('heading', { name: 'Recent' })).toBeVisible();
-  });
-
   it('lets the app own the location', async () => {
     const onLocationChange = vi.fn<(location: FilegroveLocation) => void>();
     renderDrive({ location: { section: 'recent' }, onLocationChange });

@@ -1,7 +1,8 @@
 import { Search, X } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Input, SearchField } from 'react-aria-components';
+import { Button } from '../../../common/components/button.component.js';
 import { IconButton } from '../../../common/components/icon-button.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import styles from './search-box.module.css';
@@ -9,7 +10,7 @@ import styles from './search-box.module.css';
 /** The longest name that core allows. */
 const MAX_LENGTH = 255;
 
-/** Searches on Enter. An empty text goes back to where the search started. */
+/** Searches on Enter or with the button. An empty text goes back to where the search started. */
 export function SearchBox({
   onSearch,
   search,
@@ -18,6 +19,7 @@ export function SearchBox({
   search: string | undefined;
 }): ReactElement {
   const { messages } = useFilegrove();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(search ?? '');
   const [shownSearch, setShownSearch] = useState(search);
 
@@ -25,6 +27,12 @@ export function SearchBox({
   if (search !== shownSearch) {
     setShownSearch(search);
     setText(search ?? '');
+  }
+
+  const newSearch = text.trim() || undefined;
+
+  function submit(): void {
+    onSearch(newSearch);
   }
 
   return (
@@ -36,14 +44,32 @@ export function SearchBox({
       onClear={() => {
         onSearch(undefined);
       }}
-      onSubmit={() => {
-        onSearch(text.trim() || undefined);
-      }}
+      onSubmit={submit}
       value={text}
     >
       <Search className={styles.icon} />
-      <Input className={styles.input} placeholder={messages.search} />
-      {text !== '' && <IconButton icon={X} label={messages.clearSearch} />}
+      <Input
+        className={styles.input}
+        placeholder={messages.search}
+        ref={inputRef}
+      />
+      {newSearch !== undefined && newSearch !== search && (
+        <Button
+          onPress={() => {
+            // The button goes away.
+            inputRef.current?.focus();
+            submit();
+          }}
+          // The other one is the button that React Aria clears the field with.
+          slot={null}
+          variant="quiet"
+        >
+          {messages.startSearch}
+        </Button>
+      )}
+      {(text !== '' || search) && (
+        <IconButton icon={X} label={messages.clearSearch} />
+      )}
     </SearchField>
   );
 }

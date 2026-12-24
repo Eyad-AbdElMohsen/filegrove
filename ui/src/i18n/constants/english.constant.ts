@@ -31,6 +31,7 @@ export const ENGLISH: Messages = {
   trash: 'Trash',
   storage: 'Storage',
   search: 'Search by name',
+  startSearch: 'Search',
   clearSearch: 'Clear search',
   searchResults: (search) => `Results for “\u2068${search}\u2069”`,
   folder: 'Folder',

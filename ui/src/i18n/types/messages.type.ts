@@ -19,6 +19,7 @@ export interface Messages extends Record<Section, string> {
   sectionsLabel: string;
   openSections: string;
   search: string;
+  startSearch: string;
   clearSearch: string;
 
   /** Isolate the text, because it can be in the other direction. */

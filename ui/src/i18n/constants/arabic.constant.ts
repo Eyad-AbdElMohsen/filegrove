@@ -50,6 +50,7 @@ export const ARABIC: Messages = {
   trash: 'سلة المحذوفات',
   storage: 'المساحة',
   search: 'البحث بالاسم',
+  startSearch: 'بحث',
   clearSearch: 'مسح البحث',
   searchResults: (search) => `نتائج البحث عن «\u2068${search}\u2069»`,
   folder: 'مجلد',
