@@ -3,6 +3,7 @@ import { AuditEvent } from '../../modules/files/audit/entities/audit-event.entit
 import { Node } from '../../modules/files/data/entities/node.entity.js';
 import { StorageDeletion } from '../../modules/files/data/entities/storage-deletion.entity.js';
 import { NodeGrant } from '../../modules/files/permissions/entities/node-grant.entity.js';
+import { OwnershipInvitation } from '../../modules/files/ownership/entities/ownership-invitation.entity.js';
 import { ShareLink } from '../../modules/files/share-links/entities/share-link.entity.js';
 import { Upload } from '../../modules/files/uploads/entities/upload.entity.js';
 import { User } from '../../modules/users/entities/user.entity.js';
@@ -16,6 +17,7 @@ import { AddFiles1798120800000 } from './migrations/1798120800000-add-files.migr
 import { AddLinkAccess1798124400000 } from './migrations/1798124400000-add-link-access.migration.js';
 import { CreateShareLinks1798128000000 } from './migrations/1798128000000-create-share-links.migration.js';
 import { AddContentReplacement1798131600000 } from './migrations/1798131600000-add-content-replacement.migration.js';
+import { CreateOwnershipInvitations1798135200000 } from './migrations/1798135200000-create-ownership-invitations.migration.js';
 
 const CONNECT_TIMEOUT_MILLISECONDS = 10_000;
 
@@ -34,6 +36,7 @@ export function createDatabaseOptions(url: string): DataSourceOptions {
       Upload,
       StorageDeletion,
       ShareLink,
+      OwnershipInvitation,
     ],
     migrations: [
       CreateUsers1798102800000,
@@ -46,6 +49,7 @@ export function createDatabaseOptions(url: string): DataSourceOptions {
       AddLinkAccess1798124400000,
       CreateShareLinks1798128000000,
       AddContentReplacement1798131600000,
+      CreateOwnershipInvitations1798135200000,
     ],
     migrationsTransactionMode: 'each',
     // Makes ids with gen_random_uuid(), which PostgreSQL has built in.

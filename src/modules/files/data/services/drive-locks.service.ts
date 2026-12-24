@@ -35,6 +35,21 @@ export class DriveLocksService {
     ]);
   }
 
+  /**
+   * Locks every drive where the user owns something, and any others given.
+   * Returns the locked drives.
+   */
+  async lockForOwner(
+    manager: EntityManager,
+    ownerId: string,
+    otherTreeOwnerIds: string[],
+  ): Promise<string[]> {
+    return this.lock(manager, async () => [
+      ...otherTreeOwnerIds,
+      ...(await this.relatedDrivesQuery.findForOwner(manager, ownerId)),
+    ]);
+  }
+
   /** Also locks the drives of the users who own the nodes. */
   async lockForNodesAndOwners(
     manager: EntityManager,
@@ -58,7 +73,7 @@ export class DriveLocksService {
   private async lock(
     manager: EntityManager,
     findDrives: () => Promise<string[]>,
-  ): Promise<void> {
+  ): Promise<string[]> {
     const lockedDrives = new Set(await findDrives());
     await this.lockDrivesQuery.execute(manager, [...lockedDrives]);
 
@@ -72,5 +87,7 @@ export class DriveLocksService {
         'The items changed at the same time. Try again.',
       );
     }
+
+    return [...lockedDrives];
   }
 }

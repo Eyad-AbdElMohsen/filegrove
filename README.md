@@ -53,6 +53,11 @@ There are two kinds. Your app builds the address of the page in both.
 
 Both work only while the person who turned them on may still edit the item. If the API runs behind a proxy, set `TRUSTED_PROXY_COUNT`, so that password attempts are counted for each visitor and not for the proxy. Each API container counts on its own.
 
+## Change the owner
+
+- A user offers an item with `POST /v1/ownership-invitations`, and the other user accepts, declines or lets it wait. The new owner needs enough space. A folder takes everything inside it along, but the items inside keep their owners.
+- When a user leaves your app, suspend them and call `POST /v1/users/:id/transfer` from your backend with the `toExternalId` of the new owner. It moves everything the user owns at once, without an invitation. They keep only what other people share with them. A very large drive can take a while: about 20 seconds for 100,000 items in our test, so give the request a long timeout.
+
 ## Storage
 
 Filegrove keeps files in Amazon S3, or in a server with the same API. Docker Compose starts [SeaweedFS](https://github.com/seaweedfs/seaweedfs). For your own bucket:

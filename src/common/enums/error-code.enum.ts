@@ -35,5 +35,8 @@ export enum ErrorCode {
   PasswordRequired = 'PASSWORD_REQUIRED',
   WrongPassword = 'WRONG_PASSWORD',
   InvalidVisitorToken = 'INVALID_VISITOR_TOKEN',
+  AlreadyOwner = 'ALREADY_OWNER',
+  InvitationPending = 'INVITATION_PENDING',
+  InvitationNotFound = 'INVITATION_NOT_FOUND',
   InternalError = 'INTERNAL_ERROR',
 }

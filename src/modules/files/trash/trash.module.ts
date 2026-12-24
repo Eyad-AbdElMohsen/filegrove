@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { SchedulesModule } from '../../schedules/schedules.module.js';
 import { AuditModule } from '../audit/audit.module.js';
 import { DataModule } from '../data/data.module.js';
+import { OwnershipModule } from '../ownership/ownership.module.js';
 import { PermissionsModule } from '../permissions/permissions.module.js';
 import { TRASH_QUEUE } from './constants/trash.constant.js';
 import { TrashController } from './controllers/trash.controller.js';
@@ -24,6 +25,7 @@ import { TrashScheduleService } from './services/trash-schedule.service.js';
   imports: [
     AuditModule,
     DataModule,
+    OwnershipModule,
     PermissionsModule,
     SchedulesModule,
     BullModule.registerQueue({ name: TRASH_QUEUE }),

@@ -4,6 +4,7 @@ import { AuditAction } from '../../audit/enums/audit-action.enum.js';
 import { AuditService } from '../../audit/services/audit.service.js';
 import { Node } from '../../data/entities/node.entity.js';
 import { DriveLocksService } from '../../data/services/drive-locks.service.js';
+import { DeleteInvitationsQuery } from '../../ownership/queries/delete-invitations.query.js';
 import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 
@@ -13,6 +14,7 @@ export class TrashNodesService {
     private readonly dataSource: DataSource,
     private readonly driveLocksService: DriveLocksService,
     private readonly nodeAccessService: NodeAccessService,
+    private readonly deleteInvitationsQuery: DeleteInvitationsQuery,
     private readonly auditService: AuditService,
   ) {}
 
@@ -32,6 +34,7 @@ export class TrashNodesService {
         { id: In(nodeIds) },
         { trashedAt: new Date() },
       );
+      await this.deleteInvitationsQuery.execute(manager, nodeIds);
       await this.auditService.record(manager, {
         action: AuditAction.NodesTrashed,
         actorId: userId,

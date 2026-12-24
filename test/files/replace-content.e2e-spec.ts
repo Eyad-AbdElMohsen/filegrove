@@ -1,6 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import type { NodeResponseDto } from '../../src/modules/files/nodes/dtos/node-response.dto.js';
 import { StorageCleanupService } from '../../src/modules/files/uploads/services/storage-cleanup.service.js';
 import { getFileKey } from '../../src/modules/files/uploads/utilities/get-file-key.utility.js';
@@ -119,6 +127,23 @@ describe('Replace content', () => {
     const response = await omar.completeUpload(uploadId).expect(200);
 
     expect(response.body).toMatchObject({ fileId: uploadId, parentId: null });
+  });
+
+  it('frees the space when the owner changes during the start', async () => {
+    const { id } = await ali.offer(file.id, mona);
+    const storage = app.get(StorageProvider);
+    const startUpload = storage.startUpload.bind(storage);
+    vi.spyOn(storage, 'startUpload').mockImplementationOnce(async (key) => {
+      await mona.answer(id, 'accept').expect(200);
+
+      return startUpload(key);
+    });
+
+    await mona
+      .post(`/nodes/${file.id}/content`, { fileId: file.fileId, sizeBytes: 5 })
+      .expect(409);
+
+    expect(await getUsage(ali)).toMatchObject({ reservedBytes: 0 });
   });
 
   it('refuses to start from content that is not the latest', async () => {

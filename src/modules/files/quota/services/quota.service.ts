@@ -9,6 +9,20 @@ import { getRemainingBytes } from '../utilities/get-remaining-bytes.utility.js';
 export class QuotaService {
   constructor(private readonly storageUsageQuery: StorageUsageQuery) {}
 
+  /** Like `requireSpace`, for everything another user has stored. */
+  async requireSpaceForFilesOf(
+    manager: EntityManager,
+    userId: string,
+    otherUserId: string,
+  ): Promise<void> {
+    const { usedBytes } = await this.storageUsageQuery.execute(
+      manager,
+      otherUserId,
+    );
+
+    await this.requireSpace(manager, userId, usedBytes);
+  }
+
   /**
    * Makes sure the user can store this much more. Others who ask for the same
    * user wait until the transaction ends, so it must also save what uses the

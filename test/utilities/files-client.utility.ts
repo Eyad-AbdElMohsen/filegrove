@@ -3,6 +3,7 @@ import request from 'supertest';
 import type { Response, Test } from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { NodeResponseDto } from '../../src/modules/files/nodes/dtos/node-response.dto.js';
+import type { InvitationResponseDto } from '../../src/modules/files/ownership/dtos/invitation-response.dto.js';
 import type { UploadResponseDto } from '../../src/modules/files/uploads/dtos/upload-response.dto.js';
 import { TEST_API_KEY } from '../constants/test-environment.constant.js';
 import { sendPart } from './send-part.utility.js';
@@ -143,6 +144,30 @@ export class FilesClient {
     return this.authorize(
       request(this.app.getHttpServer()).put(`/v1/nodes/${nodeId}/link-access`),
     ).send({ role });
+  }
+
+  async offer(
+    nodeId: string,
+    recipient: FilesClient,
+  ): Promise<InvitationResponseDto> {
+    const response = await this.post('/ownership-invitations', {
+      nodeId,
+      externalId: recipient.externalId,
+    }).expect(201);
+
+    return response.body as InvitationResponseDto;
+  }
+
+  answer(invitationId: string, answer: 'accept' | 'cancel' | 'decline'): Test {
+    return this.post(`/ownership-invitations/${invitationId}/${answer}`, {});
+  }
+
+  /** The host app does this, with its API key. */
+  transferTo(recipient: FilesClient): Test {
+    return request(this.app.getHttpServer())
+      .post(`/v1/users/${this.externalId}/transfer`)
+      .set('X-API-Key', TEST_API_KEY)
+      .send({ toExternalId: recipient.externalId });
   }
 
   /** The host app does this, with its API key. */

@@ -17,6 +17,19 @@ export class RelatedDrivesQuery {
     return rows.map(({ treeOwnerId }) => treeOwnerId);
   }
 
+  /** Returns the owners of the drives where the user owns something. */
+  async findForOwner(
+    manager: EntityManager,
+    ownerId: string,
+  ): Promise<string[]> {
+    const rows = await manager.query<{ treeOwnerId: string }[]>(
+      `SELECT DISTINCT "treeOwnerId" FROM "nodes" WHERE "ownerId" = $1`,
+      [ownerId],
+    );
+
+    return rows.map(({ treeOwnerId }) => treeOwnerId);
+  }
+
   /** Also returns the owners of the nodes themselves. */
   async findForNodesAndOwners(
     manager: EntityManager,

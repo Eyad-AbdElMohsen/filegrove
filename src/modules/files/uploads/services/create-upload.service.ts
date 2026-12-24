@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import type { EntityManager } from 'typeorm';
 import { StorageProvider } from '../../../storage/providers/storage.provider.js';
 import type { SignedPart } from '../../../storage/types/storage-part.type.js';
 import type { StorageUpload } from '../../../storage/types/storage-upload.type.js';
@@ -28,8 +29,14 @@ export class CreateUploadService {
     private readonly uploadPartsService: UploadPartsService,
   ) {}
 
-  /** Reserves the space of the payer. The caller checks permissions first. */
-  async create(newUpload: NewUpload): Promise<UploadWithParts> {
+  /**
+   * Reserves the space of the payer. The caller checks permissions first, and
+   * can pass a check to repeat after the slow request to the storage.
+   */
+  async create(
+    newUpload: NewUpload,
+    checkAgain?: (manager: EntityManager) => Promise<void>,
+  ): Promise<UploadWithParts> {
     const id = randomUUID();
     const storageUpload = await this.storageProvider.startUpload(
       getFileKey(id),
@@ -37,7 +44,7 @@ export class CreateUploadService {
     const upload = this.buildUpload(id, newUpload, storageUpload);
 
     try {
-      await this.save(upload);
+      await this.save(upload, checkAgain);
     } catch (error) {
       // Nothing points to the upload in storage, so nobody could clean it up.
       await this.storageProvider.abortUpload(storageUpload);
@@ -64,8 +71,12 @@ export class CreateUploadService {
     });
   }
 
-  private async save(upload: Upload): Promise<void> {
+  private async save(
+    upload: Upload,
+    checkAgain?: (manager: EntityManager) => Promise<void>,
+  ): Promise<void> {
     await this.dataSource.transaction(async (manager) => {
+      await checkAgain?.(manager);
       await this.quotaService.requireSpace(
         manager,
         upload.payerId,

@@ -38,21 +38,35 @@ export class ReplaceContentService {
     nodeId: string,
     { fileId, mimeType, sizeBytes }: ReplaceContentDto,
   ): Promise<UploadWithParts> {
-    const node = await this.requireFile(userId, nodeId);
+    const node = await this.dataSource.transaction(
+      'REPEATABLE READ',
+      (manager) => this.requireFile(manager, userId, nodeId, fileId),
+    );
 
-    if (node.fileId !== fileId) {
-      throw createContentChangedException();
-    }
+    return this.createUploadService.create(
+      {
+        userId,
+        payerId: node.ownerId,
+        parentId: null,
+        replacedFileId: fileId,
+        fileName: node.name,
+        mimeType,
+        sizeBytes,
+      },
+      async (manager) => {
+        await this.driveLocksService.lockForNodes(manager, [nodeId]);
+        const { ownerId } = await this.requireFile(
+          manager,
+          userId,
+          nodeId,
+          fileId,
+        );
 
-    return this.createUploadService.create({
-      userId,
-      payerId: node.ownerId,
-      parentId: null,
-      replacedFileId: fileId,
-      fileName: node.name,
-      mimeType,
-      sizeBytes,
-    });
+        if (ownerId !== node.ownerId) {
+          throw createContentChangedException();
+        }
+      },
+    );
   }
 
   /** Swaps the content, once all the bytes are in storage. */
@@ -95,16 +109,17 @@ export class ReplaceContentService {
     });
   }
 
-  private async requireFile(userId: string, nodeId: string): Promise<Node> {
-    const node = await this.dataSource.transaction(
-      'REPEATABLE READ',
-      (manager) =>
-        this.nodeAccessService.requireNode(
-          manager,
-          userId,
-          nodeId,
-          NodeRole.Editor,
-        ),
+  private async requireFile(
+    manager: EntityManager,
+    userId: string,
+    nodeId: string,
+    fileId: string,
+  ): Promise<Node> {
+    const node = await this.nodeAccessService.requireNode(
+      manager,
+      userId,
+      nodeId,
+      NodeRole.Editor,
     );
 
     if (node.type !== NodeType.File) {
@@ -113,6 +128,10 @@ export class ReplaceContentService {
         ErrorCode.NotAFile,
         'The item is not a file.',
       );
+    }
+
+    if (node.fileId !== fileId) {
+      throw createContentChangedException();
     }
 
     return node;

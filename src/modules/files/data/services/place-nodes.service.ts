@@ -52,6 +52,19 @@ export class PlaceNodesService {
     }));
   }
 
+  /** Moves nodes, with everything inside them, to the root of one drive. */
+  async moveToDrive(
+    manager: EntityManager,
+    nodes: Node[],
+    treeOwnerId: string,
+  ): Promise<void> {
+    await this.place(manager, nodes, () => ({
+      treeOwnerId,
+      parentId: null,
+      depth: 1,
+    }));
+  }
+
   /** Moves each node, with everything inside it, to its owner's drive root. */
   async returnToOwners(manager: EntityManager, nodes: Node[]): Promise<void> {
     await this.place(manager, nodes, ({ ownerId }) => ({
