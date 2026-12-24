@@ -17,5 +17,5 @@
     "types": ["node", "vite/client", "@testing-library/jest-dom/vitest"]
   },
   "include": ["src", "playground", "test", "*.config.ts", "styles.d.ts"],
-  "exclude": ["test/host/node_modules", "test/host/dist"]
+  "exclude": ["test/host/dist", "test/host/node_modules", "test/host/src"]
 }
