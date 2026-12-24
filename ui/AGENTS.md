@@ -126,6 +126,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Tokens, passwords and signed URLs stay in memory. Never put them in logs, events, addresses or browser storage.
 - Never render HTML from a file name, a message or an answer.
 - Bearer tokens go to core only, never to the storage.
+- Show files only through the signed URLs of core, which leave out types that can run code. Frames get a `sandbox`, except for PDF, where the viewers of browsers do not allow it.
 
 ## Readability
 

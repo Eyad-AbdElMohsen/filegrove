@@ -11,6 +11,7 @@ export interface Messages extends Record<Section, string> {
   loading: string;
   retry: string;
   dismiss: string;
+  close: string;
   cancel: string;
   create: string;
   save: string;
@@ -73,6 +74,10 @@ export interface Messages extends Record<Section, string> {
   cancelUpload: (name: string) => string;
   replaceExplanation: string;
   chooseFile: string;
+  preparingZips: (count: number) => string;
+  noPreview: string;
+  previousFile: string;
+  nextFile: string;
   networkFailed: string;
   notFound: string;
   tokenFailed: string;
@@ -90,6 +95,9 @@ export interface Messages extends Record<Section, string> {
   fileChanged: string;
   changedMeanwhile: string;
   uploadLost: string;
+  zipFailed: string;
+  tooManyDownloads: string;
+  tooManyItems: string;
   somethingFailed: string;
 }
 
@@ -112,4 +120,8 @@ export type ErrorMessageKey =
   | 'fileChanged'
   | 'changedMeanwhile'
   | 'uploadLost'
+  | 'zipFailed'
+  | 'tooManyDownloads'
+  | 'tooManyItems'
+  | 'noPreview'
   | 'somethingFailed';

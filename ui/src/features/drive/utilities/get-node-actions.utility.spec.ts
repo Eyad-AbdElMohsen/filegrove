@@ -9,23 +9,31 @@ const VIEWER = { role: 'viewer', ownRole: 'viewer', canMove: false } as const;
 
 describe('getNodeActions', () => {
   it.each([
-    ['a folder', createFolder(), ['open', 'star', 'rename', 'move', 'group']],
-    ['a file', createFile(), ['star', 'rename', 'replace', 'move', 'group']],
+    [
+      'a folder',
+      createFolder(),
+      ['open', 'download', 'star', 'rename', 'move', 'group'],
+    ],
+    [
+      'a file',
+      createFile(),
+      ['open', 'download', 'star', 'rename', 'replace', 'move', 'group'],
+    ],
     [
       'a starred file',
       createFile({ isStarred: true }),
-      ['unstar', 'rename', 'replace', 'move', 'group'],
+      ['open', 'download', 'unstar', 'rename', 'replace', 'move', 'group'],
     ],
-    ['a file to view', createFile(VIEWER), ['star']],
+    ['a file to view', createFile(VIEWER), ['open', 'download', 'star']],
     [
       'a folder to edit by link',
       createFolder({ role: 'editor', ownRole: null, canMove: false }),
-      ['open', 'rename'],
+      ['open', 'download', 'rename'],
     ],
     [
       'an own file in a hidden folder of others',
       createFile({ isInOwnDrive: false }),
-      ['star', 'rename', 'replace', 'move'],
+      ['open', 'download', 'star', 'rename', 'replace', 'move'],
     ],
     [
       'an own folder in trash',
@@ -42,19 +50,28 @@ describe('getNodeActions', () => {
   });
 
   it.each([
-    ['one folder', [createFile(), createFolder()], ['move', 'group']],
+    [
+      'one folder',
+      [createFile(), createFolder()],
+      ['download', 'move', 'group'],
+    ],
     [
       'different folders',
       [createFile({ parentId: 'a' }), createFile({ parentId: 'b' })],
-      ['move'],
+      ['download', 'move'],
     ],
     [
       'different drives',
       [createFile(), createFile({ isInOwnDrive: false })],
-      [],
+      ['download'],
     ],
     ['too many files', Array.from({ length: 1001 }, () => createFile()), []],
-    ['a file that must stay', [createFile(), createFile(VIEWER)], []],
+    [
+      'a file in trash',
+      [createFile(), createFile({ isInTrash: true, canMove: false })],
+      [],
+    ],
+    ['a file that must stay', [createFile(), createFile(VIEWER)], ['download']],
   ])('finds what works for many items: %s', (_, nodes, actions) => {
     expect(getNodeActions(nodes)).toEqual(actions);
   });

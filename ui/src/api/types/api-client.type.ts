@@ -12,4 +12,5 @@ export type FailureCode =
   | 'NETWORK_FAILED'
   | 'STORAGE_FAILED'
   | 'TOKEN_FAILED'
-  | 'UNKNOWN';
+  | 'UNKNOWN'
+  | 'ZIP_FAILED';

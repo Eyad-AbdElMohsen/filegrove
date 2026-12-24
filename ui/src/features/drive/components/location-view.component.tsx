@@ -8,6 +8,8 @@ import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import type { FilegroveLocation } from '../../../types/filegrove-location.type.js';
 import { NewFolderButton } from '../../organizing/components/new-folder-button.component.js';
 import { useMoveNodes } from '../../organizing/hooks/use-move-nodes.hook.js';
+import { PreviewDialog } from '../../preview/components/preview-dialog.component.js';
+import type { OpenPreview } from '../../preview/types/open-preview.type.js';
 import { UploadButton } from '../../uploads/components/upload-button.component.js';
 import { useAddDroppedFiles } from '../../uploads/hooks/use-add-dropped-files.hook.js';
 import { useCanAddItems } from '../hooks/use-can-add-items.hook.js';
@@ -28,6 +30,7 @@ import { SelectionBar } from './selection-bar.component.js';
 export function LocationView({
   location,
   onChange,
+  onDownload,
   onFocusTaken,
   onNavigate,
   takesFocus,
@@ -36,6 +39,7 @@ export function LocationView({
   location: FilegroveLocation;
   /** Gets each change that is sent from here, to explain it when it fails. */
   onChange: (change: Promise<unknown>) => void;
+  onDownload: (nodes: Schemas['NodeViewResponseDto'][]) => Promise<void>;
   onFocusTaken: () => void;
   onNavigate: (location: FilegroveLocation) => void;
   takesFocus: boolean;
@@ -50,6 +54,7 @@ export function LocationView({
   const moveNodes = useMoveNodes();
   const addDroppedFiles = useAddDroppedFiles();
   const canAddItems = useCanAddItems(location);
+  const [preview, setPreview] = useState<OpenPreview | null>(null);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const drag: NodeDrag = {
     // Browsers change types to lower case.
@@ -69,6 +74,17 @@ export function LocationView({
     void (list.isFetchNextPageError ? list.fetchNextPage() : list.refetch());
   }
 
+  function open(node: Schemas['NodeViewResponseDto']): void {
+    if (node.type === 'folder') {
+      onNavigate({ section: getHomeSection(node), folderId: node.id });
+    } else {
+      setPreview({
+        files: nodes?.filter(({ type }) => type === 'file') ?? [],
+        firstFileId: node.id,
+      });
+    }
+  }
+
   function runAction(
     action: NodeAction,
     actionNodes: Schemas['NodeViewResponseDto'][],
@@ -81,10 +97,11 @@ export function LocationView({
 
     switch (action) {
       case 'open':
-        onNavigate({
-          section: getHomeSection(firstNode),
-          folderId: firstNode.id,
-        });
+        open(firstNode);
+        break;
+
+      case 'download':
+        onChange(onDownload(actionNodes));
         break;
 
       case 'star':
@@ -160,6 +177,15 @@ export function LocationView({
           onClose={() => {
             setDialog(null);
           }}
+        />
+      )}
+      {preview && (
+        <PreviewDialog
+          {...preview}
+          onClose={() => {
+            setPreview(null);
+          }}
+          onDownload={onDownload}
         />
       )}
       {list.error ? (

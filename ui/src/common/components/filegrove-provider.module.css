@@ -13,6 +13,7 @@
   --_hover: var(--fg-hover, light-dark(#f2f4f6, #282c32));
   --_selected: var(--fg-selected, light-dark(#e1f1e9, #1f3a2d));
   --_danger: var(--fg-danger, light-dark(#b3261e, #f2938c));
+  --_paper: #fff;
   --_backdrop: rgb(0 0 0 / 40%);
   --_shadow: 0 4px 16px rgb(0 0 0 / 16%);
   --_radius: var(--fg-radius, 8px);

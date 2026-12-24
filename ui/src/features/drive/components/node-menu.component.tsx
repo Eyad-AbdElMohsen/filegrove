@@ -1,6 +1,7 @@
 import {
+  Download,
   EllipsisVertical,
-  FolderOpen,
+  Eye,
   FolderPlus,
   Move,
   Pencil,
@@ -19,7 +20,8 @@ import type { NodeAction } from '../types/node-action.type.js';
 import { getNodeActions } from '../utilities/get-node-actions.utility.js';
 
 const ACTION_ICONS: Record<NodeAction, LucideIcon> = {
-  open: FolderOpen,
+  open: Eye,
+  download: Download,
   star: Star,
   unstar: StarOff,
   rename: Pencil,

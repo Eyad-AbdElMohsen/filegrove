@@ -14,6 +14,8 @@ export function createApiClient(
 
   return createClient<paths>({
     baseUrl: apiUrl,
+    // Answers can have signed URLs, which must not reach the disk.
+    cache: 'no-store',
     fetch: (request) => sendAsUser(request, userTokenService),
   });
 }

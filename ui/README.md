@@ -50,6 +50,8 @@ Uploads go on while the user opens other folders, but they end when the componen
 
 Core must allow the address of your app in `ALLOWED_ORIGINS`. Files go straight from the browser to the storage of core, so that must allow your address too.
 
+If your app has a Content Security Policy, allow the address of the storage in `connect-src`, `frame-src`, `img-src` and `media-src`, and the address of core in `connect-src`.
+
 ## Change the look
 
 The drive fills its parent, so give that a height. Set any of these on an element around it:

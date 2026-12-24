@@ -24,6 +24,11 @@ export function FilegroveProvider({
   children,
 }: FilegroveProps & { children: ReactNode }): ReactElement {
   const reportFailure = useLatestCallback((error: Error) => {
+    if (error.name === 'AbortError') {
+      // Stopped on purpose, such as when the drive goes away.
+      return;
+    }
+
     try {
       onError?.(describeFailure(error));
     } catch (appError) {

@@ -8,7 +8,12 @@ const RULES: NodeActionRule[] = [
     action: 'open',
     isForMany: false,
     isAllowed: ({ isInTrash, role, type }) =>
-      type === 'folder' && (!isInTrash || role === 'owner'),
+      !isInTrash || (type === 'folder' && role === 'owner'),
+  },
+  {
+    action: 'download',
+    isForMany: true,
+    isAllowed: ({ isInTrash }) => !isInTrash,
   },
   {
     // Whoever has only the link cannot star.

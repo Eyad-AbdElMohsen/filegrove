@@ -13,6 +13,7 @@ export const ENGLISH: Messages = {
   loading: 'Loading…',
   retry: 'Try again',
   dismiss: 'Dismiss',
+  close: 'Close',
   cancel: 'Cancel',
   create: 'Create',
   save: 'Save',
@@ -51,6 +52,7 @@ export const ENGLISH: Messages = {
   emptySearch: 'Nothing has this in its name.',
   actions: {
     open: 'Open',
+    download: 'Download',
     star: 'Add star',
     unstar: 'Remove star',
     rename: 'Rename',
@@ -104,6 +106,13 @@ export const ENGLISH: Messages = {
   replaceExplanation:
     'The item keeps its name, its place and the people it is shared with. The old content is deleted and cannot come back.',
   chooseFile: 'Choose a file',
+  preparingZips: (count) =>
+    count === 1
+      ? 'Preparing your zip file. The download starts by itself.'
+      : `Preparing ${count.toLocaleString('en')} zip files. The downloads start by themselves.`,
+  noPreview: 'This file cannot be shown here, but you can download it.',
+  previousFile: 'Previous file',
+  nextFile: 'Next file',
   networkFailed: 'No connection. Check your network and try again.',
   notFound: 'This item is gone, or you no longer have access to it.',
   tokenFailed: 'You could not be signed in. Reload the page.',
@@ -121,5 +130,8 @@ export const ENGLISH: Messages = {
   fileChanged: 'The file on your computer has changed. Upload it again.',
   changedMeanwhile: 'Someone else changed this meanwhile. Look at it again.',
   uploadLost: 'The upload was interrupted for too long. Try again.',
+  zipFailed: 'The zip file could not be built. Try again.',
+  tooManyDownloads: 'Wait until your other zip files are ready.',
+  tooManyItems: 'These are too many files for one download. Select fewer.',
   somethingFailed: 'Something went wrong. Try again.',
 };

@@ -20,6 +20,11 @@ const MESSAGE_KEYS: Partial<Record<FailureCode, ErrorMessageKey>> = {
   FILE_TYPE_NOT_ALLOWED: 'fileTypeNotAllowed',
   FILE_CHANGED: 'fileChanged',
   CHANGED_MEANWHILE: 'changedMeanwhile',
+  ZIP_FAILED: 'zipFailed',
+  DOWNLOAD_NOT_FOUND: 'zipFailed',
+  TOO_MANY_DOWNLOADS: 'tooManyDownloads',
+  TOO_MANY_ITEMS: 'tooManyItems',
+  PREVIEW_NOT_AVAILABLE: 'noPreview',
   UPLOAD_INCOMPLETE: 'uploadLost',
   UPLOAD_NOT_FOUND: 'uploadLost',
 };

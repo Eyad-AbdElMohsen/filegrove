@@ -1,0 +1,57 @@
+/* A preview needs all the room there is, so it covers the page. */
+.overlay {
+  inset: 0;
+  position: fixed;
+  z-index: 100000;
+}
+
+.modal,
+.dialog,
+.layout {
+  block-size: 100%;
+}
+
+.dialog {
+  background: var(--_background);
+  outline: none;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  align-items: center;
+  border-block-end: 1px solid var(--_border);
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.title {
+  flex: 1;
+  font-weight: 600;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.body {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  min-block-size: 0;
+  padding: 0.5rem;
+}
+
+.content {
+  align-items: center;
+  block-size: 100%;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-inline-size: 0;
+}

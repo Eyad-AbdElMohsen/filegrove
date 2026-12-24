@@ -10,6 +10,8 @@ import type {
   Section,
 } from '../../../types/filegrove-location.type.js';
 import type { FilegroveProps } from '../../../types/filegrove-props.type.js';
+import { ZipStatus } from '../../downloads/components/zip-status.component.js';
+import { useDownload } from '../../downloads/hooks/use-download.hook.js';
 import { UploadPanel } from '../../uploads/components/upload-panel.component.js';
 import { useCurrentUser } from '../hooks/use-current-user.hook.js';
 import { useLocation } from '../hooks/use-location.hook.js';
@@ -26,6 +28,7 @@ export function Drive({
 }: Pick<FilegroveProps, 'location' | 'onLocationChange'>): ReactElement {
   const { messages } = useFilegrove();
   const { data: user, error, refetch } = useCurrentUser();
+  const download = useDownload();
   const { location, navigate } = useLocation(appLocation, onLocationChange);
   const [changeError, setChangeError] = useState<Error | null>(null);
   const [focusedPlace, setFocusedPlace] = useState<string | null>(null);
@@ -98,12 +101,14 @@ export function Drive({
               takesFocus={focusedPlace === place}
               location={location}
               onChange={followChange}
+              onDownload={download}
               onFocusTaken={() => {
                 setFocusedPlace(null);
               }}
               onNavigate={navigateFromInside}
               userId={user.id}
             />
+            <ZipStatus />
             <UploadPanel />
           </div>
         </>

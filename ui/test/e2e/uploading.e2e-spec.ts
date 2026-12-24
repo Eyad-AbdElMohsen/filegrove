@@ -30,6 +30,12 @@ function getRow(page: Page, name: string): Locator {
     .getByRole('row', { name });
 }
 
+function getUploadStatus(page: Page): Locator {
+  return page
+    .getByRole('region', { name: ENGLISH.uploadsLabel })
+    .getByRole('status');
+}
+
 for (const locale of ['en', 'ar'] as const) {
   const texts = TEXTS[locale];
 
@@ -94,13 +100,13 @@ test('pauses a large file, and goes on in another place', async ({ page }) => {
   await page
     .getByRole('button', { name: ENGLISH.pauseUpload('video.mp4') })
     .click();
-  await expect(page.getByRole('status')).toHaveText(ENGLISH.uploadsPaused(1));
+  await expect(getUploadStatus(page)).toHaveText(ENGLISH.uploadsPaused(1));
   await page.getByRole('button', { name: ENGLISH.starred }).click();
   release();
   await page
     .getByRole('button', { name: ENGLISH.resumeUpload('video.mp4') })
     .click();
-  await expect(page.getByRole('status')).toHaveText(ENGLISH.uploadsDone(1));
+  await expect(getUploadStatus(page)).toHaveText(ENGLISH.uploadsDone(1));
 
   expect(sentParts).toEqual(['1', '2', '2']);
   const { data } = await api.GET('/v1/nodes', {
@@ -130,10 +136,10 @@ test('goes on when the network is back', async ({ context, page }) => {
 
   await chooseFiles(page, ENGLISH.uploadFiles, path.join(folder, 'video.mp4'));
   await expect.poll(() => isFirstTry).toBe(false);
-  await expect(page.getByRole('status')).toHaveText(ENGLISH.uploadsRunning(1));
+  await expect(getUploadStatus(page)).toHaveText(ENGLISH.uploadsRunning(1));
   await context.setOffline(false);
 
-  await expect(page.getByRole('status')).toHaveText(ENGLISH.uploadsDone(1), {
+  await expect(getUploadStatus(page)).toHaveText(ENGLISH.uploadsDone(1), {
     timeout: 20_000,
   });
 });
@@ -147,7 +153,7 @@ test('uploads a folder with what is inside', async ({ page }) => {
   await page.goto(`/?user=${userName}`);
 
   await chooseFiles(page, ENGLISH.uploadFolder, path.join(folder, 'Photos'));
-  await expect(page.getByRole('status')).toHaveText(ENGLISH.uploadsDone(2));
+  await expect(getUploadStatus(page)).toHaveText(ENGLISH.uploadsDone(2));
 
   await getRow(page, 'Photos').dblclick();
   await expect(getRow(page, 'list.txt')).toBeVisible();
@@ -178,7 +184,7 @@ test('takes files that are dropped on the list or on a folder', async ({
     [path.join(folder, 'plan.txt')],
     getRow(page, 'Home'),
   );
-  await expect(page.getByRole('status')).toHaveText(ENGLISH.uploadsDone(2));
+  await expect(getUploadStatus(page)).toHaveText(ENGLISH.uploadsDone(2));
 
   // Beside the list, the browser would leave the page to open the file.
   await dropLocalFiles(
@@ -211,7 +217,7 @@ test('replaces the content of a file', async ({ page }) => {
   const chooserPromise = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: ENGLISH.chooseFile }).click();
   await (await chooserPromise).setFiles(path.join(folder, 'new.txt'));
-  await expect(page.getByRole('status')).toHaveText(ENGLISH.uploadsDone(2));
+  await expect(getUploadStatus(page)).toHaveText(ENGLISH.uploadsDone(2));
 
   const { data } = await api.GET('/v1/nodes', {
     params: { query: { section: 'myFiles' } },
