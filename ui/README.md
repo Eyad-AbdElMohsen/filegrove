@@ -62,11 +62,15 @@ async function callFilegrove(url, method, body) {
     body: body && JSON.stringify(body),
   });
 
+  const result = await answer.json();
+
   if (!answer.ok) {
-    throw new Error(`Filegrove answered ${answer.status}`);
+    // Such as USER_SUSPENDED, so your app can act on it.
+    const { code, message } = result.error;
+    throw Object.assign(new Error(message), { code });
   }
 
-  return answer.json();
+  return result;
 }
 ```
 

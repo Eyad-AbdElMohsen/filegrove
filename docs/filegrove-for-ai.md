@@ -19,6 +19,7 @@ Follow these when you write code from this guide.
    - The backend takes the user's id from its own session, never from the body, query or path that the browser sends.
    - The token route requires a signed-in user.
    - Tokens and signed URLs stay in memory. Do not store or log them.
+   - A token never outlives its user. On sign-out, take the drive off the page, or close the client of step 5.
 5. Do not build again what core already does: permissions, quotas, name conflicts, trash and links.
 6. Do not send file bytes through the app's backend. Browsers send them straight to storage.
 
@@ -81,55 +82,90 @@ The backend makes two calls with the API key. Any language works. In TypeScript:
 
 ```ts
 // filegrove.ts, on the server only
-const { FILEGROVE_URL, FILEGROVE_API_KEY } = process.env;
+const { FILEGROVE_URL, FILEGROVE_API_KEY = '' } = process.env;
 
 export interface FilegroveUser {
   id: string;
   name: string;
 }
 
+/** Core refused a request. Act on `code`, such as `USER_SUSPENDED`. */
+export class FilegroveError extends Error {
+  readonly status: number;
+  readonly code: string;
+
+  constructor(status: number, code: string, message: string) {
+    super(`${code}: ${message}`);
+    this.name = 'FilegroveError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
 /** Creates the user in Filegrove, or updates their name. Safe to repeat. */
 export async function saveFilegroveUser(user: FilegroveUser): Promise<void> {
-  await callFilegrove('PUT', getUserPath(user.id), { name: user.name });
+  await callAsApp('PUT', getUserPath(user.id), { name: user.name });
 }
 
 /** Returns a token that lasts 15 minutes. The user must be saved first. */
 export async function createFilegroveToken(userId: string): Promise<string> {
-  const answer = await callFilegrove('POST', `${getUserPath(userId)}/tokens`);
-  const { token } = (await answer.json()) as { token: string };
+  const { token } = await callAsApp<{ token: string }>(
+    'POST',
+    `${getUserPath(userId)}/tokens`,
+  );
 
   return token;
+}
+
+/** Calls a route that needs a user token, with the rights of this user. */
+export async function callFilegroveAsUser<Answer>(
+  userId: string,
+  method: string,
+  path: string,
+  body?: object,
+): Promise<Answer> {
+  const token = await createFilegroveToken(userId);
+
+  return send(method, path, { Authorization: `Bearer ${token}` }, body);
+}
+
+function callAsApp<Answer>(
+  method: string,
+  path: string,
+  body?: object,
+): Promise<Answer> {
+  return send(method, path, { 'X-API-Key': FILEGROVE_API_KEY }, body);
 }
 
 function getUserPath(userId: string): string {
   return `/v1/users/${encodeURIComponent(userId)}`;
 }
 
-async function callFilegrove(
+async function send<Answer>(
   method: string,
   path: string,
+  credentials: Record<string, string>,
   body?: object,
-): Promise<Response> {
+): Promise<Answer> {
   if (!FILEGROVE_URL || !FILEGROVE_API_KEY) {
     throw new Error('Set FILEGROVE_URL and FILEGROVE_API_KEY');
   }
 
   const response = await fetch(`${FILEGROVE_URL}${path}`, {
     method,
-    headers: {
-      'X-API-Key': FILEGROVE_API_KEY,
-      'Content-Type': 'application/json',
-    },
-    body: body ? JSON.stringify(body) : undefined,
+    headers: { ...credentials, 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body),
   });
+  const answer: unknown =
+    response.status === 204 ? undefined : await response.json();
 
   if (!response.ok) {
-    throw new Error(
-      `Filegrove answered ${response.status} for ${method} ${path}`,
-    );
+    const { error } = answer as { error: { code: string; message: string } };
+
+    throw new FilegroveError(response.status, error.code, error.message);
   }
 
-  return response;
+  return answer as Answer;
 }
 ```
 
@@ -148,6 +184,21 @@ app.post('/api/filegrove-token', requireSignIn, async (request, response) => {
 ```
 
 If the app uses cookies, protect this `POST` route from other sites like its other routes.
+
+Handle errors where the app handles its others. Express 4 does not catch the errors of `async` routes, so pass them to `next` there. `FilegroveError` tells what went wrong: for example, answer 403 when its `code` is `USER_SUSPENDED`.
+
+To act for a user from the backend, use `callFilegroveAsUser` with any route of the table "With a user token". This creates a folder at the top of the user's drive:
+
+```ts
+const folder = await callFilegroveAsUser<{ id: string; name: string }>(
+  user.id,
+  'POST',
+  '/v1/folders',
+  { name: 'Invoices' },
+);
+```
+
+Keep `folder.id` in the app's database, and send it as `parentId` to put folders and files inside. Do not look for the folder by its name: users can rename it, and creating it again makes `Invoices (1)`.
 
 When these happen in the app:
 
@@ -346,7 +397,7 @@ Every path starts with `/v1`, and every body is JSON. This client handles expire
 // filegrove-client.ts, in the browser
 const API_URL = 'http://localhost:3000/v1';
 const MAX_PART_URLS_PER_REQUEST = 100;
-const ZIP_CHECK_MILLISECONDS = 1000;
+const WAIT_MILLISECONDS = 1000;
 
 interface UploadPart {
   partNumber: number;
@@ -366,161 +417,240 @@ interface Download {
   url: string | null;
 }
 
-let token: string | null = null;
+/** Core refused a request. Act on `code`. */
+export class FilegroveError extends Error {
+  readonly status: number;
+  readonly code: string;
 
-async function loadToken(): Promise<string> {
-  const response = await fetch('/api/filegrove-token', { method: 'POST' });
-
-  if (!response.ok) {
-    throw new Error('Could not get a Filegrove token');
-  }
-
-  return ((await response.json()) as { token: string }).token;
-}
-
-export async function callFilegrove<Answer>(
-  method: string,
-  path: string,
-  body?: object,
-): Promise<Answer> {
-  token ??= await loadToken();
-  let response = await send(method, path, body);
-
-  if (response.status === 401) {
-    token = await loadToken();
-    response = await send(method, path, body);
-  }
-
-  const answer: unknown =
-    response.status === 204 ? undefined : await response.json();
-
-  if (!response.ok) {
-    const { error } = answer as { error: { code: string; message: string } };
-
-    throw new Error(`${error.code}: ${error.message}`);
-  }
-
-  return answer as Answer;
-}
-
-function send(method: string, path: string, body?: object): Promise<Response> {
-  return fetch(`${API_URL}${path}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      ...(body && { 'Content-Type': 'application/json' }),
-    },
-    body: body && JSON.stringify(body),
-  });
-}
-
-/** Without `parentId`, the file goes to the top of the drive. */
-export async function uploadFile(
-  file: File,
-  parentId?: string,
-): Promise<{ id: string; name: string }> {
-  const upload = await callFilegrove<Upload>('POST', '/uploads', {
-    fileName: file.name,
-    sizeBytes: file.size,
-    mimeType: file.type || 'application/octet-stream',
-    parentId,
-  });
-
-  try {
-    await sendParts(upload, file);
-
-    return await callFilegrove('POST', `/uploads/${upload.id}/complete`);
-  } catch (error) {
-    // Otherwise the upload holds its space for 7 days.
-    await callFilegrove('DELETE', `/uploads/${upload.id}`).catch(() => {});
-
-    throw error;
+  constructor(status: number, code: string, message: string) {
+    super(`${code}: ${message}`);
+    this.name = 'FilegroveError';
+    this.status = status;
+    this.code = code;
   }
 }
 
-async function sendParts(upload: Upload, file: File): Promise<void> {
-  const urls = new Map(upload.parts.map((part) => [part.partNumber, part.url]));
+/** Belongs to one signed-in user. Close it when they sign out. */
+export class FilegroveClient {
+  private readonly closing = new AbortController();
 
-  for (let partNumber = 1; partNumber <= upload.partCount; partNumber += 1) {
-    const start = (partNumber - 1) * upload.partSizeBytes;
-    const part = file.slice(start, start + upload.partSizeBytes);
-    const url = urls.get(partNumber);
+  private token: string | null = null;
 
-    if (url && (await sendPart(url, part))) {
-      continue;
+  /**
+   * Stops everything that still runs. Without it, an old upload could ask for a
+   * new token, and go on as the user who signed in next.
+   */
+  close(): void {
+    this.closing.abort();
+    this.token = null;
+  }
+
+  /** `path` has no `/v1`, such as `/nodes?section=myFiles`. */
+  async call<Answer>(
+    method: string,
+    path: string,
+    body?: object,
+  ): Promise<Answer> {
+    this.token ??= await this.loadToken();
+    let response = await this.send(method, path, body);
+
+    if (response.status === 401) {
+      this.token = await this.loadToken();
+      response = await this.send(method, path, body);
     }
 
-    // The first answer has 100 URLs, and a URL expires after an hour.
-    for (const next of await signParts(upload, partNumber)) {
-      urls.set(next.partNumber, next.url);
+    const answer: unknown =
+      response.status === 204 ? undefined : await response.json();
+
+    if (!response.ok) {
+      const { error } = answer as { error: { code: string; message: string } };
+
+      throw new FilegroveError(response.status, error.code, error.message);
     }
 
-    if (!(await sendPart(urls.get(partNumber) ?? '', part))) {
-      throw new Error(`Storage refused part ${partNumber} of ${file.name}`);
+    return answer as Answer;
+  }
+
+  /** Without `parentId`, the file goes to the top of the drive. */
+  async uploadFile(
+    file: File,
+    parentId?: string,
+  ): Promise<{ id: string; name: string }> {
+    const upload = await this.startUpload(file, parentId);
+
+    try {
+      await this.sendParts(upload, file);
+
+      return await this.call('POST', `/uploads/${upload.id}/complete`);
+    } catch (error) {
+      // Otherwise the upload holds its space for 7 days.
+      await this.call('DELETE', `/uploads/${upload.id}`).catch(() => {});
+
+      throw error;
     }
   }
-}
 
-/** No token and no other headers: the URL is signed. */
-async function sendPart(url: string, part: Blob): Promise<boolean> {
-  return (await fetch(url, { method: 'PUT', body: part })).ok;
-}
+  /** Returns a URL that saves one file. It works for an hour without a token. */
+  async getFileUrl(nodeId: string): Promise<string> {
+    const { url } = await this.call<{ url: string }>(
+      'GET',
+      `/nodes/${nodeId}/download`,
+    );
 
-async function signParts(
-  upload: Upload,
-  firstPartNumber: number,
-): Promise<UploadPart[]> {
-  const count = Math.min(
-    MAX_PART_URLS_PER_REQUEST,
-    upload.partCount - firstPartNumber + 1,
-  );
-  const partNumbers = Array.from(
-    { length: count },
-    (_, index) => firstPartNumber + index,
-  );
-  const { parts } = await callFilegrove<{ parts: UploadPart[] }>(
-    'POST',
-    `/uploads/${upload.id}/parts`,
-    { partNumbers },
-  );
+    return url;
+  }
 
-  return parts;
-}
+  /** For folders, or for several items at once. */
+  async getZipUrl(nodeIds: string[]): Promise<string> {
+    let download = await this.call<Download>('POST', '/downloads', { nodeIds });
 
-/** Returns a URL that saves one file. It works for an hour without a token. */
-export async function getFileUrl(nodeId: string): Promise<string> {
-  const { url } = await callFilegrove<{ url: string }>(
-    'GET',
-    `/nodes/${nodeId}/download`,
-  );
+    while (download.status === 'pending') {
+      await wait();
+      download = await this.call('GET', `/downloads/${download.id}`);
+    }
 
-  return url;
-}
+    if (!download.url) {
+      throw new Error('The zip could not be built');
+    }
 
-/** For folders, or for several items at once. */
-export async function getZipUrl(nodeIds: string[]): Promise<string> {
-  let download = await callFilegrove<Download>('POST', '/downloads', {
-    nodeIds,
-  });
+    return download.url;
+  }
 
-  while (download.status === 'pending') {
-    await new Promise((resolve) => {
-      setTimeout(resolve, ZIP_CHECK_MILLISECONDS);
+  private async loadToken(): Promise<string> {
+    const response = await fetch('/api/filegrove-token', {
+      method: 'POST',
+      signal: this.closing.signal,
     });
-    download = await callFilegrove('GET', `/downloads/${download.id}`);
+
+    if (!response.ok) {
+      throw new Error('Could not get a Filegrove token');
+    }
+
+    const { token } = (await response.json()) as { token: string };
+    // Closed while it waited, so the token can be for someone else.
+    this.closing.signal.throwIfAborted();
+
+    return token;
   }
 
-  if (!download.url) {
-    throw new Error('The zip could not be built');
+  private send(method: string, path: string, body?: object): Promise<Response> {
+    return fetch(`${API_URL}${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+        ...(body && { 'Content-Type': 'application/json' }),
+      },
+      body: body && JSON.stringify(body),
+      signal: this.closing.signal,
+    });
   }
 
-  return download.url;
+  private async startUpload(file: File, parentId?: string): Promise<Upload> {
+    const body = {
+      fileName: file.name,
+      sizeBytes: file.size,
+      mimeType: file.type || 'application/octet-stream',
+      parentId,
+      // Browsers have this function on HTTPS and localhost only.
+      requestId: crypto.randomUUID(),
+    };
+
+    try {
+      return await this.call('POST', '/uploads', body);
+    } catch (error) {
+      if (error instanceof FilegroveError) {
+        throw error;
+      }
+
+      // The answer got lost. The same `requestId` returns the same upload.
+      await wait();
+
+      return this.call('POST', '/uploads', body);
+    }
+  }
+
+  private async sendParts(upload: Upload, file: File): Promise<void> {
+    const urls = new Map(
+      upload.parts.map((part) => [part.partNumber, part.url]),
+    );
+
+    for (let partNumber = 1; partNumber <= upload.partCount; partNumber += 1) {
+      const start = (partNumber - 1) * upload.partSizeBytes;
+      const part = file.slice(start, start + upload.partSizeBytes);
+      const url = urls.get(partNumber);
+
+      if (url && (await this.sendPart(url, part))) {
+        continue;
+      }
+
+      // The first answer has 100 URLs, and a URL expires after an hour.
+      for (const next of await this.signParts(upload, partNumber)) {
+        urls.set(next.partNumber, next.url);
+      }
+
+      if (!(await this.sendPart(urls.get(partNumber) ?? '', part))) {
+        throw new Error(`Storage refused part ${partNumber} of ${file.name}`);
+      }
+    }
+  }
+
+  /** No token and no other headers: the URL is signed. */
+  private async sendPart(url: string, part: Blob): Promise<boolean> {
+    const response = await fetch(url, {
+      method: 'PUT',
+      body: part,
+      signal: this.closing.signal,
+    });
+
+    return response.ok;
+  }
+
+  private async signParts(
+    upload: Upload,
+    firstPartNumber: number,
+  ): Promise<UploadPart[]> {
+    const count = Math.min(
+      MAX_PART_URLS_PER_REQUEST,
+      upload.partCount - firstPartNumber + 1,
+    );
+    const partNumbers = Array.from(
+      { length: count },
+      (_, index) => firstPartNumber + index,
+    );
+    const { parts } = await this.call<{ parts: UploadPart[] }>(
+      'POST',
+      `/uploads/${upload.id}/parts`,
+      { partNumbers },
+    );
+
+    return parts;
+  }
+}
+
+function wait(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, WAIT_MILLISECONDS);
+  });
 }
 ```
 
+Make one client for each signed-in user:
+
+```ts
+// When a user signs in
+const filegrove = new FilegroveClient();
+
+// When they sign out, before anyone else can sign in
+filegrove.close();
+```
+
+- Always call `close()` on sign-out. An app that signs out without loading the page again would otherwise go on with the token of the last user.
+- Never keep a client in a variable that several users share, such as at the top of a module that also runs on a server.
+- A closed client cannot be used again. An upload that it stopped holds its space for 7 days, or until the user cancels it: `GET /v1/uploads` lists it.
+
 To list a folder, call `GET /nodes?section=myFiles` for the top of the drive and `GET /nodes/:id/children` below it. Send `nextCursor` back as `cursor` until it is `null`.
 
-A backend can use the same routes for a user with a token from step 2. The signed URLs lead to the public address of storage, so the backend must reach that address too.
+A backend uses the same routes through `callFilegroveAsUser` from step 2. The signed URLs lead to the public address of storage, so the backend must reach that address too.
 
 For complete types, run `npx openapi-typescript http://localhost:3000/docs-json -o filegrove-api.ts`.
 
