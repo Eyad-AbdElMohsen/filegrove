@@ -11,7 +11,13 @@ import { RoleSource } from './role-source.component.js';
 import styles from './link-section.module.css';
 
 /** Opens an item to anyone who has its link. */
-export function LinkAccess({ nodeId }: { nodeId: string }): ReactElement {
+export function LinkAccess({
+  isFolder,
+  nodeId,
+}: {
+  isFolder: boolean;
+  nodeId: string;
+}): ReactElement {
   const { messages, sharePageUrl } = useFilegrove();
   const headingId = useId();
   const { data: access, error } = useLinkAccess(nodeId);
@@ -21,7 +27,6 @@ export function LinkAccess({ nodeId }: { nodeId: string }): ReactElement {
   const isOpenAbove = Boolean(
     access?.effectiveRole && access.sourceNodeId !== nodeId,
   );
-  const canMakeLinks = sharePageUrl !== undefined;
   const options = [
     {
       label: isOpenAbove ? messages.sameAsFolder : messages.linkOff,
@@ -30,6 +35,15 @@ export function LinkAccess({ nodeId }: { nodeId: string }): ReactElement {
     { label: messages.roles.viewer, value: 'viewer' as const },
     { label: messages.roles.editor, value: 'editor' as const },
   ];
+
+  function canChoose(newRole: typeof role): boolean {
+    // Without a page to open it, a link can only be turned off.
+    return (
+      newRole === 'off' ||
+      // The page leads editors to their drive, which only shows folders.
+      (sharePageUrl !== undefined && (newRole === 'viewer' || isFolder))
+    );
+  }
 
   return (
     <section aria-labelledby={headingId} className={styles.section}>
@@ -45,9 +59,8 @@ export function LinkAccess({ nodeId }: { nodeId: string }): ReactElement {
                 setAccess.mutate(newRole === 'off' ? null : newRole);
               }
             }}
-            // Without a page to open it, a link can only be turned off.
             options={options.filter(
-              ({ value }) => canMakeLinks || value === 'off' || value === role,
+              (option) => option.value === role || canChoose(option.value),
             )}
             value={role}
           />

@@ -4,12 +4,12 @@ import { getData } from '../../../api/utilities/get-data.utility.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useUnmountSignal } from '../../../common/hooks/use-unmount-signal.hook.js';
 import { useRefreshRecent } from '../../drive/hooks/use-refresh-recent.hook.js';
-import { saveUrl } from '../services/save-url.service.js';
+import { saveUrl } from '../../../common/services/save-url.service.js';
 import { useBuildZip } from './use-build-zip.hook.js';
 
 /** Returns a function that saves one file as it is, and all else as a zip. */
 export function useDownload(): (
-  nodes: Schemas['NodeViewResponseDto'][],
+  nodes: Pick<Schemas['NodeViewResponseDto'], 'id' | 'type'>[],
 ) => Promise<void> {
   const { api } = useFilegrove();
   const buildZip = useBuildZip();

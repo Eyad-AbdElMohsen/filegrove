@@ -8,12 +8,12 @@ import {
   ModalOverlay,
   useLocale,
 } from 'react-aria-components';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Button } from '../../../common/components/button.component.js';
 import { IconButton } from '../../../common/components/icon-button.component.js';
 import { Notice } from '../../../common/components/notice.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useFocusReturn } from '../../../common/hooks/use-focus-return.hook.js';
+import type { GetPreviewUrl } from '../types/get-preview-url.type.js';
 import type { OpenPreview } from '../types/open-preview.type.js';
 import { PreviewContent } from './preview-content.component.js';
 import styles from './preview-dialog.module.css';
@@ -22,11 +22,14 @@ import styles from './preview-dialog.module.css';
 export function PreviewDialog({
   files,
   firstFileId,
+  getUrl,
   onClose,
   onDownload,
 }: OpenPreview & {
   onClose: () => void;
-  onDownload: (files: Schemas['NodeViewResponseDto'][]) => Promise<void>;
+  getUrl: GetPreviewUrl;
+  /** Leave it out where downloads are not allowed. */
+  onDownload?: (fileId: string) => Promise<void>;
 }): ReactElement | null {
   const { messages } = useFilegrove();
   const isLeftToRight = useLocale().direction === 'ltr';
@@ -60,9 +63,9 @@ export function PreviewDialog({
     }
   }
 
-  function download(node: Schemas['NodeViewResponseDto']): void {
+  function download(fileId: string): void {
     setDownloadError(null);
-    onDownload([node]).catch(setDownloadError);
+    onDownload?.(fileId).catch(setDownloadError);
   }
 
   return (
@@ -74,14 +77,16 @@ export function PreviewDialog({
               <Heading className={styles.title} slot="title">
                 <bdi>{file.name}</bdi>
               </Heading>
-              <Button
-                icon={Download}
-                onPress={() => {
-                  download(file);
-                }}
-              >
-                {messages.actions.download}
-              </Button>
+              {onDownload && (
+                <Button
+                  icon={Download}
+                  onPress={() => {
+                    download(file.id);
+                  }}
+                >
+                  {messages.actions.download}
+                </Button>
+              )}
               <IconButton icon={X} label={messages.close} onPress={onClose} />
             </div>
             {downloadError && (
@@ -103,7 +108,7 @@ export function PreviewDialog({
                 />
               )}
               <div className={styles.content}>
-                <PreviewContent file={file} key={file.id} />
+                <PreviewContent file={file} getUrl={getUrl} key={file.id} />
               </div>
               {files.length > 1 && (
                 <IconButton

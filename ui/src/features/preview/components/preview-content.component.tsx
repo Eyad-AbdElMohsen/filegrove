@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { FilegroveApiError } from '../../../api/errors/filegrove-api.error.js';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { ErrorState } from '../../../common/components/error-state.component.js';
 import { LoadingState } from '../../../common/components/loading-state.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
+import type { GetPreviewUrl } from '../types/get-preview-url.type.js';
+import type { PreviewFile } from '../types/preview-file.type.js';
 import { usePreviewUrl } from '../hooks/use-preview-url.hook.js';
 import { getPreviewKind } from '../utilities/get-preview-kind.utility.js';
 import { FileViewer } from './file-viewer.component.js';
@@ -12,8 +13,10 @@ import { FileViewer } from './file-viewer.component.js';
 /** One file, or the reason why it is not on screen. */
 export function PreviewContent({
   file,
+  getUrl,
 }: {
-  file: Schemas['NodeViewResponseDto'];
+  file: PreviewFile;
+  getUrl: GetPreviewUrl;
 }): ReactElement {
   const { messages } = useFilegrove();
   const kind = getPreviewKind(file.mimeType);
@@ -22,7 +25,7 @@ export function PreviewContent({
     error,
     isFetching,
     refetch,
-  } = usePreviewUrl(file, kind !== null);
+  } = usePreviewUrl(file.id, getUrl, kind !== null);
   const [isBroken, setIsBroken] = useState(false);
 
   if (!kind) {

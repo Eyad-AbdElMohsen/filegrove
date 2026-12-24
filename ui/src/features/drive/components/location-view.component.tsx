@@ -6,9 +6,11 @@ import { ErrorState } from '../../../common/components/error-state.component.js'
 import { LoadingState } from '../../../common/components/loading-state.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import type { FilegroveLocation } from '../../../types/filegrove-location.type.js';
+import type { useDownload } from '../../downloads/hooks/use-download.hook.js';
 import { NewFolderButton } from '../../organizing/components/new-folder-button.component.js';
 import { useMoveNodes } from '../../organizing/hooks/use-move-nodes.hook.js';
 import { PreviewDialog } from '../../preview/components/preview-dialog.component.js';
+import { useUserPreviewUrl } from '../../preview/hooks/use-user-preview-url.hook.js';
 import type { OpenPreview } from '../../preview/types/open-preview.type.js';
 import { useRestoreNodes } from '../../trash/hooks/use-restore-nodes.hook.js';
 import { useTrashNodes } from '../../trash/hooks/use-trash-nodes.hook.js';
@@ -21,6 +23,7 @@ import { useStarChange } from '../hooks/use-star-change.hook.js';
 import type { NodeAction } from '../types/node-action.type.js';
 import type { NodeDrag } from '../types/node-drag.type.js';
 import type { OpenDialog } from '../types/open-dialog.type.js';
+import { getEmptyText } from '../utilities/get-empty-text.utility.js';
 import { getHomeSection } from '../utilities/get-home-section.utility.js';
 import { Breadcrumbs } from './breadcrumbs.component.js';
 import styles from './location-view.module.css';
@@ -42,7 +45,7 @@ export function LocationView({
   location: FilegroveLocation;
   /** Gets each change that is sent from here, to explain it when it fails. */
   onChange: (change: Promise<unknown>) => void;
-  onDownload: (nodes: Schemas['NodeViewResponseDto'][]) => Promise<void>;
+  onDownload: ReturnType<typeof useDownload>;
   onFocusTaken: () => void;
   onNavigate: (location: FilegroveLocation) => void;
   takesFocus: boolean;
@@ -58,6 +61,7 @@ export function LocationView({
   const trashNodes = useTrashNodes();
   const restoreNodes = useRestoreNodes();
   const addDroppedFiles = useAddDroppedFiles();
+  const getPreviewUrl = useUserPreviewUrl();
   const canAddItems = useCanAddItems(location);
   const [preview, setPreview] = useState<OpenPreview | null>(null);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
@@ -130,16 +134,6 @@ export function LocationView({
     }
   }
 
-  function getEmptyText(): string {
-    if (location.search) {
-      return messages.emptySearch;
-    }
-
-    return location.folderId
-      ? messages.emptyFolder
-      : messages.emptySections[location.section];
-  }
-
   return (
     <div className={styles.view}>
       <div className={styles.header}>
@@ -174,7 +168,7 @@ export function LocationView({
           // A refresh that is under way would be cancelled by the next page.
           canLoadMore={list.hasNextPage && !list.isFetching && !list.error}
           drag={drag}
-          emptyText={getEmptyText()}
+          emptyText={getEmptyText(location, messages)}
           isLoadingMore={list.isFetchingNextPage}
           nodes={nodes}
           onAction={runAction}
@@ -198,7 +192,8 @@ export function LocationView({
           onClose={() => {
             setPreview(null);
           }}
-          onDownload={onDownload}
+          getUrl={getPreviewUrl}
+          onDownload={(fileId) => onDownload([{ id: fileId, type: 'file' }])}
         />
       )}
       {list.error ? (

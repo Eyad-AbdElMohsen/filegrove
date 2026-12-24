@@ -52,6 +52,19 @@ Without `location`, the drive navigates by itself. With it, the drive shows what
 
 `sharePageUrl` is where links lead. What to show comes after a `#`, which browsers do not send to servers, so the address cannot have a `#` of its own. Without it, users can only turn links off.
 
+The page of `sharePageUrl` needs no account. It shows a second component:
+
+```tsx
+import { FilegroveShared } from '@filegrove/react';
+import '@filegrove/react/styles.css';
+
+export function SharedPage() {
+  return <FilegroveShared apiUrl="https://files.example.com" />;
+}
+```
+
+It reads `#node=<id>` or `#share=<token>` from the address, and asks for the password when the link has one. It also takes `locale`, `messages`, `theme` and `onError`. Give it `onOpenFolder` when some visitors are signed in to your app: the page then has a button that calls it with the id of the open folder. The button is only there for `#node` links to folders. Start `Filegrove` there with the location `{ section: 'sharedWithMe', folderId }`, and keep changing it in `onLocationChange`. People can edit there if the link allows it. Keep scripts of others, such as analytics, away from this page: they could read the link from its address.
+
 Uploads go on while the user opens other folders, but they end when the component leaves the page. If your app has other pages, keep it mounted when that matters.
 
 Core must allow the address of your app in `ALLOWED_ORIGINS`. Files go straight from the browser to the storage of core, so that must allow your address too.
@@ -75,7 +88,7 @@ The drive fills its parent, so give that a height. Set any of these on an elemen
 ## Develop
 
 1. In the folder of core, run `docker compose up -d --build --wait api`.
-2. Here, run `npm install` and `npm run dev`, and open http://localhost:5173. Add `?user=sara&locale=ar` to start as someone else or in Arabic.
+2. Here, run `npm install` and `npm run dev`, and open http://localhost:5173. Add `?user=sara&locale=ar` to start as someone else or in Arabic. `/shared.html` is the page for links.
 
 | Command                | Does                                                        |
 | ---------------------- | ----------------------------------------------------------- |

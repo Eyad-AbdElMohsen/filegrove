@@ -141,6 +141,13 @@ export const ENGLISH: Messages = {
   openUploadsExplanation:
     'They stopped before the end, or still run on another page or device. Cancel them to free their space.',
   done: 'Done',
+  sharedLabel: 'Shared files',
+  linkIncomplete: 'This link is not complete. Ask for it again.',
+  linkNeedsPassword: 'This link needs a password',
+  openLink: 'Open',
+  openInDrive: 'Open in my files',
+  emptySharedFolder: 'This folder is empty.',
+  downloadLabel: (name) => `Download ${name}`,
   shareTitle: (name) => `Share “\u2068${name}\u2069”`,
   people: 'People',
   links: 'Links',
@@ -178,6 +185,8 @@ export const ENGLISH: Messages = {
     'The link stops working for everyone who has it, and cannot come back.',
   deleteForGood: 'Delete link',
   allowDownload: 'Allow downloads',
+  downloadsNote:
+    'People can still save what their browser shows. Other files stay closed.',
   usePassword: 'Ask for a password',
   password: 'Password',
   newPassword: 'New password (leave it empty to keep the old one)',
@@ -190,7 +199,7 @@ export const ENGLISH: Messages = {
     count === 1
       ? 'Preparing your zip file. The download starts by itself.'
       : `Preparing ${count.toLocaleString('en')} zip files. The downloads start by themselves.`,
-  noPreview: 'This file cannot be shown here, but you can download it.',
+  noPreview: 'This file cannot be shown here.',
   previousFile: 'Previous file',
   nextFile: 'Next file',
   networkFailed: 'No connection. Check your network and try again.',
@@ -206,7 +215,11 @@ export const ENGLISH: Messages = {
   userNotFound:
     'This person has not used the files yet, so nothing can be shared with them.',
   ownerRoleFixed: 'This person owns the item, so their role cannot change.',
-  shareLinkGone: 'This link is gone.',
+  shareLinkGone: 'This link does not work any more.',
+  wrongPassword: 'The password is wrong.',
+  tooManyAttempts: 'Too many attempts. Wait a minute and try again.',
+  visitEnded: 'The visit has ended. Open the link again.',
+  downloadNotAllowed: 'This link does not allow downloads.',
   notInTrash: 'This is no longer in the trash.',
   parentInTrash: 'The folder of this item is in the trash. Restore it first.',
   inheritedRole: 'Your access comes from a folder above. Remove it there.',

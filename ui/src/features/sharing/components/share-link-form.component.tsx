@@ -79,6 +79,7 @@ export function ShareLinkForm({
           change({ allowDownload: isSelected });
         }}
       />
+      {!allowDownload && <p>{messages.downloadsNote}</p>}
       <Checkbox
         isSelected={password !== null}
         label={messages.usePassword}

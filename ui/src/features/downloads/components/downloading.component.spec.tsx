@@ -10,9 +10,11 @@ import {
 import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
 import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Filegrove } from '../../../filegrove.component.js';
-import { saveUrl } from '../services/save-url.service.js';
+import { saveUrl } from '../../../common/services/save-url.service.js';
 
-vi.mock('../services/save-url.service.js', () => ({ saveUrl: vi.fn() }));
+vi.mock('../../../common/services/save-url.service.js', () => ({
+  saveUrl: vi.fn(),
+}));
 vi.mock('../constants/download.constant.js', () => ({
   ZIP_KEY: ['zip'],
   ZIP_CHECK_MILLISECONDS: 20,

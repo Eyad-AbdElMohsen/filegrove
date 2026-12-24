@@ -24,7 +24,8 @@ export function FilegroveProvider({
   searchUsers,
   sharePageUrl,
   children,
-}: FilegroveProps & { children: ReactNode }): ReactElement {
+}: Partial<FilegroveProps> &
+  Pick<FilegroveProps, 'apiUrl'> & { children: ReactNode }): ReactElement {
   const reportFailure = useLatestCallback((error: Error) => {
     if (error.name === 'AbortError') {
       // Stopped on purpose, such as when the drive goes away.

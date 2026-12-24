@@ -4,6 +4,7 @@ import { FilegroveApiError } from '../errors/filegrove-api.error.js';
 const ACCESS_LOST_CODES: FailureCode[] = [
   'INVALID_USER_TOKEN',
   'NODE_NOT_FOUND',
+  'SHARE_LINK_NOT_FOUND',
   'USER_SUSPENDED',
 ];
 

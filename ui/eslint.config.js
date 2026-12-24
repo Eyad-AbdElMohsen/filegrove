@@ -146,7 +146,7 @@ export default tseslint.config(
       'check-file/folder-match-with-fex': [
         'error',
         {
-          '!(filegrove).component.tsx': '**/components/',
+          '!(filegrove|filegrove-shared).component.tsx': '**/components/',
           '*.constant.ts': '**/constants/',
           '*.context.ts': '**/contexts/',
           '*.error.ts': '**/errors/',

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Filegrove } from '../../src/public.js';
-import type { Locale } from '../../src/public.js';
+import type { FilegroveLocation, Locale } from '../../src/public.js';
 import { getToken } from './get-token.utility.js';
 import { searchUsers } from './search-users.utility.js';
 
@@ -16,6 +16,14 @@ export function Playground(): ReactElement {
   const [locale, setLocale] = useState<Locale>(
     parameters.get('locale') === 'ar' ? 'ar' : 'en',
   );
+
+  const [location, setLocation] = useState<FilegroveLocation>(() => {
+    const folderId = parameters.get('folder');
+
+    return folderId
+      ? { section: 'sharedWithMe', folderId }
+      : { section: 'myFiles' };
+  });
 
   return (
     <div className="app">
@@ -49,8 +57,10 @@ export function Playground(): ReactElement {
           apiUrl={API_URL}
           getToken={() => getToken(userName)}
           locale={locale}
+          location={location}
+          onLocationChange={setLocation}
           searchUsers={searchUsers}
-          sharePageUrl="/shared.html"
+          sharePageUrl={`/shared.html?locale=${locale}`}
         />
       </main>
     </div>

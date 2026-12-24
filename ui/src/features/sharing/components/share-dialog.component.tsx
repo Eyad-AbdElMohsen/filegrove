@@ -39,7 +39,7 @@ export function ShareDialog({
           <People nodeId={node.id} />
         </TabPanel>
         <TabPanel className={styles.panel} shouldForceMount id="links">
-          <LinkAccess nodeId={node.id} />
+          <LinkAccess isFolder={node.type === 'folder'} nodeId={node.id} />
           <ShareLinks nodeId={node.id} />
         </TabPanel>
       </Tabs>

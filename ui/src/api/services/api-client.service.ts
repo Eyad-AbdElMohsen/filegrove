@@ -5,18 +5,22 @@ import type { ApiClient } from '../types/api-client.type.js';
 import { readApiError } from '../utilities/read-api-error.utility.js';
 import { UserTokenService } from './user-token.service.js';
 
-/** Sends requests as the user. They throw a `FilegroveApiError` when they fail. */
+/**
+ * Sends requests as the user, or as nobody without `getToken`. They throw a
+ * `FilegroveApiError` when they fail.
+ */
 export function createApiClient(
   apiUrl: string,
-  getToken: () => Promise<string>,
+  getToken?: () => Promise<string>,
 ): ApiClient {
-  const userTokenService = new UserTokenService(getToken);
+  const userTokenService = getToken && new UserTokenService(getToken);
 
   return createClient<paths>({
     baseUrl: apiUrl,
     // Answers can have signed URLs, which must not reach the disk.
     cache: 'no-store',
-    fetch: (request) => sendAsUser(request, userTokenService),
+    fetch: (request) =>
+      userTokenService ? sendAsUser(request, userTokenService) : send(request),
   });
 }
 
@@ -41,10 +45,13 @@ async function sendAsUser(
   return send(request, await userTokenService.replace(token));
 }
 
-async function send(request: Request, token: string): Promise<Response> {
+async function send(request: Request, token?: string): Promise<Response> {
   // A request can be sent only once, so each attempt uses a copy.
   const attempt = request.clone();
-  attempt.headers.set('Authorization', `Bearer ${token}`);
+
+  if (token !== undefined) {
+    attempt.headers.set('Authorization', `Bearer ${token}`);
+  }
 
   const response = await fetchFully(attempt).catch((error: unknown) => {
     request.signal.throwIfAborted();

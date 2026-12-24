@@ -25,7 +25,8 @@ openapi/filegrove.json   core's API description
 playground/              a small app that uses the component, for development and as an example
 src/
   public.ts              everything an app can import, and nothing else
-  filegrove.component.tsx
+  filegrove.component.tsx         the drive of a user
+  filegrove-shared.component.tsx  what a link shows without an account
   types/                 types of the public API
   api/                   requests, tokens, errors, generated types
   common/                what several features share

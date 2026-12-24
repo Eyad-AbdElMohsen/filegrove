@@ -12,7 +12,9 @@ export function NodeProperty({
   userId,
 }: {
   column: Exclude<NodeColumn, 'name'>;
-  node: Schemas['NodeViewResponseDto'];
+  /** Visitors do not know the owner. */
+  node: Partial<Schemas['NodeViewResponseDto']> &
+    Schemas['PublicNodeResponseDto'];
   userId?: string;
 }): ReactElement {
   const { messages } = useFilegrove();

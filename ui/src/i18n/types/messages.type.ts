@@ -75,6 +75,13 @@ export interface Messages extends Record<Section, string> {
   replaceExplanation: string;
   chooseFile: string;
   done: string;
+  sharedLabel: string;
+  linkIncomplete: string;
+  linkNeedsPassword: string;
+  openLink: string;
+  openInDrive: string;
+  emptySharedFolder: string;
+  downloadLabel: (name: string) => string;
 
   /** Isolate the name, because it can be in the other direction. */
   shareTitle: (name: string) => string;
@@ -111,6 +118,7 @@ export interface Messages extends Record<Section, string> {
   deleteLinkQuestion: string;
   deleteForGood: string;
   allowDownload: string;
+  downloadsNote: string;
   usePassword: string;
   password: string;
   newPassword: string;
@@ -152,6 +160,10 @@ export interface Messages extends Record<Section, string> {
   userNotFound: string;
   ownerRoleFixed: string;
   shareLinkGone: string;
+  wrongPassword: string;
+  tooManyAttempts: string;
+  visitEnded: string;
+  downloadNotAllowed: string;
   parentInTrash: string;
   inheritedRole: string;
   nameRefused: string;
@@ -183,6 +195,10 @@ export type ErrorMessageKey =
   | 'userNotFound'
   | 'ownerRoleFixed'
   | 'shareLinkGone'
+  | 'wrongPassword'
+  | 'tooManyAttempts'
+  | 'visitEnded'
+  | 'downloadNotAllowed'
   | 'parentInTrash'
   | 'inheritedRole'
   | 'nameRefused'

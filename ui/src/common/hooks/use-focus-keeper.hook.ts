@@ -12,13 +12,18 @@ export function useFocusKeeper<
   const { focusDrive } = useFilegrove();
   const ref = useRef<ElementType>(null);
 
-  // The focus belongs to the page. After this effect, the element is gone.
+  // The focus belongs to the page. The element goes right after this effect,
+  // but stays when React only runs the effect twice to find mistakes.
   useLayoutEffect(() => {
     const element = ref.current;
 
     return () => {
       if (element?.contains(document.activeElement)) {
-        focusDrive();
+        queueMicrotask(() => {
+          if (!element.isConnected) {
+            focusDrive();
+          }
+        });
       }
     };
   }, [focusDrive]);
