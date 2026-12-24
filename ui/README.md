@@ -8,6 +8,10 @@ The file drive of [Filegrove core](https://github.com/Eyad-AbdElMohsen/filegrove
 
 You need a running core, and React 19.
 
+Until the package is published, run `npm ci`, `npm run build` and `npm pack` here. Then run `npm install` in your app with the path of the `.tgz` file that this makes.
+
+To let an AI assistant do the work, give it the [integration guide](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/filegrove-for-ai.md). It covers core and this component.
+
 ```tsx
 import { Filegrove } from '@filegrove/react';
 import '@filegrove/react/styles.css';
@@ -29,7 +33,7 @@ export function FilesPage() {
 }
 ```
 
-`getToken` calls your own backend. It knows who is signed in, holds the API key of core, and asks core for a token with `POST /v1/users/:id/tokens`. The component asks for a new one when it expires.
+`getToken` calls your own backend. It knows who is signed in, holds the API key of core, saves the user in core with `PUT /v1/users/:id`, and then asks for a token with `POST /v1/users/:id/tokens`. Core gives no token to a user it does not know. The component asks for a new one when it expires.
 
 | Setting            | Needed | Meaning                                                             |
 | ------------------ | ------ | ------------------------------------------------------------------- |
