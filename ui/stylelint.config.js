@@ -9,7 +9,7 @@ const PHYSICAL_PROPERTIES = [
 
 export default {
   extends: ['stylelint-config-standard', 'stylelint-config-css-modules'],
-  ignoreFiles: ['**/dist/**', 'coverage/**'],
+  ignoreFiles: ['**/dist/**', 'dist-shared/**', 'coverage/**'],
   rules: {
     // Class names are properties in TypeScript: styles.selectedRow.
     'selector-class-pattern': '^[a-z][a-zA-Z0-9]*$',
@@ -47,7 +47,7 @@ export default {
   },
   overrides: [
     {
-      files: ['playground/**/*.css', 'test/**/*.css'],
+      files: ['playground/**/*.css', 'shared-page/**/*.css', 'test/**/*.css'],
       rules: {
         'selector-disallowed-list': null,
         'selector-max-id': null,

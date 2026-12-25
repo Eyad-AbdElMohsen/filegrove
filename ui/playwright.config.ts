@@ -18,11 +18,12 @@ export default defineConfig({
       testMatch: '**/*.e2e-spec.ts',
       use: { baseURL: PLAYGROUND_URL },
     },
-    // The packed package inside another app, with a mocked core.
+    // What is released: the package inside another app, and the page that core
+    // serves for links. Core is mocked.
     {
       name: 'package',
       testDir: 'test/host',
-      testMatch: 'package.e2e-spec.ts',
+      testMatch: '*.e2e-spec.ts',
       use: { baseURL: HOST_URL },
     },
   ],

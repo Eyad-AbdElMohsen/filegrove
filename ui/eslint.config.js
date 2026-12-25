@@ -39,6 +39,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist',
+      'dist-shared',
       'coverage',
       'test-results',
       'playwright-report',

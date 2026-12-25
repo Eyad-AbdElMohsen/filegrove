@@ -17,6 +17,7 @@ A frontend developer who opens the code for the first time should find nothing c
 ```text
 openapi/filegrove.json   core's API description, written by core
 playground/              a small app that uses the component, for development and as an example
+shared-page/             the ready page for links, which core serves at `/shared`
 src/
   public.ts              everything a React app can import, and nothing else
   mount.ts               the same for apps without React, built as one script
@@ -31,7 +32,7 @@ src/
 test/
   setups/  mocks/        for the tests beside the code
   e2e/                   browser tests with the playground and a real core
-  host/                  another app that installs the packed package
+  host/                  tests of what is released: the package in another app, and the shared page
 ```
 
 Create a folder only when it has a file to hold.
