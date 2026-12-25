@@ -18,6 +18,7 @@ export const mockCore = setupServer(
     const query = new URL(request.url).searchParams.get('query') ?? '';
 
     return HttpResponse.json({
+      userId: MONA_SESSION.userId,
       users: PEOPLE.filter(({ name }) => name.toLowerCase().includes(query)),
     });
   }),

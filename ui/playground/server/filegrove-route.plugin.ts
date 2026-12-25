@@ -23,7 +23,7 @@ export function filegroveRoute(): Plugin {
           'local-only-api-key-never-use-in-production',
       });
 
-      const answer = filegrove.nodeHandler({
+      const route = filegrove.nodeHandler({
         getUser: ({ headers }) => {
           const name = String(headers['x-playground-user']);
 
@@ -33,9 +33,7 @@ export function filegroveRoute(): Plugin {
           PEOPLE.filter(({ name }) => name.includes(query.toLowerCase())),
       });
 
-      middlewares.use('/api/filegrove', (request, response, next) => {
-        void answer(request, response, next);
-      });
+      middlewares.use('/api/filegrove', route);
     },
   };
 }
