@@ -1,7 +1,7 @@
 node_modules/
-dist/
-shared-page/
-coverage/
+/dist/
+/shared-page/
+/coverage/
 .env
 *.log
 *.tsbuildinfo
