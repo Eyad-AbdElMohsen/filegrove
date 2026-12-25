@@ -37,7 +37,9 @@ services:
 
   # Runs once and exits, so several API containers never migrate at the same time.
   migrate:
-    build: .
+    build:
+      context: ..
+      dockerfile: core/Dockerfile
     image: filegrove
     command: ['npm', 'run', 'migration:deploy']
     environment: &api-environment
@@ -50,7 +52,7 @@ services:
       STORAGE_BUCKET: filegrove
       STORAGE_ACCESS_KEY_ID: filegrove
       STORAGE_SECRET_ACCESS_KEY: local-only-storage-secret
-      ALLOWED_ORIGINS: http://localhost:${DEMO_PORT:-5173}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:${DEMO_PORT:-5173}}
     depends_on:
       database:
         condition: service_healthy

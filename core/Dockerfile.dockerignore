@@ -1,0 +1,14 @@
+*
+!LICENSE
+!core
+!sdk
+!ui
+**/node_modules
+**/dist
+**/dist-shared
+**/coverage
+**/.env
+**/*.md
+**/test
+core/demo
+core/shared-page

@@ -13,7 +13,7 @@ import { API_PREFIX, createOpenApiDocument } from './open-api.config.js';
 export function configureApplication(app: NestExpressApplication): void {
   const config = app.get<ConfigService<EnvironmentConfig, true>>(ConfigService);
 
-  app.setGlobalPrefix(API_PREFIX);
+  app.setGlobalPrefix(API_PREFIX, { exclude: ['shared', 'shared/:name'] });
 
   app.set('trust proxy', config.get('TRUSTED_PROXY_COUNT', { infer: true }));
 

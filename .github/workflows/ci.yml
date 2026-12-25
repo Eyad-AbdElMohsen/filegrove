@@ -25,6 +25,23 @@ jobs:
       - run: npm run check
       - run: npm test
 
+  sdk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sdk/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run test:package
+
   ui:
     runs-on: ubuntu-latest
     defaults:
@@ -43,7 +60,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:package
 
-  # The browser tests of the UI with the real core.
+  # The SDK, and the UI in a browser, with the real core.
   together:
     runs-on: ubuntu-latest
     defaults:
@@ -55,14 +72,16 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: ui/package-lock.json
+          cache-dependency-path: '*/package-lock.json'
       - run: docker compose up -d --build --wait api
         working-directory: core
+      - run: npm ci && npm run test:e2e
+        working-directory: sdk
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
 
-  # Fails when core changes its API and the UI does not follow.
+  # Fails when core changes its API and the SDK or the UI does not follow.
   api:
     runs-on: ubuntu-latest
     steps:
@@ -74,6 +93,8 @@ jobs:
           cache-dependency-path: '*/package-lock.json'
       - run: npm ci && npm run api:describe
         working-directory: core
+      - run: npm ci && npm run api:types
+        working-directory: sdk
       - run: npm ci && npm run api:types
         working-directory: ui
       # Also notices a file that was missing.

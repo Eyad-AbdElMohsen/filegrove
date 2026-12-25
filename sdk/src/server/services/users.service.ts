@@ -9,6 +9,7 @@ import type {
   UserDetails,
   UserToSave,
 } from '../../api/types/model.type.js';
+import { hasCode } from '../../api/utilities/has-code.utility.js';
 import { splitIntoChunks } from '../../api/utilities/split-into-chunks.utility.js';
 import type { OffboardOptions } from '../types/offboard-options.type.js';
 import { requireUserId } from '../utilities/require-user-id.utility.js';
@@ -30,11 +31,9 @@ export class UsersService {
       return this.saveAll(input);
     }
 
-    const { id, ...user } = input;
-
     return this.api.request('put', '/v1/users/{userId}', {
-      path: { userId: requireUserId(id) },
-      body: user,
+      path: { userId: requireUserId(input.id) },
+      body: pickKnownFields(input),
       isRepeatable: true,
     });
   }
@@ -43,7 +42,7 @@ export class UsersService {
   update(id: string, changes: UserChanges): Promise<User> {
     return this.api.request('patch', '/v1/users/{userId}', {
       path: { userId: requireUserId(id) },
-      body: changes,
+      body: pickKnownFields(changes),
       isRepeatable: true,
     });
   }
@@ -86,12 +85,22 @@ export class UsersService {
 
   /**
    * Blocks someone who leaves, and gives everything they own to another user.
-   * When it fails halfway they stay blocked, and you can call it again.
+   * When it fails halfway they stay blocked, and you can call it again. Does
+   * nothing for someone whom Filegrove does not know.
    */
   async offboard(id: string, { giveFilesTo }: OffboardOptions): Promise<void> {
     const toUserId = requireUserId(giveFilesTo);
 
-    await this.suspend(id);
+    try {
+      await this.suspend(id);
+    } catch (error) {
+      if (hasCode(error, 'USER_NOT_FOUND')) {
+        return;
+      }
+
+      throw error;
+    }
+
     await this.api.request('post', '/v1/users/{userId}/transfer', {
       path: { userId: id },
       body: { toUserId },
@@ -113,7 +122,12 @@ export class UsersService {
     for (const chunk of chunks) {
       // eslint-disable-next-line no-await-in-loop -- a long list is no flood
       const { items } = await this.api.request('put', '/v1/users', {
-        body: { users: chunk },
+        body: {
+          users: chunk.map((user) => ({
+            id: user.id,
+            ...pickKnownFields(user),
+          })),
+        },
         isRepeatable: true,
       });
       savedUsers.push(...items);
@@ -121,4 +135,12 @@ export class UsersService {
 
     return savedUsers;
   }
+}
+
+/** Apps pass their whole user, and the rest is none of our business. */
+function pickKnownFields<Changes extends UserChanges>({
+  name,
+  storageLimitBytes,
+}: Changes): Pick<Changes, 'name' | 'storageLimitBytes'> {
+  return { name, storageLimitBytes };
 }

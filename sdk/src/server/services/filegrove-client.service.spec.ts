@@ -290,6 +290,35 @@ describe('FilegroveClient', () => {
       expect(requests).toHaveLength(2);
     });
 
+    it('sends only what Filegrove keeps', async () => {
+      const requests = fakeNetwork({
+        'PUT /v1/users/ali': () => Response.json({}),
+        'PUT /v1/users': () => Response.json({ items: [] }),
+      });
+      const user = { id: 'ali', name: 'Ali', email: 'ali@example.com' };
+      const { users } = new FilegroveClient(OPTIONS);
+
+      await users.save(user);
+      await users.save([user]);
+
+      expect(requests.map(({ body }) => body)).toEqual([
+        { name: 'Ali' },
+        { users: [{ id: 'ali', name: 'Ali' }] },
+      ]);
+    });
+
+    it('has nothing to give away for someone it does not know', async () => {
+      const requests = fakeNetwork({
+        'POST /v1/users/ali/suspend': () => refuse('USER_NOT_FOUND', 404),
+      });
+
+      await new FilegroveClient(OPTIONS).users.offboard('ali', {
+        giveFilesTo: 'mona',
+      });
+
+      expect(requests).toHaveLength(1);
+    });
+
     it('blocks someone before it gives their files away', async () => {
       const requests = fakeNetwork({
         'POST /v1/users/a%2Fb/suspend': () => Response.json({ id: 'a/b' }),
