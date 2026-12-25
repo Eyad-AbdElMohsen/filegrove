@@ -72,7 +72,13 @@ describe('Audit events', () => {
 
     const { items } = response.body as AuditEventPageResponseDto;
     const findMetadata = (action: AuditAction): object | undefined =>
-      items.find((event) => event.action === action)?.metadata;
+      items.find(
+        ({ action: name, actorId, metadata }) =>
+          name === action &&
+          [actorId, metadata.fromUserId].some(
+            (userId) => userId === mona.userId || userId === ali.userId,
+          ),
+      )?.metadata;
     expect(findMetadata(AuditAction.OwnershipOffered)).toEqual({
       toUserId: ali.userId,
     });

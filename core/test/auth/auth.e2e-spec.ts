@@ -47,7 +47,11 @@ describe('Authentication', () => {
   }
 
   async function issueToken(): Promise<string> {
-    const response = await callAsBackend('tokens');
+    // The name is optional, and so is the whole body.
+    const response = await request(app.getHttpServer())
+      .post(`/v1/users/${userId}/tokens`)
+      .set('X-API-Key', TEST_API_KEY)
+      .expect(201);
 
     return (response.body as { token: string }).token;
   }

@@ -86,6 +86,12 @@ describe('Users API', () => {
     expect(responses.map(({ status }) => status)).toEqual(
       Array.from({ length: 10 }, () => 200),
     );
+    const users = await app
+      .get(DataSource)
+      .query<unknown[]>(`SELECT 1 FROM "users" WHERE "externalId" = $1`, [
+        userId,
+      ]);
+    expect(users).toHaveLength(1);
   });
 
   describe('several users in one request', () => {
@@ -138,6 +144,7 @@ describe('Users API', () => {
       ['a missing name', [{ id: 'a' }]],
       ['a null user', [null]],
       ['text instead of a user', ['a']],
+      ['a list instead of a user', [[]]],
       ['something that is not a list', { id: 'a', name: 'Mona' }],
       [
         'more than 100',

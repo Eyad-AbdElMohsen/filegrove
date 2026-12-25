@@ -724,50 +724,50 @@ Header `X-API-Key`. Backend only.
 
 Header `Authorization: Bearer <token>`.
 
-| Route                                                  | Body or query                                                         | Answer                                                                |
-| ------------------------------------------------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `GET /v1/me`                                           |                                                                       | 200 `User`                                                            |
-| `GET /v1/nodes`                                        | `?section=` `myFiles`, `recent`, `sharedWithMe`, `starred` or `trash` | 200 page of `NodeView`                                                |
-| `GET /v1/nodes/:nodeId`                                |                                                                       | 200 `NodeView` with `ancestors: { id, name }[]`                       |
-| `GET /v1/nodes/:nodeId/children`                       |                                                                       | 200 page of `NodeView`                                                |
-| `GET /v1/search`                                       | `?name=` any part of a name                                           | 200 page of `NodeView`                                                |
-| `POST /v1/folders`                                     | `name`, `parentId?`                                                   | 201 `Node`                                                            |
-| `POST /v1/nodes/lookup`                                | `nodeIds`, up to 100                                                  | 200 `{ items: NodeView[] }`. Leaves out what the user may not see     |
-| `PATCH /v1/nodes/:nodeId`                              | `name`                                                                | 200 `Node`                                                            |
-| `POST /v1/nodes/move`                                  | `nodeIds`, `destinationId` (`null` is the top)                        | 200 `{ items: Node[] }`                                               |
-| `POST /v1/nodes/group`                                 | `name`, `nodeIds` from one folder                                     | 201 `Node`, the new folder                                            |
-| `PUT /v1/nodes/:nodeId/star`                           |                                                                       | 204                                                                   |
-| `DELETE /v1/nodes/:nodeId/star`                        |                                                                       | 204                                                                   |
-| `POST /v1/nodes/trash`                                 | `nodeIds`                                                             | 200 `{ items: Node[] }`                                               |
-| `POST /v1/nodes/restore`                               | `nodeIds`                                                             | 200 `{ items: Node[] }`                                               |
-| `POST /v1/nodes/delete`                                | `nodeIds` in trash. Cannot be undone                                  | 204                                                                   |
-| `POST /v1/nodes/remove/preview`                        | `nodeIds`                                                             | 200 `{ itemCount, affectedUserCount }`                                |
-| `POST /v1/nodes/remove`                                | `nodeIds` that others own in your drive. Sends them back              | 204                                                                   |
-| `POST /v1/uploads`                                     | `fileName`, `sizeBytes`, `mimeType?`, `parentId?`, `requestId?`       | 201 `Upload`                                                          |
-| `GET /v1/uploads`                                      |                                                                       | 200 page of open uploads                                              |
-| `POST /v1/uploads/:uploadId/parts`                     | `partNumbers`, up to 100, counted from 1                              | 200 `{ parts }`                                                       |
-| `POST /v1/uploads/:uploadId/complete`                  |                                                                       | 200 `Node`. Safe to repeat                                            |
-| `DELETE /v1/uploads/:uploadId`                         |                                                                       | 204                                                                   |
-| `POST /v1/nodes/:nodeId/content`                       | `sizeBytes`, `mimeType?`, `contentId` last seen, `requestId?`         | 201 `Upload`. Replaces the content when complete                      |
-| `GET /v1/nodes/:nodeId/download`                       | `?disposition=` `attachment` (default) or `inline`                    | 200 `{ url, expiresAt }`                                              |
-| `POST /v1/downloads`                                   | `nodeIds`                                                             | 202 `Download`                                                        |
-| `GET /v1/downloads/:downloadId`                        |                                                                       | 200 `Download`                                                        |
-| `GET /v1/storage/usage`                                |                                                                       | 200 `{ limitBytes, usedBytes, reservedBytes, remainingBytes }`        |
-| `GET /v1/storage/files`                                | `?order=` `desc` (default) or `asc`                                   | 200 page of `{ file: NodeView, folderName }`                          |
-| `GET /v1/nodes/:nodeId/grants`                         |                                                                       | 200 page of `{ userId, name, role, sourceNodeId }`                    |
-| `PUT /v1/nodes/:nodeId/grants/:userId`                 | `role`: `viewer` or `editor`                                          | 200 `{ role, sourceNodeId }`                                          |
-| `DELETE /v1/nodes/:nodeId/grants/:userId`              |                                                                       | 200 `{ role, sourceNodeId }`, the access that is left. Safe to repeat |
-| `GET /v1/nodes/:nodeId/link-access`                    |                                                                       | 200 `LinkAccess`                                                      |
-| `PUT /v1/nodes/:nodeId/link-access`                    | `role`: `viewer`, `editor` or `null` for off                          | 200 `LinkAccess`                                                      |
-| `GET /v1/nodes/:nodeId/share-links`                    |                                                                       | 200 page of `ShareLink`                                               |
-| `POST /v1/nodes/:nodeId/share-links`                   | `allowDownload`, `password?`, `expiresAt?`                            | 201 `ShareLink`                                                       |
-| `PATCH /v1/share-links/:shareLinkId`                   | The same, all optional. `null` removes one                            | 200 `ShareLink`                                                       |
-| `DELETE /v1/share-links/:shareLinkId`                  |                                                                       | 204                                                                   |
-| `GET /v1/ownership-invitations`                        | `?direction=` `received` (default) or `sent`                          | 200 page of `Invitation`                                              |
-| `POST /v1/ownership-invitations`                       | `nodeId`, `toUserId` of the new owner                                 | 201 `Invitation`                                                      |
-| `POST /v1/ownership-invitations/:invitationId/accept`  |                                                                       | 200 `Node`                                                            |
-| `POST /v1/ownership-invitations/:invitationId/decline` |                                                                       | 204, for the recipient                                                |
-| `POST /v1/ownership-invitations/:invitationId/cancel`  |                                                                       | 204, for the sender                                                   |
+| Route                                                  | Body or query                                                         | Answer                                                                                  |
+| ------------------------------------------------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `GET /v1/me`                                           |                                                                       | 200 `User`                                                                              |
+| `GET /v1/nodes`                                        | `?section=` `myFiles`, `recent`, `sharedWithMe`, `starred` or `trash` | 200 page of `NodeView`                                                                  |
+| `GET /v1/nodes/:nodeId`                                |                                                                       | 200 `NodeView` with `ancestors: { id, name }[]`                                         |
+| `GET /v1/nodes/:nodeId/children`                       |                                                                       | 200 page of `NodeView`                                                                  |
+| `GET /v1/search`                                       | `?name=` any part of a name                                           | 200 page of `NodeView`                                                                  |
+| `POST /v1/folders`                                     | `name`, `parentId?`                                                   | 201 `Node`                                                                              |
+| `POST /v1/nodes/lookup`                                | `nodeIds`, up to 100                                                  | 200 `{ items: NodeView[] }`. Leaves out what the user may not see                       |
+| `PATCH /v1/nodes/:nodeId`                              | `name`                                                                | 200 `Node`                                                                              |
+| `POST /v1/nodes/move`                                  | `nodeIds`, `destinationId` (`null` is the top)                        | 200 `{ items: Node[] }`                                                                 |
+| `POST /v1/nodes/group`                                 | `name`, `nodeIds` from one folder                                     | 201 `Node`, the new folder                                                              |
+| `PUT /v1/nodes/:nodeId/star`                           |                                                                       | 204                                                                                     |
+| `DELETE /v1/nodes/:nodeId/star`                        |                                                                       | 204                                                                                     |
+| `POST /v1/nodes/trash`                                 | `nodeIds`                                                             | 200 `{ items: Node[] }`                                                                 |
+| `POST /v1/nodes/restore`                               | `nodeIds`                                                             | 200 `{ items: Node[] }`                                                                 |
+| `POST /v1/nodes/delete`                                | `nodeIds` in trash. Cannot be undone                                  | 204                                                                                     |
+| `POST /v1/nodes/remove/preview`                        | `nodeIds`                                                             | 200 `{ itemCount, affectedUserCount }`                                                  |
+| `POST /v1/nodes/remove`                                | `nodeIds` that others own in your drive. Sends them back              | 204                                                                                     |
+| `POST /v1/uploads`                                     | `fileName`, `sizeBytes`, `mimeType?`, `parentId?`, `requestId?`       | 201 `Upload`                                                                            |
+| `GET /v1/uploads`                                      |                                                                       | 200 page of open uploads                                                                |
+| `POST /v1/uploads/:uploadId/parts`                     | `partNumbers`, up to 100, counted from 1                              | 200 `{ parts }`                                                                         |
+| `POST /v1/uploads/:uploadId/complete`                  |                                                                       | 200 `Node`. Safe to repeat                                                              |
+| `DELETE /v1/uploads/:uploadId`                         |                                                                       | 204                                                                                     |
+| `POST /v1/nodes/:nodeId/content`                       | `sizeBytes`, `mimeType?`, `contentId` last seen, `requestId?`         | 201 `Upload`. Replaces the content when complete                                        |
+| `GET /v1/nodes/:nodeId/download`                       | `?disposition=` `attachment` (default) or `inline`                    | 200 `{ url, expiresAt }`                                                                |
+| `POST /v1/downloads`                                   | `nodeIds`                                                             | 202 `Download`                                                                          |
+| `GET /v1/downloads/:downloadId`                        |                                                                       | 200 `Download`                                                                          |
+| `GET /v1/storage/usage`                                |                                                                       | 200 `{ limitBytes, usedBytes, reservedBytes, remainingBytes }`                          |
+| `GET /v1/storage/files`                                | `?order=` `desc` (default) or `asc`                                   | 200 page of `{ file: NodeView, folderName }`                                            |
+| `GET /v1/nodes/:nodeId/grants`                         |                                                                       | 200 page of `{ userId, name, role, sourceNodeId }`                                      |
+| `PUT /v1/nodes/:nodeId/grants/:userId`                 | `role`: `viewer` or `editor`                                          | 200 `{ role, sourceNodeId }`                                                            |
+| `DELETE /v1/nodes/:nodeId/grants/:userId`              |                                                                       | 200 `{ role, sourceNodeId }`, the access that is left. Also succeeds when there is none |
+| `GET /v1/nodes/:nodeId/link-access`                    |                                                                       | 200 `LinkAccess`                                                                        |
+| `PUT /v1/nodes/:nodeId/link-access`                    | `role`: `viewer`, `editor` or `null` for off                          | 200 `LinkAccess`                                                                        |
+| `GET /v1/nodes/:nodeId/share-links`                    |                                                                       | 200 page of `ShareLink`                                                                 |
+| `POST /v1/nodes/:nodeId/share-links`                   | `allowDownload`, `password?`, `expiresAt?`                            | 201 `ShareLink`                                                                         |
+| `PATCH /v1/share-links/:shareLinkId`                   | The same, all optional. `null` removes one                            | 200 `ShareLink`                                                                         |
+| `DELETE /v1/share-links/:shareLinkId`                  |                                                                       | 204                                                                                     |
+| `GET /v1/ownership-invitations`                        | `?direction=` `received` (default) or `sent`                          | 200 page of `Invitation`                                                                |
+| `POST /v1/ownership-invitations`                       | `nodeId`, `toUserId` of the new owner                                 | 201 `Invitation`                                                                        |
+| `POST /v1/ownership-invitations/:invitationId/accept`  |                                                                       | 200 `Node`                                                                              |
+| `POST /v1/ownership-invitations/:invitationId/decline` |                                                                       | 204, for the recipient                                                                  |
+| `POST /v1/ownership-invitations/:invitationId/cancel`  |                                                                       | 204, for the sender                                                                     |
 
 ### Without an account
 

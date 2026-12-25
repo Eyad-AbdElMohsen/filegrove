@@ -96,12 +96,17 @@ describe('User details', () => {
     });
   });
 
-  it.each([[[]], [['a', 'a']], [[1]], ['a'], [Array(101).fill('a')]])(
-    'refuses to look up %j',
-    async (userIds) => {
-      await lookUp(userIds).expect(400);
-    },
-  );
+  it.each([
+    [[]],
+    [['a', 'a']],
+    [[1]],
+    [['a\u0000']],
+    [['']],
+    ['a'],
+    [Array(101).fill('a')],
+  ])('refuses to look up %j', async (userIds) => {
+    await lookUp(userIds).expect(400);
+  });
 
   it('needs the API key', async () => {
     await ali.post('/users/lookup', { userIds: [ali.userId] }).expect(401);

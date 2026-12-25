@@ -1,5 +1,6 @@
 import { Body, Controller, Param, Post } from '@nestjs/common';
 import { UserParamsDto } from '../../users/dtos/user-params.dto.js';
+import { ApiBody } from '@nestjs/swagger';
 import { ApiKeyAccess } from '../decorators/api-key-access.decorator.js';
 import { IssueUserTokenDto } from '../dtos/issue-user-token.dto.js';
 import { UserTokenResponseDto } from '../dtos/user-token-response.dto.js';
@@ -15,6 +16,7 @@ export class UserTokensController {
    * create the user, or to rename them, in the same call.
    */
   @Post()
+  @ApiBody({ type: IssueUserTokenDto, required: false })
   issue(
     @Param() { userId }: UserParamsDto,
     @Body() input: IssueUserTokenDto,

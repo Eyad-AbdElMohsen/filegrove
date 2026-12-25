@@ -1,15 +1,20 @@
 import { applyDecorators } from '@nestjs/common';
 import { IsString, Length, Matches } from 'class-validator';
+import type { ValidationOptions } from 'class-validator';
 
 /** Visible text on one line that PostgreSQL stores without changing it. */
-export function IsDisplayText(maxLength: number): PropertyDecorator {
+export function IsDisplayText(
+  maxLength: number,
+  options: ValidationOptions = {},
+): PropertyDecorator {
   return applyDecorators(
-    IsString(),
-    Length(1, maxLength),
+    IsString(options),
+    Length(1, maxLength, options),
     Matches(/^[^\p{Cc}\p{Cs}]*$/u, {
+      ...options,
       message:
         '$property must not contain control characters or broken Unicode',
     }),
-    Matches(/\S/, { message: '$property must not be blank' }),
+    Matches(/\S/, { ...options, message: '$property must not be blank' }),
   );
 }
