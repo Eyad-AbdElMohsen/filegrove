@@ -2,7 +2,6 @@ import type { DriveClient } from '@filegrove/sdk';
 import { MAX_UPLOADS_AT_ONCE } from '../constants/upload.constant.js';
 import type { ChosenFiles } from '../types/chosen-files.type.js';
 import type { NewUpload } from '../types/new-upload.type.js';
-import type { UploadItem } from '../types/upload-item.type.js';
 import type { UploadRun } from '../types/upload-run.type.js';
 import { canRetryUpload } from '../utilities/can-retry-upload.utility.js';
 import { isNetworkFailure } from '../utilities/is-network-failure.utility.js';
@@ -127,13 +126,13 @@ export class UploadQueueService {
   }
 
   pauseAll(): void {
-    this.forEach(({ id }) => {
+    this.list.getItems().forEach(({ id }) => {
       this.pause(id);
     });
   }
 
   resumeAll(): void {
-    this.forEach(({ id, status }) => {
+    this.list.getItems().forEach(({ id, status }) => {
       if (status === 'paused') {
         this.resume(id);
       }
@@ -142,7 +141,7 @@ export class UploadQueueService {
 
   /** What is already on its way into the drive cannot be stopped. */
   cancelUnfinished(): void {
-    this.forEach(({ id, status }) => {
+    this.list.getItems().forEach(({ id, status }) => {
       if (status !== 'done' && status !== 'failed' && status !== 'finishing') {
         this.remove(id);
       }
@@ -150,13 +149,13 @@ export class UploadQueueService {
   }
 
   removeAll(): void {
-    this.forEach(({ id }) => {
+    this.list.getItems().forEach(({ id }) => {
       this.remove(id);
     });
   }
 
   resumeDisconnected(): void {
-    this.forEach(({ error, id }) => {
+    this.list.getItems().forEach(({ error, id }) => {
       if (isNetworkFailure(error)) {
         this.resume(id);
       }
@@ -168,10 +167,6 @@ export class UploadQueueService {
         this.uploads.discard(id);
       }
     }
-  }
-
-  private forEach(work: (item: UploadItem) => void): void {
-    this.list.getItems().forEach(work);
   }
 
   private add(newUploads: NewUpload[]): void {

@@ -64,6 +64,7 @@ With a backend at another address, its CORS settings have to allow the header `A
 | You see                                       | Do this                                                                                   |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | "This app is not connected to Filegrove yet." | Nothing answers at the address of the route. Add the route, or the proxy above            |
+| "You could not be signed in."                 | Your backend is not running, or cannot reach Filegrove. Its log says why                  |
 | "You are signed out."                         | `getUser` in your backend found nobody. Check that the request has your cookie or token   |
 | "No connection", but your route answers       | Add the address of your frontend to `ALLOWED_ORIGINS` of Filegrove                        |
 | Everything works except uploads and previews  | Allow the address of your frontend in the [CORS rules of your storage](../core/README.md) |
