@@ -113,6 +113,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 ## Languages
 
 - No text outside `src/i18n`. English and Arabic are written in the same change.
+- Everything else is in English: code, comments, tests, demo data, documentation and commits. Arabic letters are only in `src/i18n/constants/arabic.constant.ts`, and tests take Arabic text from there.
 - Texts with values are functions, so each language can order and count in its own way.
 - Put names of files and people in `<bdi>`, because they can be in the other direction.
 - Format numbers, dates and sizes with `Intl` and the language of the drive.

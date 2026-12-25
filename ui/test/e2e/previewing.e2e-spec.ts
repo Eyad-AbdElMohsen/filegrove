@@ -46,7 +46,7 @@ for (const locale of ['en', 'ar'] as const) {
   test(`shows files with the keyboard only (${locale})`, async ({ page }) => {
     await openDrive(page, locale, {
       'a-sea.png': IMAGE,
-      'b-plan.txt': 'خطة العمل',
+      'b-plan.txt': ARABIC.myFiles,
       'c-page.html': '<script>alert(1)</script>',
     });
 
@@ -66,7 +66,7 @@ for (const locale of ['en', 'ar'] as const) {
 
     await page.getByRole('button', { name: texts.nextFile }).press('Enter');
     await expect(
-      page.frameLocator('iframe[title="b-plan.txt"]').getByText('خطة العمل'),
+      page.frameLocator('iframe[title="b-plan.txt"]').getByText(ARABIC.myFiles),
     ).toBeVisible();
 
     await page.keyboard.press(locale === 'en' ? 'ArrowRight' : 'ArrowLeft');
@@ -81,7 +81,11 @@ for (const locale of ['en', 'ar'] as const) {
 test('downloads a file, and does not ask about unfinished uploads', async ({
   page,
 }) => {
-  await openDrive(page, 'en', { 'plan.txt': 'plan', 'صورة.txt': 'صورة' });
+  const name = `${ARABIC.myFiles}.txt`;
+  await openDrive(page, 'en', {
+    'plan.txt': 'plan',
+    [name]: ARABIC.myFiles,
+  });
   await page.route(/partNumber=/, () => undefined);
   const folder = await createLocalFiles({ 'slow.txt': 'slow' });
   await page
@@ -94,15 +98,13 @@ test('downloads a file, and does not ask about unfinished uploads', async ({
     void dialog.accept();
   });
 
-  await page
-    .getByRole('button', { name: ENGLISH.actionsLabel('صورة.txt') })
-    .click();
+  await page.getByRole('button', { name: ENGLISH.actionsLabel(name) }).click();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('menuitem', { name: ENGLISH.actions.download }).click();
   const download = await downloadPromise;
 
-  expect(download.suggestedFilename()).toBe('صورة.txt');
-  expect(await readFile(await download.path(), 'utf8')).toBe('صورة');
+  expect(download.suggestedFilename()).toBe(name);
+  expect(await readFile(await download.path(), 'utf8')).toBe(ARABIC.myFiles);
   expect(hasAsked).toBe(false);
   await expect(getRow(page, 'plan.txt')).toBeVisible();
 });

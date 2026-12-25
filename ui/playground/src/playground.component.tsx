@@ -48,7 +48,7 @@ export function Playground(): ReactElement {
             setLocale(locale === 'en' ? 'ar' : 'en');
           }}
         >
-          {locale === 'en' ? 'العربية' : 'English'}
+          {locale === 'en' ? 'Arabic' : 'English'}
         </button>
       </header>
       <main className="content">

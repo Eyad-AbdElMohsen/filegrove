@@ -6,6 +6,7 @@ import { createErrorResponse } from '../test/mocks/create-error-response.js';
 import { createFolder } from '../test/mocks/create-node.js';
 import { API_URL, mockCore } from '../test/mocks/mock-core.js';
 import { MONA } from '../test/mocks/users.constant.js';
+import { ARABIC } from './i18n/constants/arabic.constant.js';
 import { Filegrove } from './filegrove.component.js';
 
 const getToken = (): Promise<string> => Promise.resolve('token');
@@ -27,7 +28,9 @@ describe('Filegrove', () => {
   it('is in Arabic, from right to left', async () => {
     render(<Filegrove apiUrl={API_URL} getToken={getToken} locale="ar" />);
 
-    const text = await screen.findByRole('heading', { name: 'ملفاتي' });
+    const text = await screen.findByRole('heading', {
+      name: ARABIC.myFiles,
+    });
     expect(text.closest('[dir]')).toHaveAttribute('dir', 'rtl');
     expect(text.closest('[lang]')).toHaveAttribute('lang', 'ar');
   });

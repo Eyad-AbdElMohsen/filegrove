@@ -10,6 +10,7 @@ import {
 import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
 import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Filegrove } from '../../../filegrove.component.js';
+import { ARABIC } from '../../../i18n/constants/arabic.constant.js';
 
 const NODES_URL = `${API_URL}/v1/nodes`;
 
@@ -236,14 +237,15 @@ describe('LocationView', () => {
   });
 
   it('is in Arabic', async () => {
-    mockMyFiles([createFile({ name: 'تقرير.pdf' })]);
+    const name = `${ARABIC.myFiles}.pdf`;
+    mockMyFiles([createFile({ name })]);
     renderDrive('ar');
 
-    await userEvent.click(
-      await screen.findByRole('row', { name: 'تقرير.pdf' }),
-    );
+    await userEvent.click(await screen.findByRole('row', { name }));
 
-    expect(screen.getByText('عنصر واحد محدد')).toBeVisible();
-    expect(screen.getByRole('columnheader', { name: 'المالك' })).toBeVisible();
+    expect(screen.getByText(ARABIC.selectedCount(1))).toBeVisible();
+    expect(
+      screen.getByRole('columnheader', { name: ARABIC.columns.owner }),
+    ).toBeVisible();
   });
 });

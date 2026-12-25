@@ -3,20 +3,20 @@ import { countInArabic } from './count-in-arabic.utility.js';
 
 describe('countInArabic', () => {
   it.each([
-    [0, /^\S+ ملف$/],
-    [1, /^ملف واحد$/],
-    [2, /^ملفان$/],
-    [3, /^\S+ ملفات$/],
-    [11, /^\S+ ملفًا$/],
-    [100, /^\S+ ملف$/],
+    [0, /^\S+ other$/],
+    [1, /^one$/],
+    [2, /^two$/],
+    [3, /^\S+ few$/],
+    [11, /^\S+ many$/],
+    [100, /^\S+ other$/],
   ])('counts %i', (count, text) => {
     expect(
       countInArabic(count, {
-        one: 'ملف واحد',
-        two: 'ملفان',
-        few: 'ملفات',
-        many: 'ملفًا',
-        other: 'ملف',
+        one: 'one',
+        two: 'two',
+        few: 'few',
+        many: 'many',
+        other: 'other',
       }),
     ).toMatch(text);
   });

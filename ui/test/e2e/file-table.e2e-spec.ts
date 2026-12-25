@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator } from '@playwright/test';
 import type { ApiClient } from '../../src/api/types/api-client.type.js';
+import { ARABIC } from '../../src/i18n/constants/arabic.constant.js';
 import { createUserClient } from './support/create-user-client.js';
 
 const FOLDER_COUNT = 500;
@@ -12,7 +13,7 @@ async function createMixedFolders(api: ApiClient): Promise<void> {
   const names = Array.from({ length: FOLDER_COUNT }, (_, index) => {
     const number = String(index).padStart(3, '0');
 
-    return index % 2 === 0 ? `Folder ${number}` : `مجلد ${number}`;
+    return index % 2 === 0 ? `Folder ${number}` : `${ARABIC.myFiles} ${number}`;
   });
 
   const waitingNames = names.values();
