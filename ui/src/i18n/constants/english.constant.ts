@@ -216,7 +216,7 @@ export const ENGLISH: Messages = {
   password: 'Password',
   newPassword: 'New password (leave it empty to keep the old one)',
   passwordTooShort: (length) => `Use at least ${String(length)} characters.`,
-  useLastDay: 'Stop working after a day',
+  useLastDay: 'Stop working after a date',
   lastDay: 'Last day',
   dayIsOver: 'Choose today or a later day.',
   chooseFile: 'Choose a file',

@@ -234,7 +234,7 @@ export const ARABIC: Messages = {
   password: 'كلمة المرور',
   newPassword: 'كلمة مرور جديدة (اتركها فارغة للإبقاء على القديمة)',
   passwordTooShort: (length) => `استخدم ${String(length)} أحرف على الأقل.`,
-  useLastDay: 'التوقف بعد يوم محدد',
+  useLastDay: 'التوقف بعد تاريخ محدد',
   lastDay: 'اليوم الأخير',
   dayIsOver: 'اختر اليوم أو يومًا لاحقًا.',
   chooseFile: 'اختيار ملف',

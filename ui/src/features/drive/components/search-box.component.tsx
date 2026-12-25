@@ -62,7 +62,7 @@ export function SearchBox({
           }}
           // The other one is the button that React Aria clears the field with.
           slot={null}
-          variant="quiet"
+          variant="primary"
         >
           {messages.startSearch}
         </Button>
