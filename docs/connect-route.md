@@ -32,17 +32,20 @@ No body. Ask Filegrove for a token with `POST /v1/users/:userId/tokens`, the hea
 
 The token lasts 15 minutes. The browser calls the route again when it needs a new one, so ask Filegrove each time and never keep an answer.
 
-`apiUrl` is the address of Filegrove as the browser sees it, without `/v1`.
+`apiUrl` is the address of Filegrove as the browser sees it, without `/v1`. `userId` is the id of the user in your app, always as a string. Never make a string of an id that is missing: everyone without one would share one drive.
 
 ## `GET /api/filegrove/users?query=sara`
 
 Only needed when `canSearchUsers` is true. Find up to 100 people whom this user may share with, each only once. Save them with `PUT /v1/users` and the body `{ "users": [{ "id": "7", "name": "Sara" }] }`, and answer:
 
 ```json
-{ "users": [{ "id": "7", "name": "Sara", "details": "sara@example.com" }] }
+{
+  "userId": "42",
+  "users": [{ "id": "7", "name": "Sara", "details": "sara@example.com" }]
+}
 ```
 
-`details` is optional. It tells people with the same name apart.
+`userId` is the user who is signed in, as in the session. With it, the browser notices when someone else has signed in meanwhile. `details` is optional. It tells people with the same name apart.
 
 ## A complete example
 
@@ -63,73 +66,99 @@ KEY = {"X-API-Key": os.environ["FILEGROVE_API_KEY"]}
 app = Flask(__name__)
 
 
-def refuse(status, code):
-    return jsonify(error={"code": code}), status
+class Refusal(Exception):
+    def __init__(self, status, code):
+        super().__init__(code)
+        self.status = status
+        self.code = code
+
+
+@app.errorhandler(Refusal)
+def answer_refusal(refusal):
+    return jsonify(error={"code": refusal.code}), refusal.status
+
+
+def require_user():
+    if request.headers.get("X-Filegrove") is None:
+        raise Refusal(403, "HEADER_MISSING")
+
+    user = find_signed_in_user()
+    if user is None:
+        raise Refusal(401, "NOT_SIGNED_IN")
+
+    return user
+
+
+def to_user_id(value):
+    # str(None) is "None", and everyone without an id would share one drive.
+    if value is None or value == "":
+        raise ValueError("This user has no id")
+
+    return str(value)
+
+
+def ask_filegrove(method, path, body):
+    try:
+        answer = requests.request(
+            method,
+            f"{FILEGROVE_URL}{path}",
+            headers=KEY,
+            json=body,
+            timeout=30,
+            # The key must not go to another address.
+            allow_redirects=False,
+        )
+        result = answer.json()
+    except requests.RequestException as error:
+        app.logger.exception("Filegrove did not answer")
+        raise Refusal(502, "TOKEN_FAILED") from error
+
+    if answer.status_code in (200, 201):
+        return result
+
+    code = result.get("error", {}).get("code")
+    if code == "USER_SUSPENDED":
+        raise Refusal(403, code)
+
+    app.logger.error("Filegrove answered %s %s", answer.status_code, code)
+    raise Refusal(502, "TOKEN_FAILED")
 
 
 @app.post("/api/filegrove")
 def create_session():
-    if request.headers.get("X-Filegrove") is None:
-        return refuse(403, "HEADER_MISSING")
-
-    user = find_signed_in_user()
-    if user is None:
-        return refuse(401, "NOT_SIGNED_IN")
-
-    user_id = str(user.id)
-    try:
-        answer = requests.post(
-            f"{FILEGROVE_URL}/v1/users/{quote(user_id, safe='')}/tokens",
-            headers=KEY,
-            json={"name": user.name},
-            timeout=30,
-        )
-        body = answer.json()
-    except requests.RequestException:
-        app.logger.exception("Filegrove did not answer")
-        return refuse(502, "TOKEN_FAILED")
-
-    if not answer.ok:
-        code = body["error"]["code"]
-        if code == "USER_SUSPENDED":
-            return refuse(403, code)
-        app.logger.error("Filegrove refused: %s", code)
-        return refuse(502, "TOKEN_FAILED")
+    user = require_user()
+    user_id = to_user_id(user.id)
+    session = ask_filegrove(
+        "POST",
+        f"/v1/users/{quote(user_id, safe='')}/tokens",
+        {"name": user.name},
+    )
 
     return jsonify(
         apiUrl=PUBLIC_URL,
         userId=user_id,
-        token=body["token"],
+        token=session["token"],
         canSearchUsers=True,
     )
 
 
 @app.get("/api/filegrove/users")
 def search_users():
-    if request.headers.get("X-Filegrove") is None:
-        return refuse(403, "HEADER_MISSING")
-
-    user = find_signed_in_user()
-    if user is None:
-        return refuse(401, "NOT_SIGNED_IN")
-
+    user = require_user()
     found = find_colleagues(user, request.args.get("query", ""))
     # Filegrove refuses a list that names someone twice.
-    people = list({p.id: p for p in found}.values())[:100]
+    people = list({to_user_id(person.id): person for person in found}.items())[:100]
+
     if people:
-        try:
-            requests.put(
-                f"{FILEGROVE_URL}/v1/users",
-                headers=KEY,
-                json={"users": [{"id": str(p.id), "name": p.name} for p in people]},
-                timeout=30,
-            ).raise_for_status()
-        except requests.RequestException:
-            app.logger.exception("Filegrove did not save the people")
-            return refuse(502, "TOKEN_FAILED")
+        users = [{"id": id, "name": person.name} for id, person in people]
+        ask_filegrove("PUT", "/v1/users", {"users": users})
 
     return jsonify(
-        users=[{"id": str(p.id), "name": p.name, "details": p.email} for p in people]
+        userId=to_user_id(user.id),
+        users=[
+            {"id": id, "name": person.name, "details": person.email}
+            for id, person in people
+        ],
     )
 
 

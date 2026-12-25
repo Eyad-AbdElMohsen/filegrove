@@ -49,7 +49,7 @@ browser ── own session ──> app backend ── API key ──> core
    └── signed URLs, file bytes only ──> storage <──────┘
 ```
 
-- The `id` of a user is their id in the app, everywhere. It is any text up to 255 characters. It must never change, and never go to another person. Files and folders get a UUID from core.
+- The `id` of a user is their id in the app, everywhere. It is any text up to 255 characters. The SDK also takes numbers, but what comes back is always a string. It must never change, and never go to another person. Files and folders get a UUID from core.
 - A user token lasts 15 minutes. The SDK gets a new one through the backend when it ends.
 - An item is called a node. Its `type` is `folder` or `file`. Keep its `id` in the database of the app, never its name or address: people rename and move it.
 - Core sends no emails, notifications or webhooks, and has no sign-in page. The app does that.
@@ -88,17 +88,15 @@ Node.js does not read `.env` by itself. If the app does not either, start it wit
 
 ```ts
 import { FilegroveClient } from '@filegrove/sdk/server';
+import type { Request } from 'express';
 
 const filegrove = new FilegroveClient();
 
 app.use(
   '/api/filegrove',
   filegrove.nodeHandler({
-    getUser: async (request) => {
-      const user = await findSignedInUser(request); // From the app's own session.
-
-      return user && { id: String(user.id), name: user.name };
-    },
+    // From the app's own session: the user with `id` and `name`, or null.
+    getUser: (request: Request) => findSignedInUser(request),
     // Optional: lets people find each other by name. Return only those whom
     // this user may find, as { id, name, details? }.
     searchUsers: (query, user) => findColleagues(user.id, query),
@@ -106,8 +104,8 @@ app.use(
 );
 ```
 
-- **NestJS:** call the handler with `(request, response, next)` in a controller with `@All(['', 'users'])`, at `/api/filegrove`. A guard that refuses must throw `UnauthorizedException`.
-- **Next.js, Hono and others with a web `Request`:** use `filegrove.handler({ getUser })` for `GET` and `POST`. In Next.js, the file is `app/api/filegrove/[[...path]]/route.ts`.
+- **NestJS with Express:** call the handler with `(request, response, next)` in a controller with `@All(['', 'users'])`. Use `@Controller('api/filegrove')`, or `@Controller('filegrove')` if the app has the global prefix `api`. A guard that refuses must throw `UnauthorizedException`.
+- **Next.js, Hono and others with a web `Request`:** use `filegrove.handler({ getUser })` for `GET` and `POST`. In Next.js, the file is `app/api/filegrove/[[...path]]/route.ts`. It also uses port 3000, so set `API_PORT=3010` and `ALLOWED_ORIGINS=http://localhost:3000` in `core/.env`, and `FILEGROVE_URL=http://localhost:3010` in the app.
 - **Another language:** write [the connect route](#the-connect-route) yourself.
 
 **4. Add one component to the frontend,** on a page for signed-in users:
@@ -135,7 +133,7 @@ Without React 19, import `mountFilegrove` from `@filegrove/react/mount`, and the
 
 ```ts
 // Backend, with the rights of this user:
-const drive = filegrove.asUser({ id: String(user.id), name: user.name });
+const drive = filegrove.asUser(user); // With `id` and `name`.
 const folder = await drive.folders.create({ name: 'Invoices' });
 const file = await drive.files.upload(buffer, {
   name: 'invoice.pdf',
@@ -153,8 +151,8 @@ Bytes go straight to storage, also from a backend. So a backend that uploads mus
 
 For a backend without the SDK. Both parts take the user from the session of the app, refuse a request without the header `X-Filegrove` with 403 and `HEADER_MISSING`, and answer 401 with `NOT_SIGNED_IN` when nobody is signed in. Errors are `{ "error": { "code": "..." } }`, and every answer has `Cache-Control: no-store`.
 
-- `POST /api/filegrove`: ask core for a token with `POST /v1/users/:userId/tokens` and the `name` of the user. Answer `{ apiUrl, userId, token, canSearchUsers }`, where `apiUrl` is the address of core for browsers, without `/v1`. If core refuses with `USER_SUSPENDED`, answer 403 with that code. For any other failure, answer 502 with `TOKEN_FAILED`.
-- `GET /api/filegrove/users?query=`: only if `canSearchUsers` is true. Find up to 100 people whom this user may share with, save them with `PUT /v1/users`, and answer `{ users: [{ id, name, details? }] }`.
+- `POST /api/filegrove`: ask core for a token with `POST /v1/users/:userId/tokens` and the `name` of the user. Answer `{ apiUrl, userId, token, canSearchUsers }`, where `apiUrl` is the address of core for browsers, without `/v1`. `userId` is a string. A user without an id must fail, never become a text such as `None`. If core refuses with `USER_SUSPENDED`, answer 403 with that code. For any other failure, answer 502 with `TOKEN_FAILED`.
+- `GET /api/filegrove/users?query=`: only if `canSearchUsers` is true. Find up to 100 people whom this user may share with, save them with `PUT /v1/users`, and answer `{ userId, users: [{ id, name, details? }] }`. `userId` is the signed-in user, so the browser notices when someone else has signed in.
 
 ## API reference
 

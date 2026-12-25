@@ -18,18 +18,15 @@ One route in your backend:
 
 ```ts
 import { FilegroveClient } from '@filegrove/sdk/server';
+import type { Request } from 'express';
 
 const filegrove = new FilegroveClient();
 
 app.use(
   '/api/filegrove',
   filegrove.nodeHandler({
-    // Who is signed in, from your own session.
-    getUser: async (request) => {
-      const user = await findSignedInUser(request);
-
-      return user && { id: String(user.id), name: user.name };
-    },
+    // Who is signed in, from your own session: { id, name }, or null.
+    getUser: (request: Request) => findSignedInUser(request),
   }),
 );
 ```

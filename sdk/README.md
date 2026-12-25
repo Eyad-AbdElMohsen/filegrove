@@ -47,10 +47,11 @@ FILEGROVE_API_KEY=local-only-api-key-never-use-in-production
 
 Node.js does not read `.env` by itself. If your app does not either, start it with `node --env-file=.env`.
 
-**3. Add one route to your backend.** `getUser` tells Filegrove who is signed in to your app. Return `null` when nobody is.
+**3. Add one route to your backend.** `getUser` tells Filegrove who is signed in to your app. Return your user as it is, with an `id` and a `name`, or `null` when nobody is signed in. `findSignedInUser` stands for your own code.
 
 ```ts
 import { FilegroveClient } from '@filegrove/sdk/server';
+import type { Request } from 'express';
 
 const filegrove = new FilegroveClient();
 
@@ -59,11 +60,7 @@ app.use(
   '/api/filegrove',
   filegrove.nodeHandler({
     // Use your own session here, never the body or the address of the request.
-    getUser: async (request) => {
-      const user = await findSignedInUser(request);
-
-      return user && { id: String(user.id), name: user.name };
-    },
+    getUser: (request: Request) => findSignedInUser(request),
   }),
 );
 ```
@@ -116,7 +113,7 @@ filegrove.nodeHandler({
 
     // `details` is optional. It tells people with the same name apart.
     return people.map((person) => ({
-      id: String(person.id),
+      id: person.id,
       name: person.name,
       details: person.email,
     }));
@@ -128,21 +125,20 @@ filegrove.nodeHandler({
 
 ### Other frameworks
 
-**NestJS.** Use a controller, so your guards run first:
+**NestJS,** with Express. Use a controller, so your guards run first:
 
 ```ts
 import { All, Controller, Next, Req, Res, UseGuards } from '@nestjs/common';
 import { FilegroveClient } from '@filegrove/sdk/server';
-import type { NextFunction, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
+
+// Your guard has put the user on the request.
+type SignedInRequest = Request & { user: { id: number; name: string } };
 
 const filegrove = new FilegroveClient();
 
 const handler = filegrove.nodeHandler({
-  // Your guard has put the user on the request.
-  getUser: ({ user }: SignedInRequest) => ({
-    id: String(user.id),
-    name: user.name,
-  }),
+  getUser: ({ user }: SignedInRequest) => user,
 });
 
 @Controller('api/filegrove')
@@ -153,13 +149,13 @@ export class FilegroveController {
     @Req() request: SignedInRequest,
     @Res() response: Response,
     @Next() next: NextFunction,
-  ): Promise<void> {
-    return handler(request, response, next);
+  ): void {
+    handler(request, response, next);
   }
 }
 ```
 
-With `app.setGlobalPrefix('api')`, write `@Controller('filegrove')`. When nobody is signed in, the guard must throw `UnauthorizedException`. If it returns `false`, Nest answers 403, and the drive does not say that the user is signed out.
+The address must be `/api/filegrove`. If your app has `app.setGlobalPrefix('api')`, write `@Controller('filegrove')`. When nobody is signed in, the guard must throw `UnauthorizedException`. If it returns `false`, Nest answers 403, and the drive does not say that the user is signed out.
 
 If your variables come from `ConfigModule`, create the client in a provider with `new FilegroveClient({ url, apiKey })`, because they are not there yet when this file loads.
 
@@ -172,9 +168,18 @@ const handler = filegrove.handler({ getUser });
 export { handler as GET, handler as POST };
 ```
 
-In Next.js, the file with `<Filegrove />` starts with `'use client'`. It also runs on port 3000, so in step 1 set `ALLOWED_ORIGINS=http://localhost:3000` and `API_PORT=3010`, and in step 2 `FILEGROVE_URL=http://localhost:3010`.
+In Next.js, the file with `<Filegrove />` starts with `'use client'`. It also runs on port 3000, so give Filegrove another one:
 
-**Another language.** Write [the route](../docs/connect-route.md) yourself. It is about 30 lines.
+```bash
+# core/.env, before step 1
+API_PORT=3010
+ALLOWED_ORIGINS=http://localhost:3000
+
+# .env.local of your app
+FILEGROVE_URL=http://localhost:3010
+```
+
+**Another language.** Write [the route](../docs/connect-route.md) yourself. That page has a complete example.
 
 **A frontend without React.** Use [`mountFilegrove`](../ui/README.md) in any page.
 
@@ -183,9 +188,9 @@ In Next.js, the file with `<Filegrove />` starts with `'use client'`. It also ru
 `asUser` gives you the files of one user. Filegrove checks what this user may do, just as in the browser.
 
 ```ts
-// With the name, Filegrove creates the user if they are new. If you know that
-// they exist, `asUser(user.id)` is enough.
-const drive = filegrove.asUser({ id: user.id, name: user.name });
+// Your user, with an `id` and a `name`. Filegrove creates them if they are new.
+// If you know that they exist, `asUser(user.id)` is enough.
+const drive = filegrove.asUser(user);
 
 const folder = await drive.folders.create({ name: 'Website' });
 
@@ -226,7 +231,9 @@ const files = await drive.nodes.getMany(fileIds);
 
 ## Manage your users
 
-`id` is always the id that the user has in **your** app, as a string. Filegrove shows no other one. It must never change, and never go to someone else later, because the files belong to it.
+`id` is always the id that the user has in **your** app. It must never change, and never go to someone else later, because the files belong to it. Pass a number or a string. A missing or empty id fails with a clear error.
+
+What comes back from Filegrove is always a string, such as `'42'` for `42`. Remember this when you compare the two.
 
 ```ts
 await filegrove.users.save({ id, name }); // Creates or renames. Also takes a list
@@ -314,7 +321,15 @@ try {
 In your backend, turn it into an answer of your own. `code` and `status` come from Filegrove, and `status` is `null` when it did not answer:
 
 ```ts
-app.use((error, request, response, next) => {
+import { FilegroveError } from '@filegrove/sdk/server';
+import type { ErrorRequestHandler } from 'express';
+
+const answerFilegroveError: ErrorRequestHandler = (
+  error,
+  request,
+  response,
+  next,
+) => {
   if (error instanceof FilegroveError) {
     const status =
       error.status === null || error.status === 401 ? 502 : error.status;
@@ -322,7 +337,10 @@ app.use((error, request, response, next) => {
   } else {
     next(error);
   }
-});
+};
+
+// After your routes.
+app.use(answerFilegroveError);
 ```
 
 `find` returns `null` where `get` throws. Requests that are safe to repeat are tried up to three times.
