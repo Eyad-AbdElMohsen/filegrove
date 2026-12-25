@@ -16,10 +16,12 @@ docker compose up --build --wait api
 
 When the command ends, Filegrove is running. To see for yourself, open http://localhost:3000/v1/health.
 
+If it stops with `ports are not available` or `port is already allocated`, open this:
+
 <details>
 <summary>A port is taken, or your frontend is not at http://localhost:5173</summary>
 
-Filegrove uses the ports 3000, 5432 and 8333. If one is taken, choose another one in the file `core/.env`. You need only the lines for the ports that are taken:
+Filegrove uses the ports 3000, 5432 and 8333. If one is taken, create the file `core/.env` and choose another one there. You need only the lines for the ports that are taken:
 
 ```bash
 API_PORT=3010
@@ -47,7 +49,7 @@ npm run build
 npm pack --silent
 ```
 
-Then install the SDK. Do this in the folder of **your backend**. The examples expect this repository beside it, in a folder called `filegrove`, so change the path if yours is elsewhere:
+Then install the SDK. Do this in the folder of **your backend**. The examples expect this repository beside it, in a folder called `filegrove`, so change the path if yours is elsewhere. From a folder such as `my-app/backend`, it starts with `../../filegrove`:
 
 ```bash
 npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz
@@ -95,11 +97,11 @@ To check the route, start your backend and call it without signing in, with the 
 curl -X POST -H 'X-Filegrove: 1' http://localhost:4000/api/filegrove
 ```
 
-The answer `{"error":{"code":"NOT_SIGNED_IN"}}` is right: the route is there, and nobody is signed in.
+In Windows PowerShell, write `curl.exe` instead of `curl`. The answer `{"error":{"code":"NOT_SIGNED_IN"}}` is right: the route is there, and nobody is signed in.
 
 ## 4. Add one component to your frontend
 
-In the folder of **your frontend**:
+In the folder of **your frontend**, with the same path as in step 2:
 
 ```bash
 npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz ../filegrove/ui/filegrove-react-0.0.0.tgz
@@ -112,12 +114,15 @@ import '@filegrove/react/styles.css';
 // Show the page only while someone is signed in, with their id.
 export function FilesPage({ userId }: { userId: string | number }) {
   return (
+    // The drive fills this height. Choose one that fits your page.
     <div style={{ height: '100vh' }}>
       <Filegrove key={userId} />
     </div>
   );
 }
 ```
+
+Then show it where your app knows the user, such as `{user && <FilesPage userId={user.id} />}`.
 
 The component calls `/api/filegrove` at the address of your page. If your backend has another port, let Vite forward these calls, unless it does already:
 
@@ -136,7 +141,7 @@ export default defineConfig({
 
 ## See it work
 
-Sign in to your app and open the page. Upload a file, reload, and download it. If you can do all three, you are done.
+Sign in to your app and open the page. Upload a file, reload, and download it. Then sign in as someone else: they must not see your files. If all of this works, you are done.
 
 You do not have to register anyone. Filegrove creates each user when they first open the page.
 
