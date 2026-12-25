@@ -4,6 +4,10 @@
   border-radius: var(--_radius);
   box-shadow: var(--_shadow);
   box-sizing: border-box;
+
+  /* Without a width, it follows the room beside it and moves again and again. */
+  inline-size: max-content;
+  max-inline-size: 100%;
   min-inline-size: 11rem;
   overflow: auto;
 }

@@ -99,6 +99,22 @@ test('works as one script in an app without React', async ({ page }) => {
   await expect(page.locator('#files')).toBeEmpty();
 });
 
+test('opens the actions of a file without an error on the page', async ({
+  page,
+}) => {
+  // Development servers cover the page when a menu keeps changing its size.
+  await page.addInitScript(() => {
+    window.addEventListener('error', ({ message }) => {
+      document.documentElement.dataset.error = message;
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Actions for mona.pdf' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
+
+  await expect(page.locator('html')).not.toHaveAttribute('data-error');
+});
+
 test('leaves without a trace', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', ({ message }) => errors.push(message));
