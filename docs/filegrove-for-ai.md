@@ -1,6 +1,6 @@
 # Filegrove for AI assistants
 
-Give this file to an AI assistant, together with a request such as "add a files page to my app". It says how to work, and has the reference of the REST API. The steps themselves are in [the README of the SDK](../sdk/README.md).
+Give this file to an AI assistant, together with a request such as "add a files page to my app". It is enough alone: it has the steps, the rules and the reference of the REST API. The READMEs say more about each part.
 
 Filegrove is a self-hosted file drive: folders, uploads, sharing, links, search and trash.
 
@@ -12,18 +12,18 @@ Filegrove is a self-hosted file drive: folders, uploads, sharing, links, search 
 | `@filegrove/react`      | The whole drive as a component, also for pages without React                 | [ui](../ui/README.md)               |
 | The connect route       | What a backend in another language answers to the browser                    | [connect-route](./connect-route.md) |
 
-If you have only this file, ask the developer where the repository `filegrove` is. Nothing is published yet, so you need it on this computer in any case: there is no Docker image to pull and no npm package to install.
+Nothing is published yet: there is no Docker image to pull and no npm package to install. The developer needs the repository `filegrove` on their computer, so ask where it is.
 
 ## Instructions for the assistant
 
 1. Look at the app first: its backend framework, how it finds the signed-in user, its frontend framework and its ports. Ask only for what the code does not tell.
-2. Read [the README of the SDK](../sdk/README.md) and follow its four steps in order. Do the check at the end before you add more.
-3. Do not guess names. The types of the SDK have every method and error code, and this file has every route.
+2. Follow [the four steps](#add-a-files-page) in order. Do the check at the end before you add more.
+3. Do not guess names. The types of the SDK have every method and error code, and this file has every route. If you cannot read the types, ask for the README of that part.
 4. Keep these rules. Breaking one is a security hole:
    - The API key stays on the backend. It never reaches a browser, a mobile app, a public environment variable (`NEXT_PUBLIC_*`, `VITE_*`) or a log.
    - `getUser` reads your session, never the body, query or path that the browser sends. A user whom the app has blocked counts as not signed in.
    - Tokens and signed URLs stay in memory. Do not store or log them.
-   - Call `close()` on a `DriveClient` in the browser when its user signs out. The component does this itself.
+   - Nobody may act with the token of the last user, which works for up to 15 minutes. Show `<Filegrove />` and `<FilegroveProvider>` only while someone is signed in, with `key={user.id}`. On sign-out, call `unmount()` after `mountFilegrove`, and `close()` on a `DriveClient` that you made in the browser.
    - Check a file id that comes from a browser with `files.find(id, { inside })` before you keep it.
 5. Do not build again what Filegrove already does: permissions, quotas, name conflicts, trash and links.
 6. Do not send file bytes through the backend of the app. Browsers send them straight to storage.
@@ -35,7 +35,9 @@ If you have only this file, ask the developer where the repository `filegrove` i
 | Its own design                                | Steps 1 to 3, then `DriveClient`, or `useDrive` in React       |
 | Only a backend that stores files of users     | Steps 1 and 2, then `filegrove.asUser(user)`                   |
 | A backend in another language than JavaScript | Step 1, the connect route, and the reference below             |
-| A mobile app, or a client in another language | Step 1, a token from the backend, and the reference below      |
+| A mobile app, or a client in another language | Steps 1 to 3, then the reference below                         |
+
+A mobile app gets its token from the same route as the browser: `POST /api/filegrove` with its own sign-in and the header `X-Filegrove: 1`.
 
 ## How it fits together
 
@@ -51,6 +53,108 @@ browser ── own session ──> app backend ── API key ──> core
 - A user token lasts 15 minutes. The SDK gets a new one through the backend when it ends.
 - An item is called a node. Its `type` is `folder` or `file`. Keep its `id` in the database of the app, never its name or address: people rename and move it.
 - Core sends no emails, notifications or webhooks, and has no sign-in page. The app does that.
+
+## Add a files page
+
+The examples use Express, and React with Vite. Do the same in the frameworks of the app.
+
+**1. Run Filegrove.** It needs Docker. In the folder `core` of the repository:
+
+```bash
+docker compose up --build --wait api
+```
+
+It accepts browsers from `http://localhost:5173` only. If the frontend has another address, or a port is taken, create `core/.env` first:
+
+```bash
+ALLOWED_ORIGINS=http://localhost:4200
+# Only if something else uses 3000, 5432 or 8333:
+API_PORT=3010
+DATABASE_PORT=5433
+STORAGE_PORT=8334
+```
+
+**2. Install the packages.** Building them needs Node.js 24. Run `npm ci`, `npm run build` and `npm pack` in the folder `sdk`, and then in `ui`. Then install the `.tgz` files by their path: the one of `sdk` in the backend, and both in the frontend. Add this to the environment of the backend:
+
+```bash
+# The port is API_PORT, if you set it.
+FILEGROVE_URL=http://localhost:3000
+FILEGROVE_API_KEY=local-only-api-key-never-use-in-production
+```
+
+Node.js does not read `.env` by itself. If the app does not either, start it with `node --env-file=.env`.
+
+**3. Add one route to the backend,** after the middleware that reads the session:
+
+```ts
+import { FilegroveClient } from '@filegrove/sdk/server';
+
+const filegrove = new FilegroveClient();
+
+app.use(
+  '/api/filegrove',
+  filegrove.nodeHandler({
+    getUser: async (request) => {
+      const user = await findSignedInUser(request); // From the app's own session.
+
+      return user && { id: String(user.id), name: user.name };
+    },
+    // Optional: lets people find each other by name. Return only those whom
+    // this user may find, as { id, name, details? }.
+    searchUsers: (query, user) => findColleagues(user.id, query),
+  }),
+);
+```
+
+- **NestJS:** call the handler with `(request, response, next)` in a controller with `@All(['', 'users'])`, at `/api/filegrove`. A guard that refuses must throw `UnauthorizedException`.
+- **Next.js, Hono and others with a web `Request`:** use `filegrove.handler({ getUser })` for `GET` and `POST`. In Next.js, the file is `app/api/filegrove/[[...path]]/route.ts`.
+- **Another language:** write [the connect route](#the-connect-route) yourself.
+
+**4. Add one component to the frontend,** on a page for signed-in users:
+
+```tsx
+import { Filegrove } from '@filegrove/react';
+import '@filegrove/react/styles.css';
+
+export function FilesPage({ user }) {
+  return (
+    <div style={{ height: '100vh' }}>
+      <Filegrove key={user.id} />
+    </div>
+  );
+}
+```
+
+It calls `/api/filegrove` at the address of the page. If the backend has another port, forward `/api` to it, in Vite with `server: { proxy: { '/api': 'http://localhost:4000' } }`.
+
+Without React 19, import `mountFilegrove` from `@filegrove/react/mount`, and the same styles. `const drive = mountFilegrove(element)` shows the drive, and `drive.unmount()` takes it away. Call that when the user signs out.
+
+**Check:** sign in, open the page, upload a file, reload, and download it. Then sign in as someone else without a reload, and see that the files of the first user are gone.
+
+### Work with files in code
+
+```ts
+// Backend, with the rights of this user:
+const drive = filegrove.asUser({ id: String(user.id), name: user.name });
+const folder = await drive.folders.create({ name: 'Invoices' });
+const file = await drive.files.upload(buffer, {
+  name: 'invoice.pdf',
+  mimeType: 'application/pdf', // Without it, browsers cannot preview the file.
+  parentId: folder.id,
+});
+const { url } = await drive.files.getUrl(file.id);
+```
+
+In the browser, `new DriveClient()` from `@filegrove/sdk` has the same methods, and `useDrive()` returns one inside `<FilegroveProvider key={user.id}>`. Every failure is a `FilegroveError` with a `code`, from [Errors](#errors) or from the SDK itself. Its `message` is for logs: show people a text of the app for each `code`.
+
+Bytes go straight to storage, also from a backend. So a backend that uploads must reach the address of storage that browsers use. Inside Docker, `localhost` is the container itself, so run the backend outside Docker while you develop.
+
+### The connect route
+
+For a backend without the SDK. Both parts take the user from the session of the app, refuse a request without the header `X-Filegrove` with 403 and `HEADER_MISSING`, and answer 401 with `NOT_SIGNED_IN` when nobody is signed in. Errors are `{ "error": { "code": "..." } }`, and every answer has `Cache-Control: no-store`.
+
+- `POST /api/filegrove`: ask core for a token with `POST /v1/users/:userId/tokens` and the `name` of the user. Answer `{ apiUrl, userId, token, canSearchUsers }`, where `apiUrl` is the address of core for browsers, without `/v1`. If core refuses with `USER_SUSPENDED`, answer 403 with that code. For any other failure, answer 502 with `TOKEN_FAILED`.
+- `GET /api/filegrove/users?query=`: only if `canSearchUsers` is true. Find up to 100 people whom this user may share with, save them with `PUT /v1/users`, and answer `{ users: [{ id, name, details? }] }`.
 
 ## API reference
 
@@ -331,14 +435,16 @@ On Amazon S3, core needs `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`, `s3:
 
 ## When something fails
 
-| What happens                            | Cause                                                                  |
-| --------------------------------------- | ---------------------------------------------------------------------- |
-| CORS error on a call to core            | The origin of the app is not in `ALLOWED_ORIGINS`. The port counts too |
-| CORS error on a `PUT` to storage        | The bucket does not allow the origin of the app                        |
-| Storage answers 403 to a part           | The URL expired, the size differs, or the host in the URL was changed  |
-| `USER_NOT_FOUND` when creating a token  | The user was never saved. Send their `name` with the request           |
-| `USER_NOT_FOUND` when sharing           | The other person was never saved in core                               |
-| `401` on every call                     | `Bearer ` is missing, or the API key was sent instead of a user token  |
-| The drive is not visible                | Its parent has no height, or `styles.css` is not imported              |
-| Browser cannot reach a signed URL       | `STORAGE_PUBLIC_ENDPOINT` is not an address that the browser can open  |
-| `npm install @filegrove/react` says 404 | Not published yet. Build it as [the README](../sdk/README.md) says     |
+| What happens                                                | Cause                                                                  |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------- |
+| CORS error on a call to core                                | The origin of the app is not in `ALLOWED_ORIGINS`. The port counts too |
+| CORS error on a `PUT` to storage                            | The bucket does not allow the origin of the app                        |
+| Storage answers 403 to a part                               | The URL expired, the size differs, or the host in the URL was changed  |
+| `USER_NOT_FOUND` when creating a token                      | The user was never saved. Send their `name` with the request           |
+| `USER_NOT_FOUND` when sharing                               | The other person was never saved in core                               |
+| `401` on every call                                         | `Bearer ` is missing, or the API key was sent instead of a user token  |
+| Files stay from the last user                               | The drive was not taken off the page at sign-out, or has no `key`      |
+| `STORAGE_FAILED` or `NETWORK_FAILED` when a backend uploads | It cannot reach the address of storage that browsers use               |
+| The drive is not visible                                    | Its parent has no height, or `styles.css` is not imported              |
+| Browser cannot reach a signed URL                           | `STORAGE_PUBLIC_ENDPOINT` is not an address that the browser can open  |
+| `npm install @filegrove/react` says 404                     | Not published yet. Build it as step 2 says                             |

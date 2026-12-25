@@ -13,7 +13,7 @@ If you want a complete files page, you need the first one and [`@filegrove/react
 
 This takes four steps. The examples use Express, and React with Vite. For others, see [Other frameworks](#other-frameworks).
 
-> The packages are not published yet. Until then, clone this repository, and run `npm ci`, `npm run build` and `npm pack` in the folder `sdk` and then in `ui`. Each makes a `.tgz` file. Install these files where the steps say `@filegrove/sdk` and `@filegrove/react`, such as `npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz`.
+> The packages are not published yet. Until then, clone this repository, and run `npm ci`, `npm run build` and `npm pack` in the folder `sdk` and then in `ui`. This needs Node.js 24. Each makes a `.tgz` file. Install these files where the steps say `@filegrove/sdk` and `@filegrove/react`, such as `npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz`.
 
 **1. Run Filegrove.** You need Docker. In the folder [`core`](../core) of this repository:
 
@@ -40,6 +40,7 @@ npm install @filegrove/sdk
 Then add these to the environment of your backend, such as its `.env` file. This key is only for your computer. It must never reach a browser.
 
 ```bash
+# The port is API_PORT, if you set it in step 1.
 FILEGROVE_URL=http://localhost:3000
 FILEGROVE_API_KEY=local-only-api-key-never-use-in-production
 ```
@@ -90,11 +91,16 @@ The component calls `/api/filegrove` at the address of your page. If your backen
 
 ```ts
 // vite.config.ts, with the port of your backend
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
 export default defineConfig({
   plugins: [react()],
   server: { proxy: { '/api': 'http://localhost:4000' } },
 });
 ```
+
+If people can sign out, or switch accounts, without a reload, show `<Filegrove key={user.id} />` only while someone is signed in. The component cannot see a switch while the page stays open, so without this the next person would see and change the files of the last one, for up to 15 minutes.
 
 **Check it.** Sign in to your app, open the page, upload a file, reload, and download it. Filegrove creates a user when they first open the page, so there is nothing to copy or synchronize. If something fails, see [what to do](../ui/README.md#if-something-does-not-work).
 
@@ -133,10 +139,13 @@ const filegrove = new FilegroveClient();
 
 const handler = filegrove.nodeHandler({
   // Your guard has put the user on the request.
-  getUser: ({ user }: SignedInRequest) => user,
+  getUser: ({ user }: SignedInRequest) => ({
+    id: String(user.id),
+    name: user.name,
+  }),
 });
 
-@Controller('filegrove')
+@Controller('api/filegrove')
 @UseGuards(SessionGuard)
 export class FilegroveController {
   @All(['', 'users'])
@@ -150,6 +159,8 @@ export class FilegroveController {
 }
 ```
 
+With `app.setGlobalPrefix('api')`, write `@Controller('filegrove')`. When nobody is signed in, the guard must throw `UnauthorizedException`. If it returns `false`, Nest answers 403, and the drive does not say that the user is signed out.
+
 If your variables come from `ConfigModule`, create the client in a provider with `new FilegroveClient({ url, apiKey })`, because they are not there yet when this file loads.
 
 **Next.js, Hono, SvelteKit, Remix, Bun.** `handler` takes a web `Request` and returns a `Response`:
@@ -161,7 +172,7 @@ const handler = filegrove.handler({ getUser });
 export { handler as GET, handler as POST };
 ```
 
-In Next.js, the file with `<Filegrove />` starts with `'use client'`. It also runs on port 3000, so give Filegrove another `API_PORT`.
+In Next.js, the file with `<Filegrove />` starts with `'use client'`. It also runs on port 3000, so in step 1 set `ALLOWED_ORIGINS=http://localhost:3000` and `API_PORT=3010`, and in step 2 `FILEGROVE_URL=http://localhost:3010`.
 
 **Another language.** Write [the route](../docs/connect-route.md) yourself. It is about 30 lines.
 
@@ -186,12 +197,16 @@ await drive.nodes.unshare(folder.id, { userId: member.id });
 // From the disk, with `openAsBlob` of `node:fs`. A Buffer works too.
 const file = await drive.files.upload(await openAsBlob('invoice.pdf'), {
   name: 'invoice.pdf',
+  // Without it, browsers cannot preview the file.
+  mimeType: 'application/pdf',
   parentId: folder.id,
 });
 const { url } = await drive.files.getUrl(file.id);
 ```
 
 Call `asUser` as often as you like. It keeps the token, and there is nothing to close.
+
+Bytes go straight to your storage, so your backend must reach the address of storage that browsers use. Inside Docker, `localhost` is the container itself, so run your backend outside Docker while you develop.
 
 A **node** is a file or a folder. Keep `node.id` in your database. It never changes, also when the node is renamed, moved or gets new content.
 
@@ -250,7 +265,7 @@ const file = await drive.files.upload(input.files[0], {
 drive.close();
 ```
 
-Always call `close()` when the user signs out. It stops what still runs and forgets the token.
+Always call `close()` when the user signs out. It stops what still runs and forgets the token, which works for up to 15 minutes.
 
 Bytes go straight from the browser to your storage, never through your backend.
 
@@ -280,7 +295,7 @@ for await (const node of drive.nodes.iterate({ section: 'sharedWithMe' })) {
 
 ## Errors
 
-Every failure is a `FilegroveError`. Act on its `code`, which your editor completes.
+Every failure is a `FilegroveError`. Act on its `code`, which your editor completes. Its `message`, such as `QUOTA_EXCEEDED: …`, is for your logs. Never show it to people: write a text of your own for each `code` that they can meet.
 
 ```ts
 import { FilegroveError } from '@filegrove/sdk';

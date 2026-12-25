@@ -36,7 +36,7 @@ The token lasts 15 minutes. The browser calls the route again when it needs a ne
 
 ## `GET /api/filegrove/users?query=sara`
 
-Only needed when `canSearchUsers` is true. Find people whom this user may share with, save them with `PUT /v1/users` and the body `{ "users": [{ "id": "7", "name": "Sara" }] }`, and answer:
+Only needed when `canSearchUsers` is true. Find up to 100 people whom this user may share with, each only once. Save them with `PUT /v1/users` and the body `{ "users": [{ "id": "7", "name": "Sara" }] }`, and answer:
 
 ```json
 { "users": [{ "id": "7", "name": "Sara", "details": "sara@example.com" }] }
@@ -113,14 +113,20 @@ def search_users():
     if user is None:
         return refuse(401, "NOT_SIGNED_IN")
 
-    people = find_colleagues(user, request.args.get("query", ""))[:100]
+    found = find_colleagues(user, request.args.get("query", ""))
+    # Filegrove refuses a list that names someone twice.
+    people = list({p.id: p for p in found}.values())[:100]
     if people:
-        requests.put(
-            f"{FILEGROVE_URL}/v1/users",
-            headers=KEY,
-            json={"users": [{"id": str(p.id), "name": p.name} for p in people]},
-            timeout=30,
-        ).raise_for_status()
+        try:
+            requests.put(
+                f"{FILEGROVE_URL}/v1/users",
+                headers=KEY,
+                json={"users": [{"id": str(p.id), "name": p.name} for p in people]},
+                timeout=30,
+            ).raise_for_status()
+        except requests.RequestException:
+            app.logger.exception("Filegrove did not save the people")
+            return refuse(502, "TOKEN_FAILED")
 
     return jsonify(
         users=[{"id": str(p.id), "name": p.name, "details": p.email} for p in people]

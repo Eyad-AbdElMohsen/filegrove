@@ -27,7 +27,7 @@ export function FilesPage() {
 
 That is all. The component asks your route who is signed in, and Filegrove creates the user on their first visit. The drive fills its parent, so give that a height.
 
-If people can switch accounts in your app without a reload, add `key={user.id}`. Then nothing of the last user stays on screen.
+If people can sign out or switch accounts without a reload, show it only while someone is signed in, and add `key={user.id}`. The component asks who is signed in when it appears and when people come back to the page, but it cannot see a switch while the page stays open. Without the key, the next person would see and change the files of the last one, for up to 15 minutes.
 
 ### If the frontend and the backend have different addresses
 
@@ -112,14 +112,15 @@ Both work with `URLSearchParams`, so every router can use them. `setLocation` re
 
 ## Use the files in your own components
 
-Put `FilegroveProvider` around your app. Then `useDrive` gives you the client of the signed-in user anywhere inside, with [everything the SDK can do](../sdk/README.md). Files and folders that it adds, changes or deletes also show in an open `<Filegrove />`.
+Put `FilegroveProvider` around the part of your app for signed-in users. Then `useDrive` gives you the client of the signed-in user anywhere inside, with [everything the SDK can do](../sdk/README.md). Files and folders that it adds, changes or deletes also show in an open `<Filegrove />`.
 
 ```tsx
 import { FilegroveProvider, useDrive } from '@filegrove/react';
 
-export function App() {
+/** `user` is who is signed in to your app. */
+export function SignedInApp({ user }) {
   return (
-    <FilegroveProvider>
+    <FilegroveProvider key={user.id}>
       <InvoicePage />
     </FilegroveProvider>
   );
@@ -142,7 +143,9 @@ function AttachButton({ onAttach }) {
 
 The provider takes `endpoint`, `headers` and `credentials`, and each `<Filegrove />` inside uses its connection.
 
-If people can switch accounts without a reload, the provider needs `key={user.id}` too.
+Keep the `key`, and take the provider off the page when the user signs out. `useDrive` alone does not notice that someone else signed in until its token ends, so the next person would act as the last one.
+
+Failures are a `FilegroveError`. Its `message` is for your logs. Show people a text of your own for its `code`, as in [the README of the SDK](../sdk/README.md#errors).
 
 ## Show links on your own page
 
@@ -178,7 +181,7 @@ Keep scripts of others, such as analytics, away from this page: they could read 
 </script>
 ```
 
-The second argument takes the settings above. `drive.update(settings)` replaces all of them, and `drive.unmount()` takes the drive away. `mountFilegroveShared` does the same for your own page for links.
+The second argument takes the settings above. `drive.update(settings)` replaces all of them, and `drive.unmount()` takes the drive away. Always call `unmount()` when the user signs out, and mount it again for the next one. `mountFilegroveShared` does the same for your own page for links.
 
 ## Good to know
 

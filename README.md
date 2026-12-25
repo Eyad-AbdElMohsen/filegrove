@@ -24,7 +24,12 @@ const filegrove = new FilegroveClient();
 app.use(
   '/api/filegrove',
   filegrove.nodeHandler({
-    getUser: (request) => request.user, // { id, name } from your own session
+    // Who is signed in, from your own session.
+    getUser: async (request) => {
+      const user = await findSignedInUser(request);
+
+      return user && { id: String(user.id), name: user.name };
+    },
   }),
 );
 ```
