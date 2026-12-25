@@ -31,7 +31,15 @@ type BodyOf<Route> = Route extends {
   requestBody: { content: { 'application/json': infer Body } };
 }
   ? { body: Body }
-  : { body?: undefined };
+  : Route extends { requestBody?: infer Optional }
+    ? [NonNullable<Optional>] extends [never]
+      ? { body?: undefined }
+      : NonNullable<Optional> extends {
+            content: { 'application/json': infer Body };
+          }
+        ? { body?: Body }
+        : never
+    : { body?: undefined };
 
 export interface SendOptions {
   signal?: AbortSignal;

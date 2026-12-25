@@ -226,7 +226,7 @@ export class NodesService {
     });
   }
 
-  /** Marks it for this user only. */
+  /** Marks it for this user only, so `onChange` is not called. */
   async star(nodeId: string, { signal }: CallOptions = {}): Promise<void> {
     await this.context.api.request('put', '/v1/nodes/{nodeId}/star', {
       path: { nodeId },

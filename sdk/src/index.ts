@@ -1,5 +1,6 @@
 export { FilegroveError } from './api/errors/filegrove.error.js';
 export { DriveClient } from './drive/services/drive-client.service.js';
+export { VisitorClient } from './visitor/services/visitor-client.service.js';
 export type { FailureCode } from './api/types/failure-code.type.js';
 export type * from './api/types/model.type.js';
 export type * from './api/types/page.type.js';
@@ -12,4 +13,5 @@ export type * from './drive/types/new-folder.type.js';
 export type * from './drive/types/node-options.type.js';
 export type * from './drive/types/storage-options.type.js';
 export type * from './uploads/types/upload.type.js';
+export type * from './visitor/types/visitor.type.js';
 export type { Upload } from './uploads/services/upload.service.js';

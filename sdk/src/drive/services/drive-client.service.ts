@@ -12,6 +12,7 @@ import { NodesService } from './nodes.service.js';
 import { SessionRoute } from './session-route.service.js';
 import { SessionService } from './session.service.js';
 import { StorageService } from './storage.service.js';
+import { UploadsService } from './uploads.service.js';
 
 /** The drive of one user. */
 export class DriveClient {
@@ -20,6 +21,8 @@ export class DriveClient {
   readonly nodes: NodesService;
 
   readonly files: FilesService;
+
+  readonly uploads: UploadsService;
 
   readonly links: LinksService;
 
@@ -50,6 +53,7 @@ export class DriveClient {
     this.folders = new FoldersService(context);
     this.nodes = new NodesService(context);
     this.files = new FilesService(context, this.nodes);
+    this.uploads = new UploadsService(context);
     this.links = new LinksService(context);
     this.invitations = new InvitationsService(context);
     this.storage = new StorageService(context);
@@ -80,7 +84,7 @@ export class DriveClient {
 
   /**
    * Calls a route that this client has no method for, such as
-   * `fetch('/v1/uploads')`, with the token of the user. Fails with a
+   * `fetch('/v1/me')`, with the token of the user. Fails with a
    * `FilegroveError` when Filegrove refuses it.
    */
   async fetch(input: Request | string, init?: RequestInit): Promise<Response> {

@@ -16,6 +16,8 @@ export type ShareLink = Schemas['ShareLinkResponseDto'];
 export type NewShareLink = Schemas['CreateShareLinkDto'];
 export type ShareLinkChanges = Schemas['UpdateShareLinkDto'];
 export type Invitation = Schemas['InvitationResponseDto'];
+/** What a visitor without an account sees of a node. */
+export type PublicNode = Schemas['PublicNodeResponseDto'];
 export type StorageUsage = Schemas['StorageUsageResponseDto'];
 export type StoredFile = Schemas['StoredFileResponseDto'];
 export type RemovalPreview = Schemas['RemovalPreviewResponseDto'];
@@ -28,4 +30,6 @@ export type UserChanges = Schemas['UpdateUserDto'];
 export type AuditEvent = Schemas['AuditEventResponseDto'];
 /** An upload that core has started. */
 export type StartedUpload = Schemas['UploadResponseDto'];
+/** An upload that is not complete. */
+export type OpenUpload = Schemas['OpenUploadResponseDto'];
 export type SignedPart = Schemas['SignedPartResponseDto'];

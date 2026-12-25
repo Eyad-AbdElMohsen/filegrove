@@ -4,3 +4,4 @@ coverage/
 *.log
 *.tgz
 *.tsbuildinfo
+test/package/app/package-lock.json

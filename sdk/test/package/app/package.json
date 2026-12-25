@@ -1,0 +1,12 @@
+{
+  "name": "app-with-the-filegrove-sdk",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "express": "^5.2.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6"
+  }
+}
