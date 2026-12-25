@@ -41,6 +41,7 @@ import { useSearchParams } from 'react-router';
 const [parameters, setParameters] = useSearchParams();
 
 <Filegrove
+  key={userId}
   location={parseLocation(parameters)}
   onLocationChange={(location) => {
     setParameters(setLocation(parameters, location));
@@ -58,6 +59,7 @@ While you develop, let Vite forward the calls, as in [step 4](get-started.md#4-a
 
 ```tsx
 <Filegrove
+  key={userId}
   endpoint="https://api.example.com/api/filegrove"
   credentials="include" // Sends the cookies of your app.
 />
@@ -68,7 +70,10 @@ Your backend then has to allow your frontend in its CORS settings, with credenti
 ### Your app signs in with a token instead of cookies
 
 ```tsx
-<Filegrove headers={() => ({ Authorization: `Bearer ${getAccessToken()}` })} />
+<Filegrove
+  key={userId}
+  headers={() => ({ Authorization: `Bearer ${getAccessToken()}` })}
+/>
 ```
 
 With a backend at another address, its CORS settings have to allow the header `Authorization` too.

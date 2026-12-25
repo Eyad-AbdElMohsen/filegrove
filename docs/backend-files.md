@@ -59,8 +59,10 @@ Say an invoice is paid, and you want it in the folder "Paid":
 ```ts
 const paid = await drive.folders.create({ name: 'Paid', parentId: folder.id });
 
-// The second value is the folder to move to. Null is the top of the drive.
-await drive.nodes.move(file.id, paid.id);
+await drive.nodes.move(file.id, { to: paid.id });
+
+// Null is the top of the drive.
+await drive.nodes.move(file.id, { to: null });
 ```
 
 The id stays the same, so your database needs no change. The other actions work in the same way:
