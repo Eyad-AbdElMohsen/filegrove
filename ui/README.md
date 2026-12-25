@@ -92,7 +92,27 @@ async function callFilegrove(url, method, body) {
 
 Change the `key` when another user signs in. That removes everything the last user has seen.
 
-Without `location`, the drive navigates by itself. With it, the drive shows what you pass, so change it in `onLocationChange`. It is an object with a `section`, and sometimes a `folderId` and a `search`. All are strings, so they fit in the address of your page.
+Without `location`, the drive navigates by itself, and always starts in "My files".
+
+### Keep the open folder in the address
+
+Then people can reload, go back, and send each other the address. Two functions translate between the address and the drive, and your router stays in charge. With React Router:
+
+```tsx
+import { Filegrove, parseLocation, setLocation } from '@filegrove/react';
+import { useSearchParams } from 'react-router';
+
+const [parameters, setParameters] = useSearchParams();
+
+<Filegrove
+  location={parseLocation(parameters)}
+  onLocationChange={(location) => {
+    setParameters(setLocation(parameters, location));
+  }}
+/>;
+```
+
+They work with `URLSearchParams`, so every router can use them. `setLocation` returns a copy and keeps the parameters of your app. A location has a `section`, and sometimes a `folderId` and a `search`.
 
 `searchUsers` gets what the user types and a signal that ends the search, and returns people as `{ externalId, name, details }`. `details` is optional and tells people with the same name apart. Return only people whom the user may find, and whom your backend has saved in core with `PUT /v1/users/:id`. Without `searchUsers`, users can change who has access, but cannot add anyone or offer an item to a new owner.
 
