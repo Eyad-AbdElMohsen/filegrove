@@ -11,7 +11,7 @@ core/      the backend: a service with a REST API, released as a Docker image
 sdk/       the client for backends and browsers, released as an npm package
 ui/        the drive as a React component, released as an npm package
 openapi/   the description of core's API, written by core and read by the others
-docs/      the guide for AI assistants, and the route that connects a browser
+docs/      the documentation: a page for each question, and one file for AI assistants
 ```
 
 - Each part has its own `package.json`, lockfile, tests and version, so it can be released alone. Run npm inside its folder. There is no package at the root.
@@ -30,7 +30,8 @@ docs/      the guide for AI assistants, and the route that connects a browser
 - Never push, publish or create a remote repository without the owner's request. Any remote stays private until the owner says otherwise.
 - Everything in the repository is in English: code, comments, commits, docs, scripts, test names and sample data. Only the translations of the UI may use another language. A test that needs another script writes it with escapes, and a comment says why.
 - Update the guides and READMEs in the same change when a rule, command or folder changes.
-- The README of `sdk` is where every developer starts. A change that adds a step to it needs a very good reason.
+- `docs/get-started.md` is where every developer starts. A change that adds a step to it needs a very good reason.
+- Each page in `docs/` answers one question, in plain words and with a real example first. Add what is new to the page that has its question, not to a README. READMEs only say what a part is and where to read more.
 - Update `docs/filegrove-for-ai.md` in the same change when a route, field, error code or setting of core changes, and `docs/connect-route.md` when the route changes. AI assistants and other languages work from them alone, so they must match the code.
 
 ## Readability

@@ -1,10 +1,10 @@
 # Filegrove for AI assistants
 
-Give this file to an AI assistant, together with a request such as "add a files page to my app". It is enough alone: it has the steps, the rules and the reference of the REST API. The READMEs, and the page about [other frameworks](./other-frameworks.md), say more.
+Give this file to an AI assistant, together with a request such as "add a files page to my app". It is enough alone: it has the steps, the rules and the reference of the REST API. [The documentation](./README.md) for people says more.
 
 Filegrove is a self-hosted file drive: folders, uploads, sharing, links, search and trash.
 
-| Part                    | What it is                                                                   | README                              |
+| Part                    | What it is                                                                   | Read more                           |
 | ----------------------- | ---------------------------------------------------------------------------- | ----------------------------------- |
 | core                    | A service with a REST API. Runs in Docker, with PostgreSQL 16 and S3 storage | [core](../core/README.md)           |
 | `@filegrove/sdk/server` | For the backend: the route for the frontend, users, and files                | [sdk](../sdk/README.md)             |
@@ -18,7 +18,7 @@ Nothing is published yet: there is no Docker image to pull and no npm package to
 
 1. Look at the app first: its backend framework, how it finds the signed-in user, its frontend framework and its ports. Ask only for what the code does not tell.
 2. Follow [the four steps](#add-a-files-page) in order. Do the check at the end before you add more.
-3. Do not guess names. The types of the SDK have every method and error code, and this file has every route. If you cannot read the types, ask for the README of that part.
+3. Do not guess names. The types of the SDK have every method and error code, and this file has every route. If you cannot read the types, ask for the page of [the documentation](./README.md) about it.
 4. Keep these rules. Breaking one is a security hole:
    - The API key stays on the backend. It never reaches a browser, a mobile app, a public environment variable (`NEXT_PUBLIC_*`, `VITE_*`) or a log.
    - `getUser` reads your session, never the body, query or path that the browser sends. A user whom the app has blocked counts as not signed in.

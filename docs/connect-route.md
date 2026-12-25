@@ -1,8 +1,14 @@
 # The connect route
 
-The browser asks your backend for a session through one small route. `@filegrove/sdk/server` has it ready. This page is for backends in other languages, which can write it in a few lines.
+Is your backend written in Python, PHP, Go or something else? Then you write one small route yourself. The browser calls it to ask who is signed in. In JavaScript, `@filegrove/sdk/server` has it ready, and you do not need this page.
 
-The default address is `/api/filegrove`. Both parts:
+The rest is in [Get started](get-started.md), with one difference: in step 2, make the packages and set the two variables, but do not install the SDK in your backend.
+
+There is [a complete example](#a-complete-example) in Python at the end.
+
+## The rules
+
+The default address is `/api/filegrove`. The route has two parts: `POST` gives the browser a token, and `GET` under `/users` finds people to share with. Both parts:
 
 - take the user from your own session, never from the body, query or path;
 - refuse a request without the header `X-Filegrove: 1` with 403 and `HEADER_MISSING`. A browser sends this header to another origin only after your CORS rules allow it, so allow only origins that you trust;

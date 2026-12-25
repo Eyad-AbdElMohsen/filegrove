@@ -2,7 +2,7 @@
 
 `@filegrove/sdk` connects an app to core. It has two entries: `DriveClient` in `src/index.ts` for browsers and backends, and `FilegroveClient` in `src/server.ts` for backends only. Read the [guide of the repository](../AGENTS.md) first.
 
-The README is the contract. A developer who has never seen Filegrove must get a working files page from its first four steps alone. Change the README first, then the code.
+The pages in [docs](../docs/README.md) are the contract. A developer who has never seen Filegrove must get a working files page from [Get started](../docs/get-started.md) alone. Change the page first, then the code.
 
 ## Structure
 

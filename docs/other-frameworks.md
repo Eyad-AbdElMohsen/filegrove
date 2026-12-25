@@ -1,6 +1,6 @@
 # Filegrove with other frameworks
 
-Follow the four steps in [the README of the SDK](../sdk/README.md#add-a-files-page). Only step 3, the route in your backend, looks different. For Next.js, all four are here.
+Follow the four steps in [Get started](get-started.md). Only step 3, the route in your backend, looks different, and this page has it. For Next.js, all four steps are here.
 
 ## NestJS
 
@@ -135,7 +135,7 @@ export default async function FilesPage() {
 
 Keep the `key`. When someone else signs in without a reload, it starts a new drive for them.
 
-**Check it.** Sign in, open `/files`, upload a file, reload, and download it. Then see [who can share with whom](../sdk/README.md#who-can-share-with-whom) and [how to work with files from your backend](../sdk/README.md#work-with-files-from-your-backend).
+**Check it.** Sign in, open `/files`, upload a file, reload, and download it. Then see [how to let people find each other](sharing-and-links.md#let-people-find-each-other) and [how to work with files from your backend](backend-files.md).
 
 ## Hono, SvelteKit, Remix, Bun
 
@@ -158,8 +158,8 @@ app.on(['GET', 'POST'], ['/api/filegrove', '/api/filegrove/*'], (context) =>
 
 ## Another language
 
-Write [the route](./connect-route.md) yourself. That page has a complete example.
+Write [the route](connect-route.md) yourself. That page has a complete example, and says what else is different.
 
 ## A frontend without React
 
-Use [`mountFilegrove`](../ui/README.md#without-react) in any page, and call `unmount()` when the user signs out.
+Use [`mountFilegrove`](customize-the-drive.md#without-react) in any page, and call `unmount()` when the user signs out.
