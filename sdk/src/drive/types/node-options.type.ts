@@ -17,6 +17,11 @@ export interface FindOptions extends CallOptions {
   inside?: string;
 }
 
+export interface MoveInput {
+  /** The id of a folder, or null for the top of the drive. */
+  to: string | null;
+}
+
 export interface ShareInput {
   userId: UserId;
   role: Exclude<Role, 'owner'>;

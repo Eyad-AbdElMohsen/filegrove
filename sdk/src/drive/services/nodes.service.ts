@@ -19,6 +19,7 @@ import { splitIntoChunks } from '../../api/utilities/split-into-chunks.utility.j
 import type { DriveContext } from '../types/drive-context.type.js';
 import type {
   FindOptions,
+  MoveInput,
   NodeListOptions,
   ShareInput,
 } from '../types/node-options.type.js';
@@ -128,15 +129,18 @@ export class NodesService {
     return node;
   }
 
-  /** Null moves them to the top of the drive. */
+  /**
+   * Moves them into another folder. A name that is taken there becomes
+   * `name (1)`, so use the names in the answer.
+   */
   async move(
     nodeIds: string[] | string,
-    parentId: string | null,
+    { to }: MoveInput,
     { signal }: CallOptions = {},
   ): Promise<Node[]> {
     const ids = toList(nodeIds);
     const { items } = await this.context.api.request('post', '/v1/nodes/move', {
-      body: { nodeIds: ids, destinationId: parentId },
+      body: { nodeIds: ids, destinationId: to },
       signal,
     });
     this.context.reportChange({ action: 'move', nodeIds: ids });

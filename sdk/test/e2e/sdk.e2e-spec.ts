@@ -165,7 +165,9 @@ describe('The SDK with a real core', () => {
 
     await drive.nodes.rename(first.id, 'Renamed');
     expect((await drive.nodes.search('Renam')).items).toHaveLength(1);
-    await drive.nodes.move([first.id, second.id], null);
+    await drive.nodes.move(second.id, { to: first.id });
+    expect((await drive.nodes.get(second.id)).parentId).toBe(first.id);
+    await drive.nodes.move([first.id, second.id], { to: null });
     expect((await drive.nodes.list()).items).toHaveLength(3);
 
     await drive.nodes.trash(first.id);
