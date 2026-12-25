@@ -1,102 +1,93 @@
-# Filegrove UI
+# Filegrove for React
 
-The file drive of [Filegrove core](https://github.com/Eyad-AbdElMohsen/filegrove) as a React component. Your users get folders, uploads, sharing and search inside your app, in English or Arabic.
+The file drive of [Filegrove](../README.md) as one component. Your users get folders, uploads, sharing, links, search and trash inside your app, in English or Arabic.
 
 > In development. Not published yet.
 
 ## Use it
 
-You need a running core, and React 19.
+Your app needs React 19, and [one route in your backend](../sdk/README.md#add-a-files-page). Then:
 
-Until the package is published, run `npm ci`, `npm run build` and `npm pack` here. Then run `npm install` in your app with the path of the `.tgz` file that this makes.
-
-To let an AI assistant do the work, give it the [integration guide](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/filegrove-for-ai.md). It covers core and this component.
+```bash
+npm install @filegrove/react @filegrove/sdk
+```
 
 ```tsx
 import { Filegrove } from '@filegrove/react';
 import '@filegrove/react/styles.css';
 
-/** `user` is who is signed in to your app. */
-export function FilesPage({ user }) {
+export function FilesPage() {
   return (
-    <Filegrove
-      key={user.id}
-      apiUrl="https://files.example.com"
-      getToken={async () => {
-        const response = await fetch('/api/filegrove-token', {
-          method: 'POST',
-        });
-        const { token } = await response.json();
-        return token;
-      }}
-    />
+    <div style={{ height: '100vh' }}>
+      <Filegrove />
+    </div>
   );
 }
 ```
 
-`getToken` calls your own backend. It knows who is signed in, holds the API key of core, saves the user in core with `PUT /v1/users/:id`, and then asks for a token with `POST /v1/users/:id/tokens`. Core gives no token to a user it does not know. The component asks for a new one when it expires.
+That is all. The component asks your route who is signed in, and creates the user in Filegrove on their first visit. When someone else signs in, it shows their drive instead. The drive fills its parent, so give that a height.
 
-### Your backend
+Until the packages are published, run `npm ci`, `npm run build` and `npm pack` in `sdk` and then here, and install the two `.tgz` files.
 
-The browser never sees the API key. Your backend asks core for a token with two requests. In an Express app with `requireSignIn` as its own check of the session, that is:
+### If the frontend and the backend have different addresses
 
-```js
-const API_URL = 'https://files.example.com';
+The component calls `/api/filegrove` at the address of your page. With Vite, forward that to your backend while you develop:
 
-app.post('/api/filegrove-token', requireSignIn, async (request, response) => {
-  // Take the user from your own session, never from what the browser sends.
-  const { id, name } = request.user;
-  const userUrl = `${API_URL}/v1/users/${encodeURIComponent(id)}`;
-
-  await callFilegrove(userUrl, 'PUT', { name });
-  response.json(await callFilegrove(`${userUrl}/tokens`, 'POST'));
+```ts
+// vite.config.ts, with the port of your backend
+export default defineConfig({
+  server: { proxy: { '/api': 'http://localhost:4000' } },
 });
-
-async function callFilegrove(url, method, body) {
-  const answer = await fetch(url, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-API-Key': process.env.FILEGROVE_API_KEY,
-    },
-    body: body && JSON.stringify(body),
-  });
-
-  const result = await answer.json();
-
-  if (!answer.ok) {
-    // Such as USER_SUSPENDED, so your app can act on it.
-    const { code, message } = result.error;
-    throw Object.assign(new Error(message), { code });
-  }
-
-  return result;
-}
 ```
 
-### Settings
+If they stay apart in production too, name the whole address. Your backend then has to allow your frontend in its CORS settings, with credentials and the headers `X-Filegrove` and `Content-Type`:
 
-| Setting            | Needed | Meaning                                                             |
-| ------------------ | ------ | ------------------------------------------------------------------- |
-| `apiUrl`           | Yes    | Address of core, without `/v1`                                      |
-| `getToken`         | Yes    | Returns a new user token                                            |
-| `searchUsers`      | No     | Finds people in your app, so users can share with them              |
-| `sharePageUrl`     | No     | The page of your app that shows shared links                        |
-| `locale`           | No     | `en` (default) or `ar`                                              |
-| `messages`         | No     | Your own words for single texts                                     |
-| `theme`            | No     | `system` (default), `light` or `dark`                               |
-| `location`         | No     | The place to show, if your app keeps it in its address              |
-| `onLocationChange` | No     | Gets the new place when the user opens a section, folder or search  |
-| `onChange`         | No     | Gets what the user has changed, such as an upload                   |
-| `onError`          | No     | Gets the code and HTTP status of failed requests, for your own logs |
+```tsx
+<Filegrove
+  endpoint="https://api.example.com/api/filegrove"
+  credentials="include" // Sends the cookies of your app.
+/>
+```
 
-Change the `key` when another user signs in. That removes everything the last user has seen.
+If your app signs in with a token instead of cookies:
 
-Without `location`, the drive navigates by itself, and always starts in "My files".
+```tsx
+<Filegrove headers={() => ({ Authorization: `Bearer ${getAccessToken()}` })} />
+```
+
+### If something does not work
+
+| You see                                       | Do this                                                                                   |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| "This app is not connected to Filegrove yet." | Nothing answers at the address of the route. Add the route, or the proxy above            |
+| "You are signed out."                         | `getUser` in your backend found nobody. Check that the request has your cookie or token   |
+| "No connection", but your route answers       | Add the address of your frontend to `ALLOWED_ORIGINS` of Filegrove                        |
+| Everything works except uploads and previews  | Allow the address of your frontend in the [CORS rules of your storage](../core/README.md) |
+| Nobody can be found in the share dialog       | Add [`searchUsers`](../sdk/README.md#let-people-share-with-each-other) to your route      |
+
+## Settings
+
+None of them is needed.
+
+| Setting            | Meaning                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `endpoint`         | Address of the route in your backend. `/api/filegrove` by default                                      |
+| `headers`          | Headers for that route, or a function that returns them                                                |
+| `credentials`      | Set to `include` to send cookies to another address                                                    |
+| `locale`           | `en` (default) or `ar`                                                                                 |
+| `messages`         | Your own words for single texts                                                                        |
+| `theme`            | `system` (default), `light` or `dark`                                                                  |
+| `location`         | The place to show, if your app [keeps it in its address](#keep-the-open-folder-in-the-address)         |
+| `onLocationChange` | Gets the new place when the user opens a section, folder or search                                     |
+| `onChange`         | Gets `{ action, nodeIds }` after a change is saved, such as `{ action: 'upload', nodeIds: ['0198…'] }` |
+| `onError`          | Gets the code and HTTP status of failed requests, for your own logs                                    |
+| `sharePageUrl`     | [Your own page for links](#show-links-on-your-own-page), instead of the one that Filegrove has         |
+
+`onChange` only tells what this user does here, so it does not replace checks in your backend. Stars are not told.
 
 ### Keep the open folder in the address
 
-Then people can reload, go back, and send each other the address. Two functions translate between the address and the drive, and your router stays in charge. With React Router:
+Then people can reload, go back, and send each other the address. With React Router:
 
 ```tsx
 import { Filegrove, parseLocation, setLocation } from '@filegrove/react';
@@ -112,15 +103,45 @@ const [parameters, setParameters] = useSearchParams();
 />;
 ```
 
-They work with `URLSearchParams`, so every router can use them. `setLocation` returns a copy and keeps the parameters of your app. A location has a `section`, and sometimes a `folderId` and a `search`.
+Both work with `URLSearchParams`, so every router can use them. `setLocation` returns a copy and keeps the parameters of your app. A location has a `section`, and sometimes a `folderId` and a `search`. Without `location`, the drive always starts in "My files".
 
-`searchUsers` gets what the user types and a signal that ends the search, and returns people as `{ id, name, details }`. `details` is optional and tells people with the same name apart. Return only people whom the user may find, and whom your backend has saved in core with `PUT /v1/users/:id`. Without `searchUsers`, users can change who has access, but cannot add anyone or offer an item to a new owner.
+## Use the files in your own components
 
-`onChange` gets `{ action, nodeIds }` after core has saved a change, such as `{ action: 'upload', nodeIds: ['0198…'] }`. Use it to load your own data about files again, or to keep the id of a new file. It only tells what this user does here, so it does not replace checks in your backend. Stars are not told.
+Put `FilegroveProvider` around your app. Then `useDrive` gives you the client of the signed-in user anywhere inside, with [everything the SDK can do](../sdk/README.md). What it changes also shows in an open `<Filegrove />`.
 
-`sharePageUrl` is where links lead. What to show comes after a `#`, which browsers do not send to servers, so the address cannot have a `#` of its own. Without it, users can only turn links off.
+```tsx
+import { FilegroveProvider, useDrive } from '@filegrove/react';
 
-The page of `sharePageUrl` needs no account. It shows a second component:
+export function App() {
+  return (
+    <FilegroveProvider>
+      <InvoicePage />
+    </FilegroveProvider>
+  );
+}
+
+function AttachButton({ onAttach }) {
+  const drive = useDrive();
+
+  return (
+    <input
+      type="file"
+      onChange={async ({ target }) => {
+        const file = await drive.files.upload(target.files[0]);
+        onAttach(file.id);
+      }}
+    />
+  );
+}
+```
+
+The provider takes `endpoint`, `headers` and `credentials`, and each `<Filegrove />` inside uses its connection.
+
+Your own components do not know when someone else signs in. If that can happen without a reload, give the provider `key={user.id}`.
+
+## Show links on your own page
+
+Links open a page that Filegrove itself has, so you need nothing here. To show them in your app instead, add a page that needs no account, and give its address to `<Filegrove sharePageUrl="https://app.example.com/shared" />`:
 
 ```tsx
 import { FilegroveShared } from '@filegrove/react';
@@ -131,9 +152,13 @@ export function SharedPage() {
 }
 ```
 
-It reads `#node=<id>` or `#share=<token>` from the address, and asks for the password when the link has one. It also takes `locale`, `messages`, `theme` and `onError`. Give it `onOpenFolder` when some visitors are signed in to your app: the page then has a button that calls it with the id of the open folder. The button is only there for `#node` links to folders. Start `Filegrove` there with the location `{ section: 'sharedWithMe', folderId }`, and keep changing it in `onLocationChange`. People can edit there if the link allows it. Keep scripts of others, such as analytics, away from this page: they could read the link from its address.
+`apiUrl` is the address of Filegrove as browsers see it, the same as `FILEGROVE_PUBLIC_URL` in your backend. The page reads what to show from the part of its address after `#`, which browsers do not send to servers. So `sharePageUrl` cannot have a `#` of its own.
 
-### Without React
+It also takes `locale`, `messages`, `theme` and `onError`. With your own page, people with an account can edit through a link to a folder: give it `onOpenFolder`, and it has a button that calls this with the id of the open folder. Then show `Filegrove` with the location `{ section: 'sharedWithMe', folderId }`.
+
+Keep scripts of others, such as analytics, away from this page: they could read the link from its address.
+
+## Without React
 
 `mount` is one script with React inside, for Vue, Angular, or a page without a build. Copy `filegrove-mount.js` and `filegrove.css` from the `dist` folder of the package to your site, or import `@filegrove/react/mount` and `@filegrove/react/styles.css` if you have a build.
 
@@ -144,30 +169,21 @@ It reads `#node=<id>` or `#share=<token>` from the address, and asks for the pas
 <script type="module">
   import { mountFilegrove } from '/filegrove/filegrove-mount.js';
 
-  const drive = mountFilegrove(document.querySelector('#files'), {
-    apiUrl: 'https://files.example.com',
-    getToken: async () => {
-      const response = await fetch('/api/filegrove-token', { method: 'POST' });
-      const { token } = await response.json();
-      return token;
-    },
-  });
+  const drive = mountFilegrove(document.querySelector('#files'));
 </script>
 ```
 
-The options are the settings above. `drive.update(options)` replaces all of them, and `drive.unmount()` takes the drive away. For another user, unmount it and mount it again. `mountFilegroveShared` does the same for the page of `sharePageUrl`.
+The second argument takes the settings above. `drive.update(settings)` replaces all of them, and `drive.unmount()` takes the drive away. `mountFilegroveShared` does the same for your own page for links.
 
-### Good to know
+## Good to know
 
 Uploads go on while the user opens other folders, but they end when the component leaves the page. If your app has other pages, keep it mounted when that matters.
 
-Core must allow the address of your app in `ALLOWED_ORIGINS`. Files go straight from the browser to the storage of core, so that must allow your address too.
-
-If your app has a Content Security Policy, allow the address of the storage in `connect-src`, `frame-src`, `img-src` and `media-src`, and the address of core in `connect-src`. Positions and sizes are set from the script, so it also needs `style-src-attr 'unsafe-inline'`. With a nonce for styles, repeat it in `<meta property="csp-nonce" nonce="…">`.
+If your app has a Content Security Policy, allow the address of the storage in `connect-src`, `frame-src`, `img-src` and `media-src`, and the address of Filegrove in `connect-src`. Positions and sizes are set from the script, so it also needs `style-src-attr 'unsafe-inline'`. With a nonce for styles, repeat it in `<meta property="csp-nonce" nonce="…">`.
 
 ## Change the look
 
-The drive fills its parent, so give that a height. Set any of these on an element around it:
+Set any of these on an element around it:
 
 ```css
 .files-page {
@@ -182,17 +198,18 @@ The drive fills its parent, so give that a height. Set any of these on an elemen
 ## Develop
 
 1. In `../core`, run `docker compose up -d --build --wait api`.
-2. Here, run `npm install` and `npm run dev`, and open http://localhost:5173. Add `?user=sara&locale=ar` to start as someone else or in Arabic. `/shared.html` is the page for links.
+2. In `../sdk`, run `npm ci` and `npm run build`. Repeat the build after you change it.
+3. Here, run `npm ci` and `npm run dev`, and open http://localhost:5173. Add `?user=sara&locale=ar` to start as someone else or in Arabic. `/shared.html` is an own page for links.
 
-| Command                | Does                                                           |
-| ---------------------- | -------------------------------------------------------------- |
-| `npm run check`        | Format, lint, types and build                                  |
-| `npm test`             | Tests with a mocked core                                       |
-| `npm run test:e2e`     | Browser tests with the playground and the running core         |
-| `npm run test:package` | The packed package inside another app                          |
-| `npm run api:types`    | Generates the API types again from `../openapi/filegrove.json` |
+| Command                | Does                                                    |
+| ---------------------- | ------------------------------------------------------- |
+| `npm run check`        | Format, lint, types and build                           |
+| `npm test`             | Tests with a mocked core                                |
+| `npm run test:e2e`     | Browser tests with the playground and the running core  |
+| `npm run test:package` | The packed package inside another app                   |
+| `npm run build:shared` | Builds the page for links that core serves at `/shared` |
 
-If core runs elsewhere, set `VITE_FILEGROVE_API_URL` and `FILEGROVE_API_KEY`.
+If core runs elsewhere, set `FILEGROVE_URL` and `FILEGROVE_API_KEY`.
 
 The rules for the code are in [AGENTS.md](AGENTS.md) and [../AGENTS.md](../AGENTS.md).
 

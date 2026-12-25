@@ -21,9 +21,10 @@ src/
   public.ts              everything a React app can import, and nothing else
   mount.ts               the same for apps without React, built as one script
   filegrove.component.tsx         the drive of a user
+  filegrove-provider.component.tsx  the connection, for apps with components of their own
   filegrove-shared.component.tsx  what a link shows without an account
   types/                 types of the public API
-  api/                   requests, tokens, errors, generated types
+  connection/            the client of the SDK, one for each user
   common/                what several features share
   i18n/                  texts in every language
   features/<feature>/
@@ -62,7 +63,6 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 | Pure function        | `format-file-size.utility.ts`      | `utilities/`         |
 | Constant             | `page-size.constant.ts`            | `constants/`         |
 | Type                 | `node-action.type.ts`              | `types/`             |
-| Error                | `filegrove-api.error.ts`           | `errors/`            |
 | Unit test            | `format-file-size.utility.spec.ts` | beside the code      |
 | Browser test         | `folder-table.e2e-spec.ts`         | `test/e2e/`          |
 
@@ -75,7 +75,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Named types live only in `.type.ts` files. The props of a component that nobody else needs can stand in its signature.
 - Every named function declares its return type.
 - Use unions of strings instead of enums.
-- Types of requests and answers come from `src/api/generated`. Never edit or repeat them. After core changes, run `npm run api:describe` in `../core`, and then `npm run api:types` here.
+- Types of requests, answers and failures come from `@filegrove/sdk`. Never repeat them here.
 
 ## Components and hooks
 
@@ -97,14 +97,16 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - What the app is told has ids and codes only. Never add names, passwords, tokens or links to `onChange` or `onError`.
 - Uploads go on without a component, so `UploadQueueService` holds them outside of React. `useUploadItems` reads them, and `useUploadQueue` changes them.
 - After a change, invalidate every list it may touch. A list too many is better than old data.
-- Requests go through the client in `api/services`. It adds the token, replaces an expired one once, and throws `FilegroveApiError`.
+- Every request goes through [the SDK](../sdk/README.md): `useDrive` for users, and `VisitorClient` for links. It holds the token, tries again when that makes sense, and throws `FilegroveError`. So queries here never retry. If the SDK lacks something, add it there.
+- A client belongs to one user. When someone else signs in, `ConnectedDrive` starts again with a new one, so nothing of the last user stays.
+- `useDriveChanges` loads the lists again after every change of the client, also when a component of the app made it.
 - Core decides what is allowed. The UI hides actions that would always fail, through one function, and explains the refusals that remain. For items that function is `getNodeActions`.
 
 ## Styles
 
 - CSS Modules only. Every selector starts from a class, so nothing reaches the page of the app.
-- `filegrove-provider.module.css` undoes what an app does to plain elements. Set margins, borders and fonts in the class of the component.
-- Use the variables of `filegrove-provider.module.css`. No fixed colours in other files.
+- `filegrove-frame.module.css` undoes what an app does to plain elements. Set margins, borders and fonts in the class of the component.
+- Use the variables of `filegrove-frame.module.css`. No fixed colours in other files.
 - An app can set the `--fg-*` variables. Their names and meaning are public. Ours start with `--_`.
 - Use logical properties: `margin-inline-start`, never `margin-left`. Stylelint enforces it.
 - The layout follows the width of the drive with `@container filegrove`, never the window with `@media`.
@@ -123,7 +125,6 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 
 - Tokens, passwords and signed URLs stay in memory. Never put them in logs, events, addresses or browser storage.
 - Never render HTML from a file name, a message or an answer.
-- Bearer tokens go to core only, never to the storage.
 - Show files only through the signed URLs of core, which leave out types that can run code. Frames get a `sandbox`, except for PDF, where the viewers of browsers do not allow it.
 
 ## Readability
@@ -134,9 +135,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 ## Technical notes
 
 - Tests beside the code run in jsdom with MSW as core. Anything about size, scrolling, focus order or dragging belongs in a browser test.
-- `src/api/generated` and React Aria are details. The public API is `src/public.ts`, `src/mount.ts`, their types, the `--fg-*` variables and the names of the messages.
+- React Aria is a detail. The public API is `src/public.ts`, `src/mount.ts`, their types, the `--fg-*` variables and the names of the messages.
 - Menus and dialogs render inside the drive through `PortalProvider`, so they get its colours and direction. React Aria still marks it as `UNSAFE`.
-- Files go straight to the storage with `XMLHttpRequest`, because `fetch` does not tell how much is sent.
-- `openapi-typescript` asks for TypeScript 5 but works with 6, so `package.json` overrides it.
 - Core tells only by refusing whether a role or an item in the trash depends on a folder above, so the menu shows those actions and the refusal is explained.
 - `eslint-plugin-jsx-a11y` does not support ESLint 10. React Aria and the axe checks in the browser tests cover it.
