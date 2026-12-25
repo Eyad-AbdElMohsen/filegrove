@@ -1,7 +1,6 @@
+import type { NodeView } from '@filegrove/sdk';
 import { useMutation } from '@tanstack/react-query';
-import type { Schemas } from '../../../api/types/api-client.type.js';
-import { getData } from '../../../api/utilities/get-data.utility.js';
-import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
+import { useDrive } from '../../../connection/hooks/use-drive.hook.js';
 import { useUnmountSignal } from '../../../common/hooks/use-unmount-signal.hook.js';
 import { useRefreshRecent } from '../../drive/hooks/use-refresh-recent.hook.js';
 import { saveUrl } from '../../../common/services/save-url.service.js';
@@ -9,20 +8,16 @@ import { useBuildZip } from './use-build-zip.hook.js';
 
 /** Returns a function that saves one file as it is, and all else as a zip. */
 export function useDownload(): (
-  nodes: Pick<Schemas['NodeViewResponseDto'], 'id' | 'type'>[],
+  nodes: Pick<NodeView, 'id' | 'type'>[],
 ) => Promise<void> {
-  const { api } = useFilegrove();
+  const drive = useDrive();
   const buildZip = useBuildZip();
   const getSignal = useUnmountSignal();
   const refreshRecent = useRefreshRecent();
 
   const { mutateAsync: getFileUrl } = useMutation({
     mutationFn: async (nodeId: string) => {
-      const { url } = getData(
-        await api.GET('/v1/nodes/{nodeId}/download', {
-          params: { path: { nodeId } },
-        }),
-      );
+      const { url } = await drive.files.getUrl(nodeId);
 
       return url;
     },

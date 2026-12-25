@@ -12,10 +12,8 @@ for (const locale of ['en', 'ar'] as const) {
   test(`shares with a person and by link, with the keyboard only (${locale})`, async ({
     page,
   }) => {
-    const { api, userName } = createUserClient();
-    const { data: folder } = await api.POST('/v1/folders', {
-      body: { name: 'Work' },
-    });
+    const { drive, userName } = createUserClient();
+    const folder = await drive.folders.create({ name: 'Work' });
     await page.goto(`/?user=${userName}&locale=${locale}`);
     await page.getByRole('row', { name: 'Work' }).focus();
     await page.keyboard.press(locale === 'en' ? 'ArrowLeft' : 'ArrowRight');
@@ -95,10 +93,8 @@ for (const locale of ['en', 'ar'] as const) {
       dialog.getByRole('listitem').getByRole('button').nth(1),
     ).toBeFocused();
 
-    const { data } = await api.GET('/v1/nodes/{nodeId}/share-links', {
-      params: { path: { nodeId: folder?.id ?? '' } },
-    });
-    expect(data?.items).toMatchObject([
+    const { items } = await drive.links.list(folder.id);
+    expect(items).toMatchObject([
       { allowDownload: true, hasPassword: false, isActive: true },
     ]);
   });

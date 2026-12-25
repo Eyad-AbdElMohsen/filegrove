@@ -1,14 +1,14 @@
-import type { ApiClient } from '../../../api/types/api-client.type.js';
-import type { FilegroveChange } from '../../../types/filegrove-change.type.js';
+import type { DriveClient, UploadProgress } from '@filegrove/sdk';
 import { MAX_UPLOADS_AT_ONCE } from '../constants/upload.constant.js';
 import type { ChosenFiles } from '../types/chosen-files.type.js';
 import type { NewUpload } from '../types/new-upload.type.js';
 import type { UploadItem } from '../types/upload-item.type.js';
+import type { UploadRun } from '../types/upload-run.type.js';
 import { canRetryUpload } from '../utilities/can-retry-upload.utility.js';
 import { isNetworkFailure } from '../utilities/is-network-failure.utility.js';
 import { FileUploadService } from './file-upload.service.js';
 import { FolderCreationService } from './folder-creation.service.js';
-import { planReplacement, planUploads } from './plan-uploads.service.js';
+import { planUploads } from './plan-uploads.service.js';
 import { UploadListService } from './upload-list.service.js';
 
 /** Uploads files a few at a time, wherever the user goes in the drive. */
@@ -18,14 +18,17 @@ export class UploadQueueService {
   private readonly uploads = new Map<string, FileUploadService>();
 
   /** The uploads at work. One that was stopped stays until it has ended. */
-  private readonly runs = new Map<string, AbortController>();
+  private readonly runs = new Map<string, UploadRun>();
+
+  /** Frees the space of what was canceled. */
+  private readonly discards = new Set<Promise<void>>();
 
   private isOpen = false;
 
   constructor(
-    private readonly api: ApiClient,
-    /** The lists of the drive may be old, also when no item has changed. */
-    private readonly onItemsChange: (change?: FilegroveChange) => void,
+    private readonly drive: DriveClient,
+    /** The drive has more space again. Its client tells the other changes. */
+    private readonly onDiscard: () => void,
     private readonly onFailure: (error: Error) => void,
   ) {}
 
@@ -34,10 +37,15 @@ export class UploadQueueService {
     this.isOpen = true;
   }
 
-  /** Stops everything, and frees the space of what is not done. */
-  close(): void {
+  /**
+   * Stops everything, and frees the space of what is not done. The client has to
+   * stay open until this is over.
+   */
+  async close(): Promise<void> {
     this.isOpen = false;
     this.removeAll();
+    await Promise.all(Array.from(this.runs.values(), ({ ended }) => ended));
+    await Promise.all(this.discards);
   }
 
   /** Whether an upload of core is on the list of this queue. */
@@ -57,13 +65,9 @@ export class UploadQueueService {
       return;
     }
 
-    const folders = new FolderCreationService(
-      this.api,
-      folderId,
-      this.onItemsChange,
-    );
+    const folders = new FolderCreationService(this.drive, folderId);
 
-    this.add(planUploads(this.api, files, folders));
+    this.add(planUploads(this.drive, files, folders));
     await Promise.all(
       emptyFolderPaths.map((path) => folders.getFolderId(path)),
     );
@@ -74,7 +78,18 @@ export class UploadQueueService {
     file: File,
     node: { contentId: string; id: string; name: string },
   ): void {
-    this.add([planReplacement(this.api, file, node)]);
+    const { contentId, id, name } = node;
+
+    this.add([
+      {
+        fileName: name,
+        sizeBytes: file.size,
+        prepare: () =>
+          Promise.resolve(
+            this.drive.files.createReplacement(id, file, { contentId }),
+          ),
+      },
+    ]);
   }
 
   pause(id: string): void {
@@ -82,7 +97,7 @@ export class UploadQueueService {
 
     if (status === 'waiting' || status === 'sending') {
       this.list.update(id, { status: 'paused' });
-      this.runs.get(id)?.abort();
+      this.runs.get(id)?.controller.abort();
     }
   }
 
@@ -99,11 +114,11 @@ export class UploadQueueService {
   /** Also takes an upload that is done off the list. */
   remove(id: string): void {
     this.list.remove(id);
-    this.runs.get(id)?.abort();
+    this.runs.get(id)?.controller.abort();
 
     // A run that was stopped frees the space itself when it has ended.
     if (!this.runs.has(id)) {
-      void this.discard(id);
+      this.discard(id);
     }
   }
 
@@ -146,7 +161,7 @@ export class UploadQueueService {
     // What was canceled meanwhile still keeps its space.
     for (const id of this.uploads.keys()) {
       if (!this.list.get(id) && !this.runs.has(id)) {
-        void this.discard(id);
+        this.discard(id);
       }
     }
   }
@@ -157,17 +172,11 @@ export class UploadQueueService {
 
   private add(newUploads: NewUpload[]): void {
     const ids = this.list.add(
-      newUploads.map(({ file, fileName }) => ({
-        fileName,
-        sizeBytes: file.size,
-      })),
+      newUploads.map(({ fileName, sizeBytes }) => ({ fileName, sizeBytes })),
     );
 
-    newUploads.forEach((newUpload, index) => {
-      this.uploads.set(
-        ids[index] ?? '',
-        new FileUploadService(this.api, newUpload),
-      );
+    newUploads.forEach(({ prepare }, index) => {
+      this.uploads.set(ids[index] ?? '', new FileUploadService(prepare));
     });
     this.runWaiting();
   }
@@ -180,58 +189,82 @@ export class UploadQueueService {
       .filter(({ id, status }) => status === 'waiting' && !this.runs.has(id))
       .slice(0, freeCount)
       .forEach(({ id }) => {
-        void this.run(id);
+        this.start(id);
       });
   }
 
-  private async run(id: string): Promise<void> {
-    const run = new AbortController();
-    this.runs.set(id, run);
+  private start(id: string): void {
+    const controller = new AbortController();
+    const ended = this.run(id, controller.signal).finally(() => {
+      this.runs.delete(id);
+
+      if (!this.list.get(id)) {
+        this.discard(id);
+      }
+
+      this.runWaiting();
+    });
+
+    this.runs.set(id, { controller, ended });
+  }
+
+  private async run(id: string, signal: AbortSignal): Promise<void> {
     this.list.update(id, { status: 'sending' });
 
     try {
-      const change = await this.uploads.get(id)?.run(run.signal, {
-        onSend: (sentBytes) => {
-          this.list.update(id, { sentBytes });
-        },
-        onAllSent: () => {
-          this.list.update(id, { status: 'finishing' });
+      await this.uploads.get(id)?.run({
+        signal,
+        onProgress: (progress) => {
+          this.showProgress(id, signal, progress);
         },
       });
       this.uploads.delete(id);
       this.list.update(id, { status: 'done' });
-      this.onItemsChange(change);
     } catch (error) {
-      if (!run.signal.aborted) {
+      if (!signal.aborted) {
         this.fail(id, error as Error);
       }
     }
+  }
 
-    this.runs.delete(id);
-
-    if (!this.list.get(id)) {
-      void this.discard(id);
-    }
-
-    this.runWaiting();
+  private showProgress(
+    id: string,
+    signal: AbortSignal,
+    { sentBytes, totalBytes }: UploadProgress,
+  ): void {
+    this.list.update(id, {
+      sentBytes,
+      // One that was paused stays so.
+      ...(!signal.aborted && {
+        status: sentBytes === totalBytes ? 'finishing' : 'sending',
+      }),
+    });
   }
 
   private fail(id: string, error: Error): void {
     this.list.update(id, { status: 'failed', error });
 
     if (!canRetryUpload(error)) {
-      void this.discard(id);
+      this.discard(id);
     }
 
     this.onFailure(error);
   }
 
-  private async discard(id: string): Promise<void> {
+  private discard(id: string): void {
+    const discard = this.freeSpace(id).finally(() => {
+      this.discards.delete(discard);
+    });
+
+    this.discards.add(discard);
+  }
+
+  private async freeSpace(id: string): Promise<void> {
     try {
-      await this.uploads.get(id)?.discard();
+      await this.uploads.get(id)?.cancel();
 
       if (this.uploads.delete(id)) {
-        this.onItemsChange();
+        this.onDiscard();
       }
     } catch {
       // `resumeDisconnected` tries again.

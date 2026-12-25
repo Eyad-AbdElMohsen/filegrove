@@ -1,3 +1,4 @@
+import type { NodeView } from '@filegrove/sdk';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
@@ -8,7 +9,6 @@ import {
   createFolder,
 } from '../../../../test/mocks/create-node.js';
 import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Filegrove } from '../../../filegrove.component.js';
 import type { FilegroveLocation } from '../../../types/filegrove-location.type.js';
 import type { FilegroveProps } from '../../../types/filegrove-props.type.js';
@@ -16,18 +16,10 @@ import type { FilegroveProps } from '../../../types/filegrove-props.type.js';
 const NODES_URL = `${API_URL}/v1/nodes`;
 
 function renderDrive(props: Partial<FilegroveProps> = {}): void {
-  render(
-    <Filegrove
-      apiUrl={API_URL}
-      getToken={() => Promise.resolve('token')}
-      {...props}
-    />,
-  );
+  render(<Filegrove {...props} />);
 }
 
-function mockSections(
-  sections: Record<string, Schemas['NodeViewResponseDto'][]>,
-): void {
+function mockSections(sections: Record<string, NodeView[]>): void {
   mockCore.use(
     http.get(NODES_URL, ({ request }) => {
       const section = new URL(request.url).searchParams.get('section') ?? '';
@@ -40,7 +32,7 @@ function mockSections(
   );
 }
 
-function mockFolder(folder: Schemas['NodeViewResponseDto']): void {
+function mockFolder(folder: NodeView): void {
   mockCore.use(
     http.get(`${NODES_URL}/${folder.id}`, () =>
       HttpResponse.json({ ...folder, ancestors: [] }),
@@ -143,6 +135,7 @@ describe('Drive', () => {
       'Open',
       'Download',
       'Share',
+      'Change owner',
       'Add star',
       'Rename',
       'Move',

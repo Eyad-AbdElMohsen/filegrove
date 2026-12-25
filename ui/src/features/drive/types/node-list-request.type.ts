@@ -1,10 +1,7 @@
-import type { Schemas } from '../../../api/types/api-client.type.js';
+import type { NodeView, Page, PageOptions } from '@filegrove/sdk';
 
 /** How to load one list of items, page by page. */
 export interface NodeListRequest {
   queryKey: readonly string[];
-  loadPage: (
-    cursor: string | undefined,
-    signal: AbortSignal,
-  ) => Promise<Schemas['NodePageResponseDto']>;
+  loadPage: (options: PageOptions) => Promise<Page<NodeView>>;
 }

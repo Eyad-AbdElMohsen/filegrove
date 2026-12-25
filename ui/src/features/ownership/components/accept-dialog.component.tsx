@@ -1,5 +1,5 @@
+import type { Invitation } from '@filegrove/sdk';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { DialogActions } from '../../../common/components/dialog-actions.component.js';
 import { Dialog } from '../../../common/components/dialog.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
@@ -10,7 +10,7 @@ export function AcceptDialog({
   offer: { id, node },
   onClose,
 }: {
-  offer: Schemas['InvitationResponseDto'];
+  offer: Invitation;
   onClose: () => void;
 }): ReactElement {
   const { messages } = useFilegrove();

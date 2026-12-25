@@ -1,3 +1,4 @@
+import type { NodeView } from '@filegrove/sdk';
 import {
   ArchiveRestore,
   Download,
@@ -17,12 +18,12 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { ActionMenu } from '../../../common/components/action-menu.component.js';
 import { IconButton } from '../../../common/components/icon-button.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useIsTrashChanging } from '../../trash/hooks/use-is-trash-changing.hook.js';
 import { useIsStarChanging } from '../hooks/use-is-star-changing.hook.js';
+import { useSession } from '../hooks/use-session.hook.js';
 import type { NodeAction } from '../types/node-action.type.js';
 import { getNodeActions } from '../utilities/get-node-actions.utility.js';
 
@@ -51,16 +52,14 @@ export function NodeMenu({
   onAction,
 }: {
   label: string;
-  nodes: Schemas['NodeViewResponseDto'][];
-  onAction: (
-    action: NodeAction,
-    nodes: Schemas['NodeViewResponseDto'][],
-  ) => void;
+  nodes: NodeView[];
+  onAction: (action: NodeAction, nodes: NodeView[]) => void;
 }): ReactElement | null {
-  const { messages, searchUsers } = useFilegrove();
+  const { messages } = useFilegrove();
+  const { data: session } = useSession();
   // Without a search there is nobody to offer an item to.
   const actions = getNodeActions(nodes).filter(
-    (action) => action !== 'offer' || searchUsers,
+    (action) => action !== 'offer' || session?.canSearchUsers,
   );
   const isStarChanging = useIsStarChanging(nodes);
   const isTrashChanging = useIsTrashChanging(nodes);

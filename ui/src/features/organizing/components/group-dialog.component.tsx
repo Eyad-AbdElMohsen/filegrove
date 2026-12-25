@@ -1,5 +1,5 @@
+import type { NodeView } from '@filegrove/sdk';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useGroupNodes } from '../hooks/use-group-nodes.hook.js';
 import { NameDialog } from './name-dialog.component.js';
@@ -9,7 +9,7 @@ export function GroupDialog({
   nodes,
   onClose,
 }: {
-  nodes: Schemas['NodeViewResponseDto'][];
+  nodes: NodeView[];
   onClose: () => void;
 }): ReactElement {
   const { messages } = useFilegrove();

@@ -1,5 +1,5 @@
+import type { NodeView } from '@filegrove/sdk';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useRenameNode } from '../hooks/use-rename-node.hook.js';
 import { NameDialog } from './name-dialog.component.js';
@@ -8,7 +8,7 @@ export function RenameDialog({
   node,
   onClose,
 }: {
-  node: Schemas['NodeViewResponseDto'];
+  node: NodeView;
   onClose: () => void;
 }): ReactElement {
   const { messages } = useFilegrove();

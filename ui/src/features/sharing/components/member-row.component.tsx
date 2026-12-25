@@ -1,9 +1,9 @@
+import type { Member } from '@filegrove/sdk';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Select } from '../../../common/components/select.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useNodeDetails } from '../../drive/hooks/use-node-details.hook.js';
-import { useCurrentUser } from '../../drive/hooks/use-current-user.hook.js';
+import { useSession } from '../../drive/hooks/use-session.hook.js';
 import type { MemberChange } from '../types/member-change.type.js';
 import styles from './member-row.module.css';
 import { RoleSource } from './role-source.component.js';
@@ -13,14 +13,14 @@ export function MemberRow({
   nodeId,
   onChange,
 }: {
-  member: Schemas['MemberResponseDto'];
+  member: Member;
   nodeId: string;
   onChange: (change: MemberChange) => void;
 }): ReactElement {
   const { messages } = useFilegrove();
-  const { data: user } = useCurrentUser();
+  const { data: session } = useSession();
   const { data: node } = useNodeDetails(nodeId);
-  const isMe = userId === user?.id;
+  const isMe = userId === session?.userId;
   // A role from above is changed there. The own access has its own action.
   const canChange = role !== 'owner' && sourceNodeId === nodeId && !isMe;
 

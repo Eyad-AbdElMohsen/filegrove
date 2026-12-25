@@ -1,6 +1,6 @@
+import type { NodeView } from '@filegrove/sdk';
 import { Star } from 'lucide-react';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { NodeIcon } from './node-icon.component.js';
 import styles from './node-name.module.css';
@@ -11,7 +11,7 @@ export function NodeName({
   node,
 }: {
   hasDetails: boolean;
-  node: Schemas['NodeViewResponseDto'];
+  node: NodeView;
 }): ReactElement {
   const { messages } = useFilegrove();
 

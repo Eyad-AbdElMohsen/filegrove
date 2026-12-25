@@ -15,10 +15,11 @@ for (const locale of ['en', 'ar'] as const) {
     const owner = createUserClient();
     const recipient = createUserClient();
     // Core has to know both before one can offer something to the other.
-    await recipient.api.GET('/v1/me');
-    const nodeId = await uploadFile(owner.api, FILE);
-    await owner.api.POST('/v1/ownership-invitations', {
-      body: { nodeId, toUserId: recipient.userName },
+    await recipient.drive.getSession();
+    const nodeId = await uploadFile(owner.drive, FILE);
+    await owner.drive.invitations.send({
+      nodeId,
+      toUserId: recipient.userName,
     });
     await page.goto(`/?user=${recipient.userName}&locale=${locale}`);
 
@@ -46,16 +47,15 @@ for (const locale of ['en', 'ar'] as const) {
       .click();
     await expect(page.getByRole('row', { name: 'notes.txt' })).toBeVisible();
 
-    const { data } = await owner.api.GET('/v1/nodes/{nodeId}', {
-      params: { path: { nodeId } },
+    expect(await owner.drive.nodes.get(nodeId)).toMatchObject({
+      ownRole: 'editor',
     });
-    expect(data).toMatchObject({ ownRole: 'editor' });
   });
 }
 
 test('offers a file and takes the offer back', async ({ page }) => {
-  const { api, userName } = createUserClient();
-  await uploadFile(api, FILE);
+  const { drive, userName } = createUserClient();
+  await uploadFile(drive, FILE);
   await page.goto(`/?user=${userName}`);
   await page
     .getByRole('button', { name: ENGLISH.actionsLabel('notes.txt') })

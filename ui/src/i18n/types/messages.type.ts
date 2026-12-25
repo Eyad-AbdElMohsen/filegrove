@@ -161,6 +161,8 @@ export interface Messages extends Record<Section, string> {
   nextFile: string;
   networkFailed: string;
   notFound: string;
+  routeNotFound: string;
+  notSignedIn: string;
   tokenFailed: string;
   userSuspended: string;
   insufficientRole: string;
@@ -200,6 +202,8 @@ export interface Messages extends Record<Section, string> {
 export type ErrorMessageKey =
   | 'networkFailed'
   | 'notFound'
+  | 'routeNotFound'
+  | 'notSignedIn'
   | 'tokenFailed'
   | 'userSuspended'
   | 'insufficientRole'

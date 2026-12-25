@@ -1,12 +1,12 @@
+import type { ShareLink } from '@filegrove/sdk';
 import { http, HttpResponse } from 'msw';
-import type { Schemas } from '../../src/api/types/api-client.type.js';
 import { createFile } from './create-node.js';
 import { API_URL, mockCore } from './mock-core.js';
 import type { SharingCore } from './sharing-core.type.js';
 
 export const PLAN_URL = `${API_URL}/v1/nodes/plan`;
 
-export const SHARE_LINK: Schemas['ShareLinkResponseDto'] = {
+export const SHARE_LINK: ShareLink = {
   id: 'link',
   nodeId: 'plan',
   token: 'id.secret',

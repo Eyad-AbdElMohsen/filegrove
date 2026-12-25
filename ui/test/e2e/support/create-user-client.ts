@@ -1,16 +1,23 @@
 import { randomUUID } from 'node:crypto';
-import { createApiClient } from '../../../src/api/services/api-client.service.js';
-import type { ApiClient } from '../../../src/api/types/api-client.type.js';
-import { getToken } from './get-token.js';
+import { DriveClient } from '@filegrove/sdk';
+import type { DriveSession } from '@filegrove/sdk';
 
-const API_URL = process.env.VITE_FILEGROVE_API_URL ?? 'http://localhost:3000';
+const ROUTE_URL = 'http://localhost:5173/api/filegrove';
 
 /** A new user with an empty drive, and a client to fill it. */
-export function createUserClient(): { api: ApiClient; userName: string } {
+export function createUserClient(): { drive: DriveClient; userName: string } {
   const userName = `user-${randomUUID()}`;
+  const drive = new DriveClient({
+    getSession: async ({ signal }) => {
+      const response = await fetch(ROUTE_URL, {
+        method: 'POST',
+        headers: { 'X-Filegrove': '1', 'X-Playground-User': userName },
+        signal,
+      });
 
-  return {
-    api: createApiClient(API_URL, () => getToken(userName)),
-    userName,
-  };
+      return (await response.json()) as DriveSession;
+    },
+  });
+
+  return { drive, userName };
 }

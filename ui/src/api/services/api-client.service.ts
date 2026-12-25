@@ -1,62 +1,27 @@
+import { FilegroveError } from '@filegrove/sdk';
 import createClient from 'openapi-fetch';
-import { FilegroveApiError } from '../errors/filegrove-api.error.js';
 import type { paths } from '../generated/filegrove-api.type.js';
 import type { ApiClient } from '../types/api-client.type.js';
 import { readApiError } from '../utilities/read-api-error.utility.js';
-import { UserTokenService } from './user-token.service.js';
 
 /**
- * Sends requests as the user, or as nobody without `getToken`. They throw a
- * `FilegroveApiError` when they fail.
+ * Sends requests without an account, for the page of a link. They throw a
+ * `FilegroveError` when they fail. Signed-in users have the client of the SDK.
  */
-export function createApiClient(
-  apiUrl: string,
-  getToken?: () => Promise<string>,
-): ApiClient {
-  const userTokenService = getToken && new UserTokenService(getToken);
-
+export function createApiClient(apiUrl: string): ApiClient {
   return createClient<paths>({
     baseUrl: apiUrl,
     // Answers can have signed URLs, which must not reach the disk.
     cache: 'no-store',
-    fetch: (request) =>
-      userTokenService ? sendAsUser(request, userTokenService) : send(request),
+    fetch: send,
   });
 }
 
-/** An expired token is replaced, and the request is sent once more. */
-async function sendAsUser(
-  request: Request,
-  userTokenService: UserTokenService,
-): Promise<Response> {
-  const token = await userTokenService.get();
-
-  try {
-    return await send(request, token);
-  } catch (error) {
-    if (
-      !(error instanceof FilegroveApiError) ||
-      error.code !== 'INVALID_USER_TOKEN'
-    ) {
-      throw error;
-    }
-  }
-
-  return send(request, await userTokenService.replace(token));
-}
-
-async function send(request: Request, token?: string): Promise<Response> {
-  // A request can be sent only once, so each attempt uses a copy.
-  const attempt = request.clone();
-
-  if (token !== undefined) {
-    attempt.headers.set('Authorization', `Bearer ${token}`);
-  }
-
-  const response = await fetchFully(attempt).catch((error: unknown) => {
+async function send(request: Request): Promise<Response> {
+  const response = await fetchFully(request).catch((error: unknown) => {
     request.signal.throwIfAborted();
 
-    throw new FilegroveApiError('NETWORK_FAILED', null, [], { cause: error });
+    throw new FilegroveError('NETWORK_FAILED', { cause: error });
   });
 
   if (!response.ok) {

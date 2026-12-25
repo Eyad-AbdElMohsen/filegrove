@@ -247,6 +247,8 @@ export const ARABIC: Messages = {
   nextFile: 'الملف التالي',
   networkFailed: 'لا يوجد اتصال. تحقق من الشبكة ثم أعد المحاولة.',
   notFound: 'لم يعد هذا العنصر موجودًا، أو لم يعد لديك إذن للوصول إليه.',
+  routeNotFound: 'هذا التطبيق غير متصل بخدمة Filegrove بعد.',
+  notSignedIn: 'تم تسجيل خروجك. سجّل الدخول ثم أعد المحاولة.',
   tokenFailed: 'تعذّر تسجيل دخولك. أعد تحميل الصفحة.',
   userSuspended: 'هذا الحساب موقوف.',
   insufficientRole: 'ليس لديك إذن للقيام بهذا هنا.',

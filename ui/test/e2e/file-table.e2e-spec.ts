@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator } from '@playwright/test';
-import type { ApiClient } from '../../src/api/types/api-client.type.js';
+import type { DriveClient } from '@filegrove/sdk';
 import { ARABIC } from '../../src/i18n/constants/arabic.constant.js';
 import { createUserClient } from './support/create-user-client.js';
 
@@ -9,7 +9,7 @@ const FOLDER_COUNT = 500;
 
 const PARALLEL_REQUESTS = 10;
 
-async function createMixedFolders(api: ApiClient): Promise<void> {
+async function createMixedFolders(drive: DriveClient): Promise<void> {
   const names = Array.from({ length: FOLDER_COUNT }, (_, index) => {
     const number = String(index).padStart(3, '0');
 
@@ -22,7 +22,7 @@ async function createMixedFolders(api: ApiClient): Promise<void> {
     const { value: name } = waitingNames.next();
 
     if (name !== undefined) {
-      await api.POST('/v1/folders', { body: { name } });
+      await drive.folders.create({ name });
       await createNext();
     }
   }
@@ -35,8 +35,8 @@ for (const locale of ['en', 'ar'] as const) {
     page,
   }) => {
     test.setTimeout(60_000);
-    const { api, userName } = createUserClient();
-    await createMixedFolders(api);
+    const { drive, userName } = createUserClient();
+    await createMixedFolders(drive);
     await page.goto(`/?user=${userName}&locale=${locale}`);
     const table = page.getByRole('grid');
     const getRow = (index: number): Locator =>
@@ -71,8 +71,8 @@ for (const locale of ['en', 'ar'] as const) {
     test(`has no accessibility errors (${locale}, ${colorScheme})`, async ({
       page,
     }) => {
-      const { api, userName } = createUserClient();
-      await api.POST('/v1/folders', { body: { name: 'Work' } });
+      const { drive, userName } = createUserClient();
+      await drive.folders.create({ name: 'Work' });
       await page.emulateMedia({ colorScheme });
       await page.goto(`/?user=${userName}&locale=${locale}`);
       await page.getByRole('row', { name: 'Work' }).click();
@@ -86,9 +86,9 @@ for (const locale of ['en', 'ar'] as const) {
 }
 
 test('fits a narrow place, also with long names', async ({ page }) => {
-  const { api, userName } = createUserClient();
+  const { drive, userName } = createUserClient();
   const name = 'long name '.repeat(20).trim();
-  await api.POST('/v1/folders', { body: { name } });
+  await drive.folders.create({ name });
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(`/?user=${userName}`);
 
@@ -96,8 +96,8 @@ test('fits a narrow place, also with long names', async ({ page }) => {
   await page.getByRole('row', { name }).dblclick();
   await expect(page.getByRole('heading', { name })).toBeFocused();
 
-  const drive = page.getByRole('region', { name: 'Files' });
-  const hiddenWidth = await drive.evaluate(
+  const region = page.getByRole('region', { name: 'Files' });
+  const hiddenWidth = await region.evaluate(
     ({ clientWidth, scrollWidth }) => scrollWidth - clientWidth,
   );
   expect(hiddenWidth).toBe(0);
@@ -107,9 +107,9 @@ test.describe('with a touch screen', () => {
   test.use({ hasTouch: true });
 
   test('selects by tapping once a selection has started', async ({ page }) => {
-    const { api, userName } = createUserClient();
-    await api.POST('/v1/folders', { body: { name: 'A' } });
-    await api.POST('/v1/folders', { body: { name: 'B' } });
+    const { drive, userName } = createUserClient();
+    await drive.folders.create({ name: 'A' });
+    await drive.folders.create({ name: 'B' });
     await page.goto(`/?user=${userName}`);
 
     const first = page.getByRole('row', { name: 'Folder A' });

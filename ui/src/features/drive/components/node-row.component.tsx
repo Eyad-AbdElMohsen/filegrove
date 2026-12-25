@@ -1,7 +1,7 @@
+import type { NodeView } from '@filegrove/sdk';
 import { GripVertical } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { Button, Cell, Row } from 'react-aria-components';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Checkbox } from '../../../common/components/checkbox.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import type { NodeAction } from '../types/node-action.type.js';
@@ -20,12 +20,9 @@ export function NodeRow({
   userId,
 }: {
   columns: NodeColumn[];
-  node: Schemas['NodeViewResponseDto'];
-  onAction: (
-    action: NodeAction,
-    nodes: Schemas['NodeViewResponseDto'][],
-  ) => void;
-  onOpen: (node: Schemas['NodeViewResponseDto']) => void;
+  node: NodeView;
+  onAction: (action: NodeAction, nodes: NodeView[]) => void;
+  onOpen: (node: NodeView) => void;
   userId: string;
 }): ReactElement {
   const { messages } = useFilegrove();

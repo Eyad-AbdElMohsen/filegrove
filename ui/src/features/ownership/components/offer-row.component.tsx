@@ -1,5 +1,5 @@
+import type { Invitation } from '@filegrove/sdk';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Button } from '../../../common/components/button.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useFocusKeeper } from '../../../common/hooks/use-focus-keeper.hook.js';
@@ -15,7 +15,7 @@ export function OfferRow({
   onAnswer,
 }: {
   direction: OfferDirection;
-  offer: Schemas['InvitationResponseDto'];
+  offer: Invitation;
   onAnswer: (answer: OfferAnswer) => void;
 }): ReactElement {
   const { messages } = useFilegrove();

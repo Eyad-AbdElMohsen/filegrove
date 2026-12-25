@@ -1,7 +1,7 @@
+import type { ShareLink } from '@filegrove/sdk';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Form } from 'react-aria-components';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Checkbox } from '../../../common/components/checkbox.component.js';
 import { DialogActions } from '../../../common/components/dialog-actions.component.js';
 import { TextField } from '../../../common/components/text-field.component.js';
@@ -23,7 +23,7 @@ export function ShareLinkForm({
   onClose,
 }: {
   /** Null for a new one. */
-  link: Schemas['ShareLinkResponseDto'] | null;
+  link: ShareLink | null;
   nodeId: string;
   onClose: () => void;
 }): ReactElement {
@@ -132,9 +132,7 @@ export function ShareLinkForm({
   );
 }
 
-function getValues(
-  link: Schemas['ShareLinkResponseDto'] | null,
-): ShareLinkValues {
+function getValues(link: ShareLink | null): ShareLinkValues {
   return {
     allowDownload: link?.allowDownload ?? true,
     lastDay: link?.expiresAt ? toCalendarDay(new Date(link.expiresAt)) : null,

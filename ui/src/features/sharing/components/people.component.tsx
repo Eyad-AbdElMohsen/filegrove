@@ -1,10 +1,10 @@
+import type { FoundUser } from '@filegrove/sdk';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ShowMoreButton } from '../../../common/components/show-more-button.component.js';
 import { ErrorText } from '../../../common/components/error-text.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
-import type { AppUser } from '../../../types/app-user.type.js';
-import { useCurrentUser } from '../../drive/hooks/use-current-user.hook.js';
+import { useSession } from '../../drive/hooks/use-session.hook.js';
 import { useChangeMember } from '../hooks/use-change-member.hook.js';
 import { useMembers } from '../hooks/use-members.hook.js';
 import type { MemberChange } from '../types/member-change.type.js';
@@ -15,11 +15,11 @@ import { PersonPicker } from './person-picker.component.js';
 
 /** Everyone with an account who can open an item, and a way to add more. */
 export function People({ nodeId }: { nodeId: string }): ReactElement {
-  const { messages, searchUsers } = useFilegrove();
-  const { data: user } = useCurrentUser();
+  const { messages } = useFilegrove();
+  const { data: session } = useSession();
   const members = useMembers(nodeId);
   const changeMember = useChangeMember(nodeId);
-  const [person, setPerson] = useState<AppUser | null>(null);
+  const [person, setPerson] = useState<FoundUser | null>(null);
 
   function change(memberChange: MemberChange): void {
     // Disabling the controls meanwhile would lose the focus.
@@ -34,7 +34,7 @@ export function People({ nodeId }: { nodeId: string }): ReactElement {
 
   return (
     <>
-      {searchUsers && !person && (
+      {session?.canSearchUsers && !person && (
         <PersonPicker
           // The list below changes the role of those who are in it.
           excludedIds={(members.data ?? [])
@@ -43,7 +43,7 @@ export function People({ nodeId }: { nodeId: string }): ReactElement {
                 role === 'owner' || sourceNodeId === nodeId,
             )
             .map(({ userId }) => userId)
-            .concat(user?.id ?? [])}
+            .concat(session.userId)}
           label={messages.addPerson}
           onPick={setPerson}
         />

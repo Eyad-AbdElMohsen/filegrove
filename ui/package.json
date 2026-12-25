@@ -41,10 +41,11 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run build",
     "test": "vitest run",
     "test:e2e": "playwright test --project playground",
-    "test:package:install": "npm pack --pack-destination test/host && node -e \"fs.rmSync('test/host/node_modules/@filegrove', { recursive: true, force: true })\" && npm --prefix test/host install",
+    "test:package:install": "npm pack --pack-destination test/host && npm pack ../sdk --pack-destination test/host && node -e \"fs.rmSync('test/host/node_modules/@filegrove', { recursive: true, force: true })\" && npm --prefix test/host install",
     "test:package": "npm run build && npm run build:shared && npm run test:package:install && tsc -p test/host && playwright test --project package"
   },
   "peerDependencies": {
+    "@filegrove/sdk": "^0.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -63,6 +64,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@filegrove/sdk": "file:../sdk",
     "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

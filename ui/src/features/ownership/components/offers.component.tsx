@@ -1,6 +1,6 @@
+import type { Invitation } from '@filegrove/sdk';
 import { useId, useState } from 'react';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { ShowMoreButton } from '../../../common/components/show-more-button.component.js';
 import { ErrorText } from '../../../common/components/error-text.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
@@ -22,8 +22,7 @@ export function Offers({
   const headingId = useId();
   const list = useOffers(direction);
   const answerOffer = useAnswerOffer();
-  const [acceptedOffer, setAcceptedOffer] =
-    useState<Schemas['InvitationResponseDto']>();
+  const [acceptedOffer, setAcceptedOffer] = useState<Invitation>();
   const offers = list.data ?? [];
   // The list of items already explains a refresh that fails. Only offers that
   // may be hidden by a failure need a word here.

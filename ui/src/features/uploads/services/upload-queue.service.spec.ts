@@ -1,31 +1,16 @@
-import { delay, http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createErrorResponse } from '../../../../test/mocks/create-error-response.js';
-import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
-import {
-  answerStart,
-  failComplete,
-  mockUploads,
-} from '../../../../test/mocks/mock-uploads.js';
-import { STORAGE_URL } from '../../../../test/mocks/storage-url.constant.js';
-import { createApiClient } from '../../../api/services/api-client.service.js';
+import { DriveClient, FilegroveError } from '@filegrove/sdk';
+import type { Node } from '@filegrove/sdk';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FakeUpload } from '../../../../test/mocks/fake-upload.js';
 import type { UploadItem } from '../types/upload-item.type.js';
 import { UploadQueueService } from './upload-queue.service.js';
 
-vi.mock('../constants/upload.constant.js', () => ({
-  MAX_SIGNED_PARTS_PER_REQUEST: 2,
-  MAX_SILENCE_MILLISECONDS: 300,
-  MAX_UPLOADS_AT_ONCE: 3,
-  RETRY_DELAYS_MILLISECONDS: [0, 0],
-  SCREEN_UPDATE_MILLISECONDS: 0,
-}));
-
-const onItemsChange = vi.fn();
+const onDiscard = vi.fn();
 const onFailure = vi.fn();
-let requests: string[] = [];
+let uploads: FakeUpload[] = [];
 let queue: UploadQueueService;
 
-function addFile(content: string, name = 'plan.txt'): void {
+function addFile(content = 'aaaa', name = 'plan.txt'): void {
   void queue.addFiles(
     {
       files: [{ file: new File([content], name), folderPath: [] }],
@@ -35,280 +20,157 @@ function addFile(content: string, name = 'plan.txt'): void {
   );
 }
 
-function getOnlyItem(): UploadItem | undefined {
-  return queue.list.getItems()[0];
+/** Waits until the upload with this index has started, and returns it. */
+async function getUpload(index = 0): Promise<FakeUpload> {
+  await expect.poll(() => uploads[index]?.runCount).toBe(1);
+
+  return uploads[index] as FakeUpload;
 }
 
-function answerStartLater(): void {
-  mockCore.use(
-    http.post(`${API_URL}/v1/uploads`, async () => {
-      requests.push('start');
-      await delay(50);
-
-      return answerStart(1);
-    }),
-  );
+function getItem(id = '1'): UploadItem | undefined {
+  return queue.list.get(id);
 }
 
 async function waitForStatus(status: UploadItem['status']): Promise<void> {
-  await expect.poll(() => getOnlyItem()?.status).toBe(status);
+  await expect.poll(() => getItem()?.status).toBe(status);
 }
 
 beforeEach(() => {
-  requests = [];
-  mockUploads(requests);
-  queue = new UploadQueueService(
-    createApiClient(API_URL, () => Promise.resolve('token')),
-    onItemsChange,
-    onFailure,
+  const drive = new DriveClient();
+  uploads = [];
+  vi.spyOn(drive.files, 'createUpload').mockImplementation(
+    (content, { parentId = null } = {}) => {
+      const { name, size } = content as File;
+      const upload = new FakeUpload(name, parentId, size);
+      uploads.push(upload);
+
+      return upload as unknown as ReturnType<typeof drive.files.createUpload>;
+    },
   );
+  vi.spyOn(drive.folders, 'create').mockImplementation(({ name, parentId }) =>
+    Promise.resolve({ id: `${String(parentId)}/${name}` } as Node),
+  );
+  onDiscard.mockReset();
+  onFailure.mockReset();
+  queue = new UploadQueueService(drive, onDiscard, onFailure);
   queue.open();
 });
 
-afterEach(() => {
-  vi.clearAllMocks();
-});
-
 describe('UploadQueueService', () => {
-  it('sends the parts in order, and asks for more URLs when it needs them', async () => {
-    addFile('aaaabbbbccccd');
+  it('shows how far an upload is', async () => {
+    addFile();
+    const upload = await getUpload();
 
+    upload.send(3);
+    expect(getItem()).toMatchObject({ sentBytes: 3, status: 'sending' });
+    upload.send(4);
+    expect(getItem()).toMatchObject({ sentBytes: 4, status: 'finishing' });
+    upload.complete();
     await waitForStatus('done');
 
-    expect(requests).toEqual([
-      'start plan.txt in null',
-      'part-1 aaaa',
-      'part-2 bbbb',
-      'sign 3,4',
-      'part-3 cccc',
-      'part-4 d',
-      'complete',
-    ]);
-    expect(getOnlyItem()?.sentBytes).toBe(13);
-    expect(onItemsChange).toHaveBeenCalledExactlyOnceWith({
-      action: 'upload',
-      nodeIds: ['new-file'],
-    });
+    expect(upload.cancel).not.toHaveBeenCalled();
+    expect(onDiscard).not.toHaveBeenCalled();
   });
 
-  it('sends one empty part for an empty file', async () => {
-    addFile('');
-
-    await waitForStatus('done');
-
-    expect(requests).toEqual(['start plan.txt in null', 'part-1 ', 'complete']);
-  });
-
-  it('gets new URLs when the storage refuses one', async () => {
-    mockCore.use(
-      http.put(
-        `${STORAGE_URL}/part-2`,
-        () => new HttpResponse(null, { status: 403 }),
-        { once: true },
-      ),
-    );
-    addFile('aaaabbbb');
-
-    await waitForStatus('done');
-
-    expect(requests).toEqual([
-      'start plan.txt in null',
-      'part-1 aaaa',
-      'sign 2',
-      'part-2 bbbb',
-      'complete',
-    ]);
-  });
-
-  it('goes on after the last part when it was paused', async () => {
-    mockCore.use(
-      http.put(`${STORAGE_URL}/part-2`, () => delay('infinite'), {
-        once: true,
-      }),
-    );
-    addFile('aaaabbbb');
-    await expect.poll(() => requests).toContain('part-1 aaaa');
-    await expect.poll(() => getOnlyItem()?.sentBytes).toBe(4);
+  it('goes on with the same upload when it was paused', async () => {
+    addFile();
+    const upload = await getUpload();
+    upload.send(2);
 
     queue.pause('1');
-    await waitForStatus('paused');
+    expect(getItem()).toMatchObject({ sentBytes: 2, status: 'paused' });
+    // Parts that end late do not start it again.
+    upload.send(3);
+    expect(getItem()?.status).toBe('paused');
     queue.resume('1');
+    await expect.poll(() => upload.runCount).toBe(2);
+    upload.complete();
     await waitForStatus('done');
 
-    expect(
-      requests.filter((request) => request === 'part-1 aaaa'),
-    ).toHaveLength(1);
-    expect(
-      requests.filter((request) => request.startsWith('start')),
-    ).toHaveLength(1);
+    expect(uploads).toHaveLength(1);
     expect(onFailure).not.toHaveBeenCalled();
   });
 
-  it('starts only once when it is paused and resumed before core answers', async () => {
-    answerStartLater();
-    addFile('a');
-    await expect.poll(() => requests).toEqual(['start']);
-
-    queue.pause('1');
-    queue.resume('1');
-    await waitForStatus('done');
-
-    expect(requests).toEqual(['start', 'part-1 a', 'complete']);
-  });
-
-  it('frees the space of an upload that is canceled before core answers', async () => {
-    answerStartLater();
-    addFile('a');
-    await expect.poll(() => requests).toEqual(['start']);
+  it('frees the space of an upload that is canceled', async () => {
+    addFile();
+    const upload = await getUpload();
 
     queue.remove('1');
     expect(queue.list.getItems()).toEqual([]);
 
-    await expect.poll(() => requests).toEqual(['start', 'discard']);
+    await expect.poll(() => onDiscard).toHaveBeenCalledOnce();
+    expect(upload.cancel).toHaveBeenCalledOnce();
   });
 
   it('frees the space of an upload that cannot be tried again', async () => {
-    failComplete(409, 'CHANGED_MEANWHILE');
-    addFile('a');
+    addFile();
+    const upload = await getUpload();
+    const error = new FilegroveError('CHANGED_MEANWHILE');
+
+    upload.fail(error);
     await waitForStatus('failed');
 
-    await expect.poll(() => requests.at(-1)).toBe('discard');
-  });
-
-  it('starts from the beginning when core has lost the upload', async () => {
-    failComplete(404, 'UPLOAD_NOT_FOUND');
-    addFile('a');
-    await waitForStatus('failed');
-
-    queue.resume('1');
-    await waitForStatus('done');
-
-    expect(requests).toEqual([
-      'start plan.txt in null',
-      'part-1 a',
-      'discard',
-      'start plan.txt in null',
-      'part-1 a',
-      'complete',
-    ]);
-  });
-
-  it('sends everything again when a broken upload could not be freed', async () => {
-    failComplete(409, 'UPLOAD_INCOMPLETE');
-    mockCore.use(
-      http.delete(
-        `${API_URL}/v1/uploads/:id`,
-        () => {
-          requests.push('failed discard');
-
-          return createErrorResponse(429, 'TOO_MANY_REQUESTS');
-        },
-        { once: true },
-      ),
-    );
-    addFile('a');
-    await waitForStatus('failed');
-
-    queue.resume('1');
-    await waitForStatus('done');
-
-    expect(requests).toEqual([
-      'start plan.txt in null',
-      'part-1 a',
-      'failed discard',
-      'part-1 a',
-      'complete',
-    ]);
-  });
-
-  it('frees the space of a start without an answer when it is canceled', async () => {
-    mockCore.use(
-      http.post(`${API_URL}/v1/uploads`, () => HttpResponse.error()),
-    );
-    addFile('a');
-    await waitForStatus('failed');
-    mockCore.resetHandlers();
-    mockUploads(requests);
-
-    queue.remove('1');
-
-    await expect
-      .poll(() => requests)
-      .toEqual(['start plan.txt in null', 'discard']);
+    expect(getItem()?.error).toBe(error);
+    expect(onFailure).toHaveBeenCalledExactlyOnceWith(error);
+    await expect.poll(() => upload.cancel).toHaveBeenCalledOnce();
   });
 
   it('goes on when the network is back', async () => {
-    mockCore.use(http.put(`${STORAGE_URL}/part-2`, () => HttpResponse.error()));
-    addFile('aaaabbbb');
+    addFile();
+    const upload = await getUpload();
+    upload.fail(new FilegroveError('NETWORK_FAILED'));
     await waitForStatus('failed');
-    expect(getOnlyItem()?.error).toMatchObject({ code: 'NETWORK_FAILED' });
 
-    mockCore.resetHandlers();
-    mockUploads(requests);
     queue.resumeDisconnected();
-    await waitForStatus('done');
+    await expect.poll(() => upload.runCount).toBe(2);
+    upload.complete();
 
-    expect(
-      requests.filter((request) => request === 'part-1 aaaa'),
-    ).toHaveLength(1);
+    await waitForStatus('done');
   });
 
   it('frees the space later when it is canceled without a network', async () => {
-    mockCore.use(
-      http.put(`${STORAGE_URL}/part-1`, () => delay('infinite')),
-      http.delete(`${API_URL}/v1/uploads/:id`, () => HttpResponse.error(), {
-        once: true,
-      }),
-    );
-    addFile('a');
-    await expect.poll(() => requests).toEqual(['start plan.txt in null']);
-    queue.remove('1');
-    await delay(100);
-    expect(requests).not.toContain('discard');
+    addFile();
+    const upload = await getUpload();
+    upload.cancel.mockRejectedValueOnce(new FilegroveError('NETWORK_FAILED'));
 
+    queue.remove('1');
+    await expect.poll(() => upload.cancel).toHaveBeenCalledOnce();
+    expect(onDiscard).not.toHaveBeenCalled();
     queue.resumeDisconnected();
 
-    await expect.poll(() => requests).toContain('discard');
+    await expect.poll(() => onDiscard).toHaveBeenCalledOnce();
   });
 
-  it('sends a part again when the connection is silent', async () => {
-    mockCore.use(
-      http.put(`${STORAGE_URL}/part-1`, () => delay('infinite'), {
-        once: true,
+  it('closes only after the space of every upload is free', async () => {
+    addFile();
+    const upload = await getUpload();
+    let finishCancel = (): void => undefined;
+    const onClosed = vi.fn();
+    upload.cancel.mockReturnValue(
+      new Promise((resolve) => {
+        finishCancel = resolve;
       }),
     );
-    addFile('a');
 
-    await waitForStatus('done');
+    const closing = queue.close().then(onClosed);
+    await expect.poll(() => upload.cancel).toHaveBeenCalledOnce();
+    expect(onClosed).not.toHaveBeenCalled();
+    finishCancel();
+    await closing;
 
-    expect(requests).toContain('part-1 a');
+    expect(onClosed).toHaveBeenCalledOnce();
   });
 
   it('takes nothing after the drive is gone', async () => {
-    queue.close();
+    await queue.close();
 
-    addFile('a');
+    addFile();
 
     expect(queue.list.getItems()).toEqual([]);
-    await delay(50);
-    expect(requests).toEqual([]);
-  });
-
-  it('says when the file on the computer has changed', async () => {
-    mockCore.use(http.put(`${STORAGE_URL}/part-1`, () => HttpResponse.error()));
-    vi.spyOn(Blob.prototype, 'arrayBuffer').mockRejectedValue(
-      new DOMException('', 'NotReadableError'),
-    );
-    addFile('a');
-
-    await waitForStatus('failed');
-
-    expect(getOnlyItem()?.error).toMatchObject({ code: 'FILE_CHANGED' });
-    vi.restoreAllMocks();
+    expect(uploads).toEqual([]);
   });
 
   it('uploads three files at once', async () => {
-    mockCore.use(http.put(`${STORAGE_URL}/part-1`, () => delay('infinite')));
     for (const name of ['1', '2', '3', '4']) {
       addFile('a', name);
     }
@@ -321,7 +183,7 @@ describe('UploadQueueService', () => {
     ]);
 
     queue.remove('1');
-    await expect.poll(() => queue.list.get('4')?.status).toBe('sending');
+    await expect.poll(() => getItem('4')?.status).toBe('sending');
   });
 
   it('creates each folder once, with the folders above it first', async () => {
@@ -338,20 +200,12 @@ describe('UploadQueueService', () => {
       },
       'home',
     );
-    await expect
-      .poll(() => queue.list.getItems().map(({ status }) => status))
-      .toEqual(['done', 'done', 'done']);
+    await getUpload(2);
 
-    expect(
-      requests.filter((request) => request.startsWith('folder')).toSorted(),
-    ).toEqual([
-      'folder 2025 in Photos-id',
-      'folder Empty in Photos-id',
-      'folder Photos in home',
+    expect(uploads.map(({ parentId }) => parentId).toSorted()).toEqual([
+      'home/Photos',
+      'home/Photos/2025',
+      'home/Photos/2025',
     ]);
-    expect(
-      requests.filter((request) => request === 'start a.txt in 2025-id'),
-    ).toHaveLength(2);
-    expect(requests).toContain('start a.txt in Photos-id');
   });
 });

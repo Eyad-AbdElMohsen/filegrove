@@ -1,3 +1,4 @@
+import type { NodeView } from '@filegrove/sdk';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
@@ -8,24 +9,17 @@ import {
   createFolder,
 } from '../../../../test/mocks/create-node.js';
 import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Filegrove } from '../../../filegrove.component.js';
 import type { FilegroveLocation } from '../../../types/filegrove-location.type.js';
 
 const NODES_URL = `${API_URL}/v1/nodes`;
 
 function renderDrive(location?: FilegroveLocation): void {
-  render(
-    <Filegrove
-      apiUrl={API_URL}
-      getToken={() => Promise.resolve('token')}
-      location={location}
-    />,
-  );
+  render(<Filegrove location={location} />);
 }
 
 /** Lists these items, and remembers what is sent to change them. */
-function mockItems(nodes: Schemas['NodeViewResponseDto'][]): unknown[] {
+function mockItems(nodes: NodeView[]): unknown[] {
   const bodies: unknown[] = [];
   const answer = async ({
     request,
@@ -49,10 +43,7 @@ function mockItems(nodes: Schemas['NodeViewResponseDto'][]): unknown[] {
   return bodies;
 }
 
-function mockFolder(
-  folder: Schemas['NodeViewResponseDto'],
-  items: Schemas['NodeViewResponseDto'][] = [],
-): void {
+function mockFolder(folder: NodeView, items: NodeView[] = []): void {
   mockCore.use(
     http.get(`${NODES_URL}/${folder.id}`, () =>
       HttpResponse.json({ ...folder, ancestors: [] }),

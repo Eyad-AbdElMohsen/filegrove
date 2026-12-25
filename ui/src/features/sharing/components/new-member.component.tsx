@@ -1,10 +1,9 @@
+import type { FoundUser, ShareInput } from '@filegrove/sdk';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Button } from '../../../common/components/button.component.js';
 import { Select } from '../../../common/components/select.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
-import type { AppUser } from '../../../types/app-user.type.js';
 import type { MemberChange } from '../types/member-change.type.js';
 import styles from './new-member.module.css';
 
@@ -18,10 +17,10 @@ export function NewMember({
   isPending: boolean;
   onAdd: (change: MemberChange) => void;
   onCancel: () => void;
-  person: AppUser;
+  person: FoundUser;
 }): ReactElement {
   const { messages } = useFilegrove();
-  const [role, setRole] = useState<Schemas['SetGrantDto']['role']>('viewer');
+  const [role, setRole] = useState<ShareInput['role']>('viewer');
 
   return (
     <div className={styles.newMember}>

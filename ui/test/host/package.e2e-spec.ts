@@ -2,11 +2,19 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { createFile } from '../mocks/create-node.js';
-import { MONA } from '../mocks/users.constant.js';
+import { MONA_SESSION } from '../mocks/users.constant.js';
 
 const HEADERS = { 'Access-Control-Allow-Origin': '*' };
 
 test.beforeEach(async ({ page }) => {
+  // The backend of the app. The Arabic drive signs in as someone else.
+  await page.route('**/api/filegrove', async (route) => {
+    const userId = route.request().headers()['x-user'] ?? 'mona';
+
+    await route.fulfill({
+      json: { ...MONA_SESSION, token: `token-${userId}`, userId },
+    });
+  });
   await page.route('https://files.test/v1/**', async (route) => {
     const isAli =
       route.request().headers().authorization === 'Bearer token-ali';
@@ -15,13 +23,10 @@ test.beforeEach(async ({ page }) => {
 
     await route.fulfill({
       headers: HEADERS,
-      json:
-        pathname === '/v1/me'
-          ? MONA
-          : {
-              items: pathname === '/v1/nodes' ? [file] : [],
-              nextCursor: null,
-            },
+      json: {
+        items: pathname === '/v1/nodes' ? [file] : [],
+        nextCursor: null,
+      },
     });
   });
 });

@@ -1,4 +1,4 @@
-import type { Schemas } from '../../../api/types/api-client.type.js';
+import type { NodeView } from '@filegrove/sdk';
 
 /** What a user can do with one or more items. */
 export type NodeAction =
@@ -23,8 +23,5 @@ export interface NodeActionRule {
   isForMany: boolean;
 
   /** Must be true for each of the items. */
-  isAllowed: (
-    node: Schemas['NodeViewResponseDto'],
-    nodes: Schemas['NodeViewResponseDto'][],
-  ) => boolean;
+  isAllowed: (node: NodeView, nodes: NodeView[]) => boolean;
 }

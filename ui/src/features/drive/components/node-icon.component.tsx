@@ -1,3 +1,4 @@
+import type { NodeView } from '@filegrove/sdk';
 import {
   File,
   FileArchive,
@@ -9,7 +10,6 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import styles from './node-icon.module.css';
 
@@ -24,7 +24,7 @@ const FILE_ICONS: [pattern: RegExp, icon: LucideIcon][] = [
 export function NodeIcon({
   mimeType,
   type,
-}: Pick<Schemas['NodeViewResponseDto'], 'mimeType' | 'type'>): ReactElement {
+}: Pick<NodeView, 'mimeType' | 'type'>): ReactElement {
   const { messages } = useFilegrove();
 
   if (type === 'folder') {

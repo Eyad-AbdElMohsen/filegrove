@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { ApiClient } from '../../src/api/types/api-client.type.js';
+import type { DriveClient } from '@filegrove/sdk';
 import { ARABIC } from '../../src/i18n/constants/arabic.constant.js';
 import { ENGLISH } from '../../src/i18n/constants/english.constant.js';
 import { createUserClient } from './support/create-user-client.js';
@@ -9,14 +9,11 @@ import { uploadFile } from './support/upload-file.js';
 const TEXTS = { en: ENGLISH, ar: ARABIC };
 
 /** Creates `Work/Plans`, and `notes.txt` beside `Plans`. */
-async function createSharedFolder(api: ApiClient): Promise<string> {
-  const { data: work } = await api.POST('/v1/folders', {
-    body: { name: 'Work' },
-  });
-  const workId = work?.id ?? '';
-  await api.POST('/v1/folders', { body: { name: 'Plans', parentId: workId } });
+async function createSharedFolder(drive: DriveClient): Promise<string> {
+  const { id: workId } = await drive.folders.create({ name: 'Work' });
+  await drive.folders.create({ name: 'Plans', parentId: workId });
   await uploadFile(
-    api,
+    drive,
     { content: 'Hello', mimeType: 'text/plain', name: 'notes.txt' },
     workId,
   );
@@ -30,13 +27,13 @@ for (const locale of ['en', 'ar'] as const) {
   test(`opens a link with a password and without downloads (${locale})`, async ({
     page,
   }) => {
-    const { api } = createUserClient();
-    const nodeId = await createSharedFolder(api);
-    const { data: link } = await api.POST('/v1/nodes/{nodeId}/share-links', {
-      params: { path: { nodeId } },
-      body: { allowDownload: false, password: 'secret' },
+    const { drive } = createUserClient();
+    const nodeId = await createSharedFolder(drive);
+    const link = await drive.links.create(nodeId, {
+      allowDownload: false,
+      password: 'secret',
     });
-    await page.goto(`/shared.html?locale=${locale}#share=${link?.token ?? ''}`);
+    await page.goto(`/shared.html?locale=${locale}#share=${link.token}`);
 
     await expect(page.getByLabel(texts.password)).toBeFocused();
     await page.keyboard.type('wrong');
@@ -72,9 +69,7 @@ for (const locale of ['en', 'ar'] as const) {
       .analyze();
     expect(list.violations).toEqual([]);
 
-    await api.DELETE('/v1/share-links/{shareLinkId}', {
-      params: { path: { shareLinkId: link?.id ?? '' } },
-    });
+    await drive.links.delete(link.id);
     await page.getByRole('button', { name: 'Plans' }).press('Enter');
     await expect(page.getByText(texts.shareLinkGone)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Work' })).toHaveCount(0);
@@ -82,12 +77,9 @@ for (const locale of ['en', 'ar'] as const) {
 }
 
 test('downloads from a link that is open to anyone', async ({ page }) => {
-  const { api } = createUserClient();
-  const nodeId = await createSharedFolder(api);
-  await api.PUT('/v1/nodes/{nodeId}/link-access', {
-    params: { path: { nodeId } },
-    body: { role: 'viewer' },
-  });
+  const { drive } = createUserClient();
+  const nodeId = await createSharedFolder(drive);
+  await drive.links.setAccess(nodeId, 'viewer');
   await page.goto(`/shared.html#node=${nodeId}`);
 
   const download = page.waitForEvent('download');
@@ -99,12 +91,9 @@ test('downloads from a link that is open to anyone', async ({ page }) => {
 });
 
 test('lets people with an account edit through a link', async ({ page }) => {
-  const { api } = createUserClient();
-  const nodeId = await createSharedFolder(api);
-  await api.PUT('/v1/nodes/{nodeId}/link-access', {
-    params: { path: { nodeId } },
-    body: { role: 'editor' },
-  });
+  const { drive } = createUserClient();
+  const nodeId = await createSharedFolder(drive);
+  await drive.links.setAccess(nodeId, 'editor');
   await page.goto(`/shared.html#node=${nodeId}`);
 
   await page.getByRole('button', { name: ENGLISH.openInDrive }).click();

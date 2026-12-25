@@ -20,9 +20,9 @@ for (const locale of ['en', 'ar'] as const) {
   test(`opens every section, searches and stars (${locale})`, async ({
     page,
   }) => {
-    const { api, userName } = createUserClient();
-    await api.POST('/v1/folders', { body: { name: 'Work' } });
-    await api.POST('/v1/folders', { body: { name: 'Home' } });
+    const { drive, userName } = createUserClient();
+    await drive.folders.create({ name: 'Work' });
+    await drive.folders.create({ name: 'Home' });
     await page.goto(`/?user=${userName}&locale=${locale}`);
     const heading = page.getByRole('heading', { level: 2 });
     const sections = page.getByRole('navigation', {

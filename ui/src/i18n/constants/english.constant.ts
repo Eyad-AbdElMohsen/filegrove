@@ -229,6 +229,8 @@ export const ENGLISH: Messages = {
   nextFile: 'Next file',
   networkFailed: 'No connection. Check your network and try again.',
   notFound: 'This item is gone, or you no longer have access to it.',
+  routeNotFound: 'This app is not connected to Filegrove yet.',
+  notSignedIn: 'You are signed out. Sign in and try again.',
   tokenFailed: 'You could not be signed in. Reload the page.',
   userSuspended: 'This account is suspended.',
   insufficientRole: 'You are not allowed to do this here.',

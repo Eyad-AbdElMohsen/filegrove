@@ -1,8 +1,8 @@
+import type { NodeView } from '@filegrove/sdk';
 import type { Key, Selection } from 'react-aria-components';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 
 export interface NodeSelection {
   selectedIds: ReadonlySet<Key>;
-  selectedNodes: Schemas['NodeViewResponseDto'][];
+  selectedNodes: NodeView[];
   select: (selection: Selection) => void;
 }

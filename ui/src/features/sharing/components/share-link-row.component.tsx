@@ -1,22 +1,20 @@
+import type { ShareLink } from '@filegrove/sdk';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { useLocale } from 'react-aria-components';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { CopyButton } from '../../../common/components/copy-button.component.js';
 import { IconButton } from '../../../common/components/icon-button.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
+import { useSharePageUrl } from '../hooks/use-share-page-url.hook.js';
 import { createLink } from '../utilities/create-link.utility.js';
 import { DeleteShareLink } from './delete-share-link.component.js';
 import { ShareLinkForm } from './share-link-form.component.js';
 import styles from './share-link-row.module.css';
 
-export function ShareLinkRow({
-  link,
-}: {
-  link: Schemas['ShareLinkResponseDto'];
-}): ReactElement {
-  const { messages, sharePageUrl } = useFilegrove();
+export function ShareLinkRow({ link }: { link: ShareLink }): ReactElement {
+  const { messages } = useFilegrove();
+  const sharePageUrl = useSharePageUrl();
   const { locale } = useLocale();
   const [openPart, setOpenPart] = useState<'form' | 'question' | null>(null);
 
@@ -71,11 +69,7 @@ export function ShareLinkRow({
         <ShareLinkForm link={link} nodeId={link.nodeId} onClose={closePart} />
       )}
       {openPart === 'question' && (
-        <DeleteShareLink
-          nodeId={link.nodeId}
-          onCancel={closePart}
-          shareLinkId={link.id}
-        />
+        <DeleteShareLink onCancel={closePart} shareLinkId={link.id} />
       )}
     </li>
   );

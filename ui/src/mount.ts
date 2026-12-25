@@ -10,13 +10,10 @@ import type { MountedComponent } from './types/mounted-component.type.js';
 export type * from './types/public.type.js';
 export type { MountedComponent } from './types/mounted-component.type.js';
 
-/**
- * Puts the drive into an element of an app without React. For another user,
- * unmount it and mount it again.
- */
+/** Puts the drive into an element of an app without React. */
 export function mountFilegrove(
   element: Element,
-  options: FilegroveProps,
+  options: FilegroveProps = {},
 ): MountedComponent<FilegroveProps> {
   return mount(Filegrove, element, options);
 }

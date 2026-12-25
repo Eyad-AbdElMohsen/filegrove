@@ -6,8 +6,9 @@ import { SharedItemView } from './shared-item-view.component.js';
 import styles from './shared-page.module.css';
 
 export function SharedPage({
+  apiUrl,
   onOpenFolder,
-}: Pick<FilegroveSharedProps, 'onOpenFolder'>): ReactElement {
+}: Pick<FilegroveSharedProps, 'apiUrl' | 'onOpenFolder'>): ReactElement {
   const { messages } = useFilegrove();
   const target = useSharedTarget();
 
@@ -15,6 +16,7 @@ export function SharedPage({
     <section aria-label={messages.sharedLabel} className={styles.page}>
       {target ? (
         <SharedItemView
+          apiUrl={apiUrl}
           // Another link starts a new visit.
           key={target.kind === 'node' ? target.nodeId : target.token}
           onOpenFolder={onOpenFolder}

@@ -1,11 +1,9 @@
-import type { Schemas } from '../../src/api/types/api-client.type.js';
+import type { NodeView } from '@filegrove/sdk';
 
 let createdCount = 0;
 
 /** A folder of the signed-in user. Pass what matters for the test. */
-export function createFolder(
-  values: Partial<Schemas['NodeViewResponseDto']> = {},
-): Schemas['NodeViewResponseDto'] {
+export function createFolder(values: Partial<NodeView> = {}): NodeView {
   createdCount += 1;
 
   return {
@@ -31,9 +29,7 @@ export function createFolder(
   };
 }
 
-export function createFile(
-  values: Partial<Schemas['NodeViewResponseDto']> = {},
-): Schemas['NodeViewResponseDto'] {
+export function createFile(values: Partial<NodeView> = {}): NodeView {
   return createFolder({
     type: 'file',
     contentId: 'file-1',

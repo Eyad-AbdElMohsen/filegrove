@@ -1,32 +1,14 @@
+import type { DriveChange } from '@filegrove/sdk';
+import type { ConnectionOptions } from '../connection/types/connection-options.type.js';
 import type { Locale, Messages } from '../i18n/types/messages.type.js';
-import type { AppUser } from './app-user.type.js';
-import type { FilegroveChange } from './filegrove-change.type.js';
 import type { FilegroveFailure } from './filegrove-failure.type.js';
 import type { FilegroveLocation } from './filegrove-location.type.js';
 
-export interface FilegroveProps {
-  /** Address of Filegrove core, such as `https://files.example.com`. */
-  apiUrl: string;
-
-  /**
-   * Returns a new user token. Your backend gets it from core with the API key.
-   * To show the drive of another user, also change the `key` of the component.
-   */
-  getToken: () => Promise<string>;
-
-  /**
-   * Finds people in your app by what the user types. Without it, nobody new can
-   * be added to an item.
-   */
-  searchUsers?: (query: string, signal: AbortSignal) => Promise<AppUser[]>;
-
-  /**
-   * The page of your app that shows `FilegroveShared`. What to show is added
-   * after a `#`, so the address cannot have one of its own. Without it, no new
-   * links can be made.
-   */
-  sharePageUrl?: string;
-
+/**
+ * Nothing here is needed. Inside `FilegroveProvider`, that one has the
+ * connection, so `endpoint`, `headers` and `credentials` do nothing here.
+ */
+export interface FilegroveProps extends ConnectionOptions {
   /** English by default. */
   locale?: Locale;
 
@@ -45,10 +27,14 @@ export interface FilegroveProps {
   onLocationChange?: (location: FilegroveLocation) => void;
 
   /**
-   * Called after core has saved a change of the user, such as an upload. Stars
-   * are not told, because only the user sees them.
+   * Your own page for links, which shows `FilegroveShared`. What to show is
+   * added after a `#`, so the address cannot have one of its own. Without it,
+   * links open the page that Filegrove itself has.
    */
-  onChange?: (change: FilegroveChange) => void;
+  sharePageUrl?: string;
+
+  /** Called after a change is saved. Stars only matter to the user. */
+  onChange?: (change: DriveChange) => void;
 
   /** For your own logs. The user has already seen a message. */
   onError?: (failure: FilegroveFailure) => void;

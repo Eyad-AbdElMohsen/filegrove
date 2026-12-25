@@ -1,6 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { shouldRetry } from '../../api/utilities/should-retry.utility.js';
 
 const FRESH_MILLISECONDS = 30 * 1000;
 
@@ -14,7 +13,8 @@ export function useQueryClient(
         queryCache: new QueryCache({ onError: reportFailure }),
         mutationCache: new MutationCache({ onError: reportFailure }),
         defaultOptions: {
-          queries: { retry: shouldRetry, staleTime: FRESH_MILLISECONDS },
+          // The SDK has already tried again.
+          queries: { retry: false, staleTime: FRESH_MILLISECONDS },
         },
       }),
   );

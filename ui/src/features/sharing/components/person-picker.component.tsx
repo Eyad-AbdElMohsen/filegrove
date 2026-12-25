@@ -1,3 +1,4 @@
+import type { FoundUser } from '@filegrove/sdk';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import {
@@ -11,7 +12,6 @@ import {
 } from 'react-aria-components';
 import { describeError } from '../../../i18n/utilities/describe-error.utility.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
-import type { AppUser } from '../../../types/app-user.type.js';
 import { useFoundUsers } from '../hooks/use-found-users.hook.js';
 import styles from './person-picker.module.css';
 
@@ -24,7 +24,7 @@ export function PersonPicker({
   /** People who cannot be picked here. */
   excludedIds: string[];
   label: string;
-  onPick: (person: AppUser) => void;
+  onPick: (person: FoundUser) => void;
 }): ReactElement {
   const { messages } = useFilegrove();
   const [text, setText] = useState('');
@@ -62,7 +62,7 @@ export function PersonPicker({
       <Label>{label}</Label>
       <Input className={styles.input} dir="auto" />
       <Popover className={styles.popover}>
-        <ListBox<AppUser>
+        <ListBox<FoundUser>
           className={styles.list}
           renderEmptyState={() => (
             <p className={styles.empty}>{describeEmptyList()}</p>

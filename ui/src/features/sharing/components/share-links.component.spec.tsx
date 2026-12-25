@@ -1,9 +1,10 @@
 import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createErrorResponse } from '../../../../test/mocks/create-error-response.js';
-import { mockCore } from '../../../../test/mocks/mock-core.js';
+import { createFolder } from '../../../../test/mocks/create-node.js';
+import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
 import {
   PLAN_URL,
   SHARE_LINK,
@@ -33,7 +34,7 @@ describe('Links of an item', () => {
 
     expect(await within(dialog).findByText('Copied')).toBeVisible();
     expect(await navigator.clipboard.readText()).toBe(
-      'https://app.test/shared#node=plan',
+      'https://files.test/shared#node=plan',
     );
     expect(core.changes).toEqual(['PUT link-access {"role":"viewer"}']);
   });
@@ -48,7 +49,7 @@ describe('Links of an item', () => {
     );
 
     expect(await within(dialog).findByRole('textbox')).toHaveValue(
-      'https://app.test/shared#share=id.secret',
+      'https://files.test/shared#share=id.secret',
     );
   });
 
@@ -149,26 +150,44 @@ describe('Links of an item', () => {
       .not.toBeInTheDocument();
   });
 
-  it('makes no new links without a page to open them', async () => {
-    core.links = [SHARE_LINK];
-    core.linkAccess = {
-      role: 'editor',
-      effectiveRole: 'editor',
-      sourceNodeId: 'plan',
-    };
-    const dialog = await openShareDialog('Links', { sharePageUrl: undefined });
-    await within(dialog).findByText(/^Link from/);
+  it.each([
+    // The page of core cannot lead anyone to their drive.
+    [undefined, ['No access', 'Can view'], 'https://files.test/shared'],
+    [
+      'https://app.test/links',
+      ['No access', 'Can view', 'Can edit'],
+      'https://app.test/links',
+    ],
+  ])(
+    'opens links on the page of the app, or else of core: %s',
+    async (sharePageUrl, roles, pageUrl) => {
+      const user = userEvent.setup();
+      mockCore.use(
+        http.get(`${API_URL}/v1/nodes`, () =>
+          HttpResponse.json({
+            items: [createFolder({ id: 'plan', name: 'plan.pdf' })],
+            nextCursor: null,
+          }),
+        ),
+      );
+      core.links = [SHARE_LINK];
+      const dialog = await openShareDialog('Links', { sharePageUrl });
 
-    expect(
-      within(dialog).queryByRole('button', { name: /New link|Copy link/ }),
-    ).not.toBeInTheDocument();
-    await userEvent.click(
-      within(dialog).getByRole('button', { name: /Anyone with the link/ }),
-    );
-    expect(
-      screen
-        .getAllByRole('menuitemradio')
-        .map(({ textContent }) => textContent),
-    ).toEqual(['No access', 'Can edit']);
-  });
+      await user.click(
+        await within(dialog).findByRole('button', { name: 'Copy link' }),
+      );
+      await user.click(
+        within(dialog).getByRole('button', { name: /Anyone with the link/ }),
+      );
+
+      expect(await navigator.clipboard.readText()).toBe(
+        `${pageUrl}#share=id.secret`,
+      );
+      expect(
+        screen
+          .getAllByRole('menuitemradio')
+          .map(({ textContent }) => textContent),
+      ).toEqual(roles);
+    },
+  );
 });

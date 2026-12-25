@@ -1,6 +1,6 @@
+import { FilegroveError } from '@filegrove/sdk';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { FilegroveApiError } from '../../../api/errors/filegrove-api.error.js';
 import { ErrorState } from '../../../common/components/error-state.component.js';
 import { LoadingState } from '../../../common/components/loading-state.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
@@ -40,7 +40,7 @@ export function PreviewContent({
   if (!url || isBroken) {
     return (
       <ErrorState
-        error={error ?? new FilegroveApiError('STORAGE_FAILED')}
+        error={error ?? new FilegroveError('STORAGE_FAILED')}
         onRetry={() => {
           setIsBroken(false);
           void refetch();

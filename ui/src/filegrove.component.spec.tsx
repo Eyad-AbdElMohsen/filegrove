@@ -4,12 +4,10 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createErrorResponse } from '../test/mocks/create-error-response.js';
 import { createFolder } from '../test/mocks/create-node.js';
-import { API_URL, mockCore } from '../test/mocks/mock-core.js';
-import { MONA } from '../test/mocks/users.constant.js';
+import { API_URL, mockCore, ROUTE_URL } from '../test/mocks/mock-core.js';
+import { MONA_SESSION } from '../test/mocks/users.constant.js';
 import { ARABIC } from './i18n/constants/arabic.constant.js';
 import { Filegrove } from './filegrove.component.js';
-
-const getToken = (): Promise<string> => Promise.resolve('token');
 
 describe('Filegrove', () => {
   afterEach(() => {
@@ -17,7 +15,7 @@ describe('Filegrove', () => {
   });
 
   it('opens the drive of the user that the app signed in', async () => {
-    render(<Filegrove apiUrl={API_URL} getToken={getToken} />);
+    render(<Filegrove />);
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading');
     expect(
@@ -26,7 +24,7 @@ describe('Filegrove', () => {
   });
 
   it('is in Arabic, from right to left', async () => {
-    render(<Filegrove apiUrl={API_URL} getToken={getToken} locale="ar" />);
+    render(<Filegrove locale="ar" />);
 
     const text = await screen.findByRole('heading', {
       name: ARABIC.myFiles,
@@ -37,11 +35,7 @@ describe('Filegrove', () => {
 
   it('uses the texts of the app', async () => {
     render(
-      <Filegrove
-        apiUrl={API_URL}
-        getToken={getToken}
-        messages={{ myFiles: 'Team files', loading: undefined }}
-      />,
+      <Filegrove messages={{ myFiles: 'Team files', loading: undefined }} />,
     );
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading');
@@ -52,16 +46,12 @@ describe('Filegrove', () => {
 
   it('explains a failure, tells the app, and can try again', async () => {
     mockCore.use(
-      http.get(
-        `${API_URL}/v1/me`,
-        () => createErrorResponse(403, 'USER_SUSPENDED'),
-        { once: true },
-      ),
+      http.post(ROUTE_URL, () => createErrorResponse(403, 'USER_SUSPENDED'), {
+        once: true,
+      }),
     );
     const onError = vi.fn();
-    render(
-      <Filegrove apiUrl={API_URL} getToken={getToken} onError={onError} />,
-    );
+    render(<Filegrove onError={onError} />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This account is suspended.',
@@ -92,9 +82,7 @@ describe('Filegrove', () => {
     const reportError = vi
       .spyOn(window, 'reportError')
       .mockReturnValue(undefined);
-    render(
-      <Filegrove apiUrl={API_URL} getToken={getToken} onChange={onChange} />,
-    );
+    render(<Filegrove onChange={onChange} />);
     await userEvent.click(
       await screen.findByRole('button', { name: 'New folder' }),
     );
@@ -115,46 +103,104 @@ describe('Filegrove', () => {
     });
   });
 
-  it('takes everything away when the user is suspended', async () => {
-    render(<Filegrove apiUrl={API_URL} getToken={getToken} />);
-    await screen.findByRole('heading', { name: 'My files' });
+  it('says when the backend of the app has no route', async () => {
     mockCore.use(
-      http.get(`${API_URL}/v1/me`, () =>
-        createErrorResponse(403, 'USER_SUSPENDED'),
-      ),
+      http.post(ROUTE_URL, () => new HttpResponse('<html>', { status: 404 })),
     );
+    render(<Filegrove />);
 
-    vi.setSystemTime(Date.now() + 60_000);
-    window.dispatchEvent(new Event('visibilitychange'));
-
-    expect(await screen.findByRole('alert')).toBeVisible();
-    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This app is not connected to Filegrove yet.',
+    );
+    expect(
+      screen.getByText(/No Filegrove route at \/api\/filegrove/),
+    ).toBeVisible();
   });
 
-  it('uses the newest function of the app, and only when needed', async () => {
+  it('calls the route of the app with its newest headers', async () => {
+    const requests: string[] = [];
+    mockCore.use(
+      http.post('*/files-route', ({ request }) => {
+        requests.push(request.headers.get('X-App') ?? '');
+
+        return HttpResponse.json(MONA_SESSION);
+      }),
+    );
     const { rerender } = render(
-      <Filegrove apiUrl={API_URL} getToken={getToken} />,
+      <Filegrove endpoint="/files-route" headers={() => ({ 'X-App': '1' })} />,
     );
     await screen.findByRole('heading', { name: 'My files' });
-    const newGetToken = vi.fn(() => Promise.resolve('new-token'));
 
-    rerender(<Filegrove apiUrl={API_URL} getToken={newGetToken} />);
+    rerender(
+      <Filegrove endpoint="/files-route" headers={() => ({ 'X-App': '2' })} />,
+    );
     expect(screen.getByRole('heading', { name: 'My files' })).toBeVisible();
-    expect(newGetToken).not.toHaveBeenCalled();
+    comeBackLater();
 
+    await expect.poll(() => requests).toEqual(['1', '2']);
+  });
+
+  it.each([
+    [401, 'NOT_SIGNED_IN', 'You are signed out.'],
+    [403, 'USER_SUSPENDED', 'This account is suspended.'],
+  ] as const)(
+    'takes everything away when the user may not be here: %s %s',
+    async (status, code, text) => {
+      render(<Filegrove />);
+      await screen.findByRole('heading', { name: 'My files' });
+      mockCore.use(
+        http.post(ROUTE_URL, () =>
+          HttpResponse.json({ error: { code } }, { status }),
+        ),
+      );
+
+      comeBackLater();
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(text);
+      expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    },
+  );
+
+  it('shows the drive of the next user when someone else signs in', async () => {
+    const onError = vi.fn();
     mockCore.use(
-      http.get(`${API_URL}/v1/me`, ({ request }) =>
-        request.headers.get('Authorization') === 'Bearer new-token'
-          ? HttpResponse.json(MONA)
-          : createErrorResponse(401, 'INVALID_USER_TOKEN'),
+      http.get(`${API_URL}/v1/nodes`, ({ request }) =>
+        HttpResponse.json({
+          items: [
+            createFolder({
+              name: `Files for ${String(request.headers.get('Authorization'))}`,
+            }),
+          ],
+          nextCursor: null,
+        }),
       ),
     );
-    vi.setSystemTime(Date.now() + 60_000);
-    window.dispatchEvent(new Event('visibilitychange'));
+    render(<Filegrove onError={onError} />);
+    await screen.findByText('Files for Bearer token-of-mona');
+    mockCore.use(
+      http.post(ROUTE_URL, () =>
+        HttpResponse.json({
+          ...MONA_SESSION,
+          token: 'token-of-ali',
+          userId: 'ali',
+        }),
+      ),
+    );
 
-    await waitFor(() => {
-      expect(newGetToken).toHaveBeenCalledOnce();
-    });
-    expect(screen.getByRole('heading', { name: 'My files' })).toBeVisible();
+    comeBackLater();
+
+    expect(
+      await screen.findByText('Files for Bearer token-of-ali'),
+    ).toBeVisible();
+    expect(
+      screen.queryByText('Files for Bearer token-of-mona'),
+    ).not.toBeInTheDocument();
+    expect(onError).not.toHaveBeenCalled();
   });
 });
+
+/** The user looks at another page for a minute. */
+function comeBackLater(): void {
+  vi.setSystemTime(Date.now() + 60_000);
+  window.dispatchEvent(new Event('visibilitychange'));
+}

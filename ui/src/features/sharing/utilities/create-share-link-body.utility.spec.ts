@@ -1,8 +1,8 @@
+import type { ShareLink } from '@filegrove/sdk';
 import { describe, expect, it } from 'vitest';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { createShareLinkBody } from './create-share-link-body.utility.js';
 
-const LINK: Schemas['ShareLinkResponseDto'] = {
+const LINK: ShareLink = {
   id: 'link',
   nodeId: 'plan',
   token: 'token',

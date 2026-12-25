@@ -1,3 +1,4 @@
+import type { NodeView } from '@filegrove/sdk';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -8,23 +9,16 @@ import {
   createFolder,
 } from '../../../../test/mocks/create-node.js';
 import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Filegrove } from '../../../filegrove.component.js';
 import { ARABIC } from '../../../i18n/constants/arabic.constant.js';
 
 const NODES_URL = `${API_URL}/v1/nodes`;
 
 function renderDrive(locale: 'en' | 'ar' = 'en'): void {
-  render(
-    <Filegrove
-      apiUrl={API_URL}
-      getToken={() => Promise.resolve('token')}
-      locale={locale}
-    />,
-  );
+  render(<Filegrove locale={locale} />);
 }
 
-function mockMyFiles(items: Schemas['NodeViewResponseDto'][]): void {
+function mockMyFiles(items: NodeView[]): void {
   mockCore.use(
     http.get(NODES_URL, () => HttpResponse.json({ items, nextCursor: null })),
   );

@@ -1,4 +1,4 @@
-import type { Schemas } from '../../../api/types/api-client.type.js';
+import type { NodeView } from '@filegrove/sdk';
 import { MAX_ITEMS_PER_CHANGE } from '../constants/max-items-per-change.constant.js';
 import type { NodeAction, NodeActionRule } from '../types/node-action.type.js';
 
@@ -102,9 +102,7 @@ const RULES: NodeActionRule[] = [
  * The actions to show for one or more items. This is the only place that
  * compares the roles of items.
  */
-export function getNodeActions(
-  nodes: Schemas['NodeViewResponseDto'][],
-): NodeAction[] {
+export function getNodeActions(nodes: NodeView[]): NodeAction[] {
   if (nodes.length > MAX_ITEMS_PER_CHANGE) {
     return [];
   }

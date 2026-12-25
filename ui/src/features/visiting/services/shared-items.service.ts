@@ -1,4 +1,4 @@
-import { FilegroveApiError } from '../../../api/errors/filegrove-api.error.js';
+import { FilegroveError } from '@filegrove/sdk';
 import type { ApiClient, Schemas } from '../../../api/types/api-client.type.js';
 import { getData } from '../../../api/utilities/get-data.utility.js';
 import type { SharedItem } from '../types/shared-item.type.js';
@@ -44,7 +44,7 @@ export class SharedItemsService {
       return item;
     } catch (error) {
       if (
-        error instanceof FilegroveApiError &&
+        error instanceof FilegroveError &&
         error.code === 'PASSWORD_REQUIRED'
       ) {
         return null;

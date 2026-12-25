@@ -1,3 +1,4 @@
+import type { Invitation } from '@filegrove/sdk';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
@@ -7,19 +8,20 @@ import {
   createFile,
   createFolder,
 } from '../../../../test/mocks/create-node.js';
-import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
-import type { Schemas } from '../../../api/types/api-client.type.js';
+import {
+  API_URL,
+  mockCore,
+  ROUTE_URL,
+} from '../../../../test/mocks/mock-core.js';
+import { MONA, MONA_SESSION } from '../../../../test/mocks/users.constant.js';
 import { Filegrove } from '../../../filegrove.component.js';
 import type { FilegroveProps } from '../../../types/filegrove-props.type.js';
 
 const OFFERS_URL = `${API_URL}/v1/ownership-invitations`;
 
-const MONA = { id: 'mona', name: 'Mona' };
 const ALI = { id: 'ali', name: 'Ali', details: 'ali@app.test' };
 
-function createOffer(
-  direction: 'received' | 'sent',
-): Schemas['InvitationResponseDto'] {
+function createOffer(direction: 'received' | 'sent'): Invitation {
   return {
     id: 'offer',
     node: createFile({ id: 'plan', name: 'plan.pdf' }),
@@ -30,20 +32,13 @@ function createOffer(
 }
 
 /** The offers that wait for an answer, by direction. */
-let offers: Record<string, Schemas['InvitationResponseDto'][]> = {};
+let offers: Record<string, Invitation[]> = {};
 
 /** What was sent to core. */
 let changes: unknown[] = [];
 
-function renderDrive(props: Partial<FilegroveProps> = {}): void {
-  render(
-    <Filegrove
-      apiUrl={API_URL}
-      getToken={() => Promise.resolve('token')}
-      searchUsers={() => Promise.resolve([MONA, ALI])}
-      {...props}
-    />,
-  );
+function renderDrive(props: FilegroveProps = {}): void {
+  render(<Filegrove {...props} />);
 }
 
 async function openOfferDialog(name: string): Promise<HTMLElement> {
@@ -184,7 +179,12 @@ describe('Ownership', () => {
   });
 
   it('cannot offer without a way to find people', async () => {
-    renderDrive({ searchUsers: undefined });
+    mockCore.use(
+      http.post(ROUTE_URL, () =>
+        HttpResponse.json({ ...MONA_SESSION, canSearchUsers: false }),
+      ),
+    );
+    renderDrive();
 
     await userEvent.click(
       await screen.findByRole('button', { name: 'Actions for plan.pdf' }),
@@ -233,12 +233,13 @@ describe('Ownership', () => {
         .poll(() => screen.queryByRole('region', { name: title }))
         .not.toBeInTheDocument();
       expect(changes).toEqual([answer]);
-      // Only a new owner is a change of the item.
-      expect(onChange.mock.calls).toEqual(
-        answer === 'accept'
-          ? [[{ action: 'takeOver', nodeIds: ['plan'] }]]
-          : [],
-      );
+      expect(onChange.mock.calls).toEqual([
+        [
+          answer === 'accept'
+            ? { action: 'takeOver', nodeIds: ['plan'] }
+            : { action: 'offer', nodeIds: [] },
+        ],
+      ]);
     },
   );
 

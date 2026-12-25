@@ -3,70 +3,46 @@ import { useMemo, useRef } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { UNSAFE_PortalProvider as PortalProvider } from 'react-aria';
 import { I18nProvider } from 'react-aria-components';
-import { useApiClient } from '../../api/hooks/use-api-client.hook.js';
 import { DIRECTIONS } from '../../i18n/constants/locales.constant.js';
 import { createMessages } from '../../i18n/utilities/create-messages.utility.js';
-import type { FilegroveChange } from '../../types/filegrove-change.type.js';
 import type { FilegroveProps } from '../../types/filegrove-props.type.js';
 import { FilegroveContext } from '../contexts/filegrove.context.js';
 import { useLatestCallback } from '../hooks/use-latest-callback.hook.js';
 import { useQueryClient } from '../hooks/use-query-client.hook.js';
+import { callApp } from '../utilities/call-app.utility.js';
 import { describeFailure } from '../utilities/describe-failure.utility.js';
-import styles from './filegrove-provider.module.css';
+import styles from './filegrove-frame.module.css';
 
-/** Gives one drive its own connection, cache, language and look. */
-export function FilegroveProvider({
-  apiUrl,
-  getToken,
+/** Gives a drive, or a page for a link, its own cache, language and look. */
+export function FilegroveFrame({
+  children,
   locale = 'en',
   messages,
-  theme = 'system',
-  onChange,
   onError,
-  searchUsers,
   sharePageUrl,
-  children,
-}: Partial<FilegroveProps> &
-  Pick<FilegroveProps, 'apiUrl'> & { children: ReactNode }): ReactElement {
+  theme = 'system',
+}: Pick<
+  FilegroveProps,
+  'locale' | 'messages' | 'onError' | 'sharePageUrl' | 'theme'
+> & { children: ReactNode }): ReactElement {
   const reportFailure = useLatestCallback((error: Error) => {
-    if (error.name === 'AbortError') {
-      // Stopped on purpose, such as when the drive goes away.
-      return;
-    }
+    const failure = describeFailure(error);
 
-    tellApp(() => onError?.(describeFailure(error)));
-  });
-  const reportChange = useLatestCallback((change: FilegroveChange) => {
-    tellApp(() => onChange?.(change));
+    // Both stop on purpose. The next user gets a new drive by itself.
+    if (error.name !== 'AbortError' && failure.code !== 'USER_CHANGED') {
+      callApp(() => onError?.(failure));
+    }
   });
   const queryClient = useQueryClient(reportFailure);
-  const api = useApiClient(apiUrl, getToken);
-  const searchLatestUsers = useLatestCallback(
-    async (query: string, signal: AbortSignal) =>
-      searchUsers?.(query, signal) ?? [],
-  );
-  const canSearchUsers = searchUsers !== undefined;
   const rootRef = useRef<HTMLDivElement>(null);
   const context = useMemo(
     () => ({
-      api,
       focusDrive: () => rootRef.current?.focus(),
       messages: createMessages(locale, messages),
-      reportChange,
       reportFailure,
-      searchUsers: canSearchUsers ? searchLatestUsers : undefined,
       sharePageUrl,
     }),
-    [
-      api,
-      canSearchUsers,
-      locale,
-      messages,
-      reportChange,
-      reportFailure,
-      searchLatestUsers,
-      sharePageUrl,
-    ],
+    [locale, messages, reportFailure, sharePageUrl],
   );
 
   return (
@@ -90,13 +66,4 @@ export function FilegroveProvider({
       </QueryClientProvider>
     </FilegroveContext>
   );
-}
-
-/** A mistake in the app shows in the console, and the drive goes on. */
-function tellApp(callback: () => void): void {
-  try {
-    callback();
-  } catch (appError) {
-    window.reportError(appError);
-  }
 }

@@ -19,13 +19,7 @@ import type { FilegroveProps } from '../../../types/filegrove-props.type.js';
 const PART_URL = `${STORAGE_URL}/part-1`;
 
 function renderDrive(props: Partial<FilegroveProps> = {}): HTMLElement {
-  return render(
-    <Filegrove
-      apiUrl={API_URL}
-      getToken={() => Promise.resolve('token')}
-      {...props}
-    />,
-  ).container;
+  return render(<Filegrove {...props} />).container;
 }
 
 /** The window of the browser cannot open here, so this fills its input. */
@@ -147,9 +141,7 @@ describe('Uploading', () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const { container, unmount } = render(
-      <Filegrove apiUrl={API_URL} getToken={() => Promise.resolve('token')} />,
-    );
+    const { container, unmount } = render(<Filegrove />);
     await chooseFiles(container, [new File(['plan'], 'plan.pdf')]);
     await screen.findByText('Uploading 1 file');
 

@@ -1,6 +1,6 @@
+import type { NodeView } from '@filegrove/sdk';
 import { useId, useState } from 'react';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { isAccessLost } from '../../../api/utilities/is-access-lost.utility.js';
 import { ErrorState } from '../../../common/components/error-state.component.js';
 import { LoadingState } from '../../../common/components/loading-state.component.js';
@@ -88,7 +88,7 @@ export function LocationView({
     void (list.isFetchNextPageError ? list.fetchNextPage() : list.refetch());
   }
 
-  function open(node: Schemas['NodeViewResponseDto']): void {
+  function open(node: NodeView): void {
     if (node.type === 'folder') {
       onNavigate({ section: getHomeSection(node), folderId: node.id });
     } else {
@@ -99,10 +99,7 @@ export function LocationView({
     }
   }
 
-  function runAction(
-    action: NodeAction,
-    actionNodes: Schemas['NodeViewResponseDto'][],
-  ): void {
+  function runAction(action: NodeAction, actionNodes: NodeView[]): void {
     const [firstNode] = actionNodes;
 
     if (!firstNode) {

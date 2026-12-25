@@ -12,8 +12,6 @@
       import { mountFilegrove } from '/files/filegrove-mount.js';
 
       const options = {
-        apiUrl: 'https://files.test',
-        getToken: () => Promise.resolve('token-mona'),
         location: { section: 'myFiles' },
         onLocationChange: (location) => {
           drive.update({ ...options, location });

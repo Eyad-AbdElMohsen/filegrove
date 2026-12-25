@@ -1,7 +1,8 @@
+import { FilegroveError } from '@filegrove/sdk';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { FilegroveApiError } from '../../../api/errors/filegrove-api.error.js';
-import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
+import { createApiClient } from '../../../api/services/api-client.service.js';
+import { shouldRetry } from '../../../api/utilities/should-retry.utility.js';
 import { SharedItemsService } from '../services/shared-items.service.js';
 import type { SharedItemReader } from '../types/shared-item-reader.type.js';
 import type { SharedItem } from '../types/shared-item.type.js';
@@ -11,7 +12,10 @@ import type { SharedTarget } from '../types/shared-target.type.js';
 const CHECK_MILLISECONDS = 5 * 60 * 1000;
 
 /** Opens a link, and again shortly before core would end the visit. */
-export function useSharedItem(target: SharedTarget): {
+export function useSharedItem(
+  apiUrl: string,
+  target: SharedTarget,
+): {
   error: Error | null;
   isPending: boolean;
   /** Undefined until core has answered. */
@@ -21,9 +25,10 @@ export function useSharedItem(target: SharedTarget): {
   retry: () => void;
   tryPassword: (password: string) => void;
 } {
-  const { api } = useFilegrove();
   const visitId = useId();
-  const [service] = useState(() => new SharedItemsService(api, target));
+  const [service] = useState(
+    () => new SharedItemsService(createApiClient(apiUrl), target),
+  );
   const [attempt, setAttempt] = useState<{ count: number; password?: string }>({
     count: 0,
   });
@@ -33,6 +38,7 @@ export function useSharedItem(target: SharedTarget): {
     queryKey: ['shared-item', target, attempt.count],
     queryFn: ({ signal }) => service.open(attempt.password, signal),
     gcTime: 0,
+    retry: shouldRetry,
     staleTime: ({ state }) => getVisitMilliseconds(state.data),
     refetchInterval: ({ state }) => getVisitMilliseconds(state.data),
   });
@@ -89,6 +95,6 @@ function getVisitMilliseconds(item: SharedItem | null | undefined): number {
     : CHECK_MILLISECONDS;
 }
 
-function hasCode(error: unknown, code: FilegroveApiError['code']): boolean {
-  return error instanceof FilegroveApiError && error.code === code;
+function hasCode(error: unknown, code: FilegroveError['code']): boolean {
+  return error instanceof FilegroveError && error.code === code;
 }

@@ -1,4 +1,4 @@
-import type { Schemas } from '../../../api/types/api-client.type.js';
+import type { ShareLink, ShareLinkChanges } from '@filegrove/sdk';
 import type { ShareLinkValues } from '../types/share-link-values.type.js';
 import { getEndOfDay, toCalendarDay } from './calendar-day.utility.js';
 
@@ -8,8 +8,8 @@ import { getEndOfDay, toCalendarDay } from './calendar-day.utility.js';
  */
 export function createShareLinkBody(
   { allowDownload, lastDay, password }: ShareLinkValues,
-  link: Schemas['ShareLinkResponseDto'] | null,
-): Schemas['UpdateShareLinkDto'] {
+  link: ShareLink | null,
+): ShareLinkChanges {
   const currentDay = link?.expiresAt
     ? toCalendarDay(new Date(link.expiresAt))
     : null;

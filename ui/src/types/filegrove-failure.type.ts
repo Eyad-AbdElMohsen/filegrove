@@ -1,8 +1,9 @@
+import type { FailureCode } from '@filegrove/sdk';
+
 /** What went wrong, without tokens, addresses or names of files. */
 export interface FilegroveFailure {
-  /** An error code of core, or `NETWORK_FAILED` or `TOKEN_FAILED`. */
-  code: string;
+  code: FailureCode;
 
-  /** Null when core did not answer. */
+  /** Null when there was no answer. */
   status: number | null;
 }

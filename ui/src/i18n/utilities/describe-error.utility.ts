@@ -1,9 +1,12 @@
-import { FilegroveApiError } from '../../api/errors/filegrove-api.error.js';
-import type { FailureCode } from '../../api/types/api-client.type.js';
+import { FilegroveError } from '@filegrove/sdk';
+import type { FailureCode } from '@filegrove/sdk';
 import type { ErrorMessageKey, Messages } from '../types/messages.type.js';
 
 const MESSAGE_KEYS: Partial<Record<FailureCode, ErrorMessageKey>> = {
   NETWORK_FAILED: 'networkFailed',
+  TIMEOUT: 'networkFailed',
+  ROUTE_NOT_FOUND: 'routeNotFound',
+  NOT_SIGNED_IN: 'notSignedIn',
   NODE_NOT_FOUND: 'notFound',
   TOKEN_FAILED: 'tokenFailed',
   INVALID_USER_TOKEN: 'tokenFailed',
@@ -46,7 +49,7 @@ const MESSAGE_KEYS: Partial<Record<FailureCode, ErrorMessageKey>> = {
 /** Finds the text a user sees for a failed request. */
 export function describeError(error: Error, messages: Messages): string {
   const key =
-    error instanceof FilegroveApiError ? MESSAGE_KEYS[error.code] : undefined;
+    error instanceof FilegroveError ? MESSAGE_KEYS[error.code] : undefined;
 
   return messages[key ?? 'somethingFailed'];
 }

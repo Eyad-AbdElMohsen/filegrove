@@ -12,7 +12,7 @@ import { ShareLinkRow } from './share-link-row.component.js';
 
 /** Links that only show an item, with a password or an end of their own. */
 export function ShareLinks({ nodeId }: { nodeId: string }): ReactElement {
-  const { messages, sharePageUrl } = useFilegrove();
+  const { messages } = useFilegrove();
   const headingId = useId();
   const list = useShareLinks(nodeId);
   const [isCreating, setIsCreating] = useState(false);
@@ -34,16 +34,14 @@ export function ShareLinks({ nodeId }: { nodeId: string }): ReactElement {
         </ul>
       )}
       {list.hasNextPage && <ShowMoreButton list={list} />}
-      {sharePageUrl && (
-        <Button
-          icon={Plus}
-          onPress={() => {
-            setIsCreating(true);
-          }}
-        >
-          {messages.newShareLink}
-        </Button>
-      )}
+      <Button
+        icon={Plus}
+        onPress={() => {
+          setIsCreating(true);
+        }}
+      >
+        {messages.newShareLink}
+      </Button>
       {isCreating && (
         <ShareLinkForm
           link={null}

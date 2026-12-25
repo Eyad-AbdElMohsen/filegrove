@@ -64,13 +64,7 @@ describe('Downloading', () => {
   });
 
   function renderDrive(): { unmount: () => void } {
-    return render(
-      <Filegrove
-        apiUrl={API_URL}
-        getToken={() => Promise.resolve('token')}
-        onError={onError}
-      />,
-    );
+    return render(<Filegrove onError={onError} />);
   }
 
   const onError = vi.fn();

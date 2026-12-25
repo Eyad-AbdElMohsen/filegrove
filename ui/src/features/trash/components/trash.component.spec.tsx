@@ -1,3 +1,4 @@
+import type { NodeView } from '@filegrove/sdk';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
@@ -6,16 +7,12 @@ import { createErrorResponse } from '../../../../test/mocks/create-error-respons
 import { createFile } from '../../../../test/mocks/create-node.js';
 import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
 import { MONA } from '../../../../test/mocks/users.constant.js';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Filegrove } from '../../../filegrove.component.js';
 
 const NODES_URL = `${API_URL}/v1/nodes`;
 
 /** Lists the item until a change is sent to the path, and returns the bodies. */
-function mockItem(
-  node: Schemas['NodeViewResponseDto'],
-  changePath: string,
-): unknown[] {
+function mockItem(node: NodeView, changePath: string): unknown[] {
   const bodies: unknown[] = [];
   mockCore.use(
     http.get(NODES_URL, () =>
@@ -35,9 +32,7 @@ function mockItem(
 }
 
 function renderDrive(): void {
-  render(
-    <Filegrove apiUrl={API_URL} getToken={() => Promise.resolve('token')} />,
-  );
+  render(<Filegrove />);
 }
 
 async function chooseAction(action: string): Promise<void> {

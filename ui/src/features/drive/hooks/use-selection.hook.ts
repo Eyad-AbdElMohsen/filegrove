@@ -1,12 +1,10 @@
+import type { NodeView } from '@filegrove/sdk';
 import { useState } from 'react';
 import type { Key } from 'react-aria-components';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import type { NodeSelection } from '../types/node-selection.type.js';
 
 /** Remembers which of these items are selected. */
-export function useSelection(
-  nodes: Schemas['NodeViewResponseDto'][],
-): NodeSelection {
+export function useSelection(nodes: NodeView[]): NodeSelection {
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<Key>>(new Set());
   const selectedNodes = nodes.filter(({ id }) => selectedIds.has(id));
 

@@ -1,12 +1,11 @@
+import type { FoundUser, NodeView } from '@filegrove/sdk';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Button } from '../../../common/components/button.component.js';
 import { DialogActions } from '../../../common/components/dialog-actions.component.js';
 import { Dialog } from '../../../common/components/dialog.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
-import type { AppUser } from '../../../types/app-user.type.js';
-import { useCurrentUser } from '../../drive/hooks/use-current-user.hook.js';
+import { useSession } from '../../drive/hooks/use-session.hook.js';
 import { PersonPicker } from '../../sharing/components/person-picker.component.js';
 import { useSendOffer } from '../hooks/use-send-offer.hook.js';
 import styles from './offer-dialog.module.css';
@@ -16,13 +15,13 @@ export function OfferDialog({
   node,
   onClose,
 }: {
-  node: Schemas['NodeViewResponseDto'];
+  node: NodeView;
   onClose: () => void;
 }): ReactElement {
   const { messages } = useFilegrove();
-  const { data: user } = useCurrentUser();
+  const { data: session } = useSession();
   const sendOffer = useSendOffer();
-  const [person, setPerson] = useState<AppUser | null>(null);
+  const [person, setPerson] = useState<FoundUser | null>(null);
 
   function send(): void {
     if (person) {
@@ -63,7 +62,7 @@ export function OfferDialog({
         </div>
       ) : (
         <PersonPicker
-          excludedIds={user ? [user.id] : []}
+          excludedIds={session ? [session.userId] : []}
           label={messages.newOwner}
           onPick={setPerson}
         />

@@ -30,8 +30,8 @@ for (const locale of ['en', 'ar'] as const) {
   test(`trashes, restores and deletes with the keyboard only (${locale})`, async ({
     page,
   }) => {
-    const { api, userName } = createUserClient();
-    await api.POST('/v1/folders', { body: { name: 'Work' } });
+    const { drive, userName } = createUserClient();
+    await drive.folders.create({ name: 'Work' });
     await page.goto(`/?user=${userName}&locale=${locale}`);
     const work = page.getByRole('row', { name: 'Work' });
     const trash = page.getByRole('button', { name: texts.trash, exact: true });
@@ -66,13 +66,15 @@ for (const locale of ['en', 'ar'] as const) {
   });
 
   test(`shows and frees storage (${locale})`, async ({ page }) => {
-    const { api, userName } = createUserClient();
-    await api.POST('/v1/uploads', {
-      body: {
+    const { drive, userName } = createUserClient();
+    await drive.fetch('/v1/uploads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
         fileName: 'film.mp4',
         sizeBytes: 2_000_000,
         mimeType: 'video/mp4',
-      },
+      }),
     });
     const folder = await createLocalFiles({ 'plan.txt': 'plan' });
     // The panel of the uploads has a row for it too.
@@ -110,9 +112,9 @@ for (const locale of ['en', 'ar'] as const) {
 test('keeps the keyboard in the drive when a selection goes away', async ({
   page,
 }) => {
-  const { api, userName } = createUserClient();
-  await api.POST('/v1/folders', { body: { name: 'One' } });
-  await api.POST('/v1/folders', { body: { name: 'Two' } });
+  const { drive, userName } = createUserClient();
+  await drive.folders.create({ name: 'One' });
+  await drive.folders.create({ name: 'Two' });
   await page.goto(`/?user=${userName}&locale=en`);
   await page.getByRole('row', { name: 'One' }).focus();
   await page.keyboard.press('Control+a');

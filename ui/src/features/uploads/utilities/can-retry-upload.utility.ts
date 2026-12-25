@@ -1,5 +1,5 @@
-import { FilegroveApiError } from '../../../api/errors/filegrove-api.error.js';
-import type { FailureCode } from '../../../api/types/api-client.type.js';
+import { FilegroveError } from '@filegrove/sdk';
+import type { FailureCode } from '@filegrove/sdk';
 
 /** About the file itself, so trying again cannot help. */
 const FINAL_CODES: FailureCode[] = [
@@ -11,7 +11,5 @@ const FINAL_CODES: FailureCode[] = [
 ];
 
 export function canRetryUpload(error: Error | null): boolean {
-  return !(
-    error instanceof FilegroveApiError && FINAL_CODES.includes(error.code)
-  );
+  return !(error instanceof FilegroveError && FINAL_CODES.includes(error.code));
 }

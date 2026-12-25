@@ -1,22 +1,13 @@
-import type { Schemas } from '../../../api/types/api-client.type.js';
+import type { Upload } from '@filegrove/sdk';
 
-/** Core answers the same id with the same upload. */
-export type StartRequest = (
-  requestId: string,
-) => Promise<Schemas['UploadResponseDto']>;
+/** The parts of an upload of the SDK that we use. */
+export type FileUpload = Pick<Upload, 'cancel' | 'id' | 'run'>;
 
 /** A file for the queue. */
 export interface NewUpload {
-  action: 'replaceContent' | 'upload';
-  file: File;
   fileName: string;
+  sizeBytes: number;
 
-  /** Creates missing folders, and returns the request that starts the upload. */
-  prepare: () => Promise<StartRequest>;
-}
-
-/** What `FileUploadService` tells while it works. */
-export interface UploadProgress {
-  onSend: (sentBytes: number) => void;
-  onAllSent: () => void;
+  /** Creates missing folders first. Sends nothing of the file yet. */
+  prepare: () => Promise<FileUpload>;
 }

@@ -25,13 +25,7 @@ async function openFile(
   name: string,
   location?: FilegroveLocation,
 ): Promise<HTMLElement> {
-  render(
-    <Filegrove
-      apiUrl={API_URL}
-      getToken={() => Promise.resolve('token')}
-      location={location}
-    />,
-  );
+  render(<Filegrove location={location} />);
   await userEvent.dblClick(await screen.findByRole('row', { name }));
 
   return screen.findByRole('dialog');

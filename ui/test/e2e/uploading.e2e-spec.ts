@@ -1,6 +1,7 @@
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import type { DriveClient } from '@filegrove/sdk';
 import type { Locator, Page } from '@playwright/test';
 import { ARABIC } from '../../src/i18n/constants/arabic.constant.js';
 import { ENGLISH } from '../../src/i18n/constants/english.constant.js';
@@ -72,7 +73,7 @@ for (const locale of ['en', 'ar'] as const) {
 }
 
 test('pauses a large file, and goes on in another place', async ({ page }) => {
-  const { api, userName } = createUserClient();
+  const { drive, userName } = createUserClient();
   const folder = await createLocalFiles({
     'video.mp4': Buffer.alloc(LARGE_SIZE, 'a'),
   });
@@ -110,13 +111,17 @@ test('pauses a large file, and goes on in another place', async ({ page }) => {
 
   // The second part can need another try, but the first one is never sent again.
   expect(sentParts.filter((partNumber) => partNumber === '1')).toHaveLength(1);
-  const { data } = await api.GET('/v1/nodes', {
-    params: { query: { section: 'myFiles' } },
-  });
-  expect(data?.items).toMatchObject([
-    { name: 'video.mp4', sizeBytes: LARGE_SIZE },
-  ]);
+  const { items } = await drive.nodes.list();
+  expect(items).toMatchObject([{ name: 'video.mp4', sizeBytes: LARGE_SIZE }]);
 });
+
+/** The uploads that core still waits for. */
+async function listOpenUploads(drive: DriveClient): Promise<unknown[]> {
+  const response = await drive.fetch('/v1/uploads');
+  const { items } = (await response.json()) as { items: unknown[] };
+
+  return items;
+}
 
 /** Core starts these uploads, but the browser never hears about them. */
 async function loseStartAnswers(page: Page, count: number): Promise<string[]> {
@@ -138,7 +143,7 @@ async function loseStartAnswers(page: Page, count: number): Promise<string[]> {
 test('reserves the space once when the answer to the start is lost', async ({
   page,
 }) => {
-  const { api, userName } = createUserClient();
+  const { drive, userName } = createUserClient();
   const folder = await createLocalFiles({ 'plan.txt': 'plan' });
   await page.goto(`/?user=${userName}`);
   const lostIds = await loseStartAnswers(page, 1);
@@ -153,14 +158,13 @@ test('reserves the space once when the answer to the start is lost', async ({
   await expect(getUploadStatus(page)).toHaveText(ENGLISH.uploadsDone(1));
 
   expect(lostIds).toEqual([id]);
-  const { data } = await api.GET('/v1/uploads');
-  expect(data?.items).toEqual([]);
+  expect(await listOpenUploads(drive)).toEqual([]);
 });
 
 test('frees the space of a start without an answer when it is canceled', async ({
   page,
 }) => {
-  const { api, userName } = createUserClient();
+  const { drive, userName } = createUserClient();
   const folder = await createLocalFiles({ 'plan.txt': 'plan' });
   await page.goto(`/?user=${userName}`);
   // The next repeat comes after ten seconds, so there is time to cancel.
@@ -173,9 +177,7 @@ test('frees the space of a start without an answer when it is canceled', async (
     .getByRole('button', { name: ENGLISH.cancelUpload('plan.txt') })
     .click();
 
-  await expect
-    .poll(async () => (await api.GET('/v1/uploads')).data?.items)
-    .toEqual([]);
+  await expect.poll(() => listOpenUploads(drive)).toEqual([]);
 });
 
 test('goes on when the network is back', async ({ context, page }) => {
@@ -225,8 +227,8 @@ test('uploads a folder with what is inside', async ({ page }) => {
 test('takes files that are dropped on the list or on a folder', async ({
   page,
 }) => {
-  const { api, userName } = createUserClient();
-  await api.POST('/v1/folders', { body: { name: 'Home' } });
+  const { drive, userName } = createUserClient();
+  await drive.folders.create({ name: 'Home' });
   const folder = await createLocalFiles(
     { 'Photos/sea.txt': 'sea', 'plan.txt': 'plan' },
     ['Photos/Empty'],
@@ -263,7 +265,7 @@ test('takes files that are dropped on the list or on a folder', async ({
 });
 
 test('replaces the content of a file', async ({ page }) => {
-  const { api, userName } = createUserClient();
+  const { drive, userName } = createUserClient();
   const folder = await createLocalFiles({
     'plan.txt': 'plan',
     'new.txt': 'a longer plan',
@@ -280,8 +282,6 @@ test('replaces the content of a file', async ({ page }) => {
   await (await chooserPromise).setFiles(path.join(folder, 'new.txt'));
   await expect(getUploadStatus(page)).toHaveText(ENGLISH.uploadsDone(2));
 
-  const { data } = await api.GET('/v1/nodes', {
-    params: { query: { section: 'myFiles' } },
-  });
-  expect(data?.items).toMatchObject([{ name: 'plan.txt', sizeBytes: 13 }]);
+  const { items } = await drive.nodes.list();
+  expect(items).toMatchObject([{ name: 'plan.txt', sizeBytes: 13 }]);
 });

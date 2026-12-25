@@ -6,6 +6,7 @@ import { Select } from '../../../common/components/select.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useLinkAccess } from '../hooks/use-link-access.hook.js';
 import { useSetLinkAccess } from '../hooks/use-set-link-access.hook.js';
+import { useSharePageUrl } from '../hooks/use-share-page-url.hook.js';
 import { createLink } from '../utilities/create-link.utility.js';
 import { RoleSource } from './role-source.component.js';
 import styles from './link-section.module.css';
@@ -18,7 +19,8 @@ export function LinkAccess({
   isFolder: boolean;
   nodeId: string;
 }): ReactElement {
-  const { messages, sharePageUrl } = useFilegrove();
+  const { messages, sharePageUrl: appPageUrl } = useFilegrove();
+  const sharePageUrl = useSharePageUrl();
   const headingId = useId();
   const { data: access, error } = useLinkAccess(nodeId);
   const setAccess = useSetLinkAccess(nodeId);
@@ -37,12 +39,9 @@ export function LinkAccess({
   ];
 
   function canChoose(newRole: typeof role): boolean {
-    // Without a page to open it, a link can only be turned off.
-    return (
-      newRole === 'off' ||
-      // The page leads editors to their drive, which only shows folders.
-      (sharePageUrl !== undefined && (newRole === 'viewer' || isFolder))
-    );
+    // Only a page of the app can lead editors to their drive, and the drive
+    // only shows folders.
+    return newRole !== 'editor' || (appPageUrl !== undefined && isFolder);
   }
 
   return (

@@ -1,26 +1,17 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
+import { useConnection } from '../../../connection/hooks/use-connection.hook.js';
 import { useRefreshNodes } from '../../drive/hooks/use-refresh-nodes.hook.js';
 import { UploadQueueService } from '../services/upload-queue.service.js';
 import { summarizeUploads } from '../utilities/summarize-uploads.utility.js';
 
 /** Creates the queue of a drive, and connects it to the browser. */
 export function useNewUploadQueue(): UploadQueueService {
-  const { api, reportChange, reportFailure } = useFilegrove();
+  const connection = useConnection();
+  const { reportFailure } = useFilegrove();
   const refreshNodes = useRefreshNodes();
   const [queue] = useState(
-    () =>
-      new UploadQueueService(
-        api,
-        (change) => {
-          if (change) {
-            reportChange(change);
-          }
-
-          refreshNodes();
-        },
-        reportFailure,
-      ),
+    () => new UploadQueueService(connection.drive, refreshNodes, reportFailure),
   );
   const hasUnfinished = useSyncExternalStore(
     queue.list.subscribe,
@@ -62,9 +53,9 @@ export function useNewUploadQueue(): UploadQueueService {
     queue.open();
 
     return () => {
-      queue.close();
+      connection.finishFirst(queue.close());
     };
-  }, [queue]);
+  }, [connection, queue]);
 
   return queue;
 }

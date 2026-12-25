@@ -10,8 +10,6 @@ import type { CSSProperties, ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import './host.css';
 
-const API_URL = 'https://files.test';
-
 const DARK_BACKGROUND = {
   '--fg-background': 'rgb(1, 2, 3)',
 } as CSSProperties;
@@ -39,16 +37,11 @@ function Host(): ReactElement {
       {isOpen && (
         <>
           <div id="english">
-            <Filegrove
-              apiUrl={API_URL}
-              getToken={() => Promise.resolve('token-mona')}
-              theme="light"
-            />
+            <Filegrove theme="light" />
           </div>
           <div id="arabic" style={DARK_BACKGROUND}>
             <Filegrove
-              apiUrl={API_URL}
-              getToken={() => Promise.resolve('token-ali')}
+              headers={() => ({ 'X-User': 'ali' })}
               locale="ar"
               theme="dark"
             />

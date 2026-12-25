@@ -1,12 +1,26 @@
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { MONA } from './users.constant.js';
+import { API_URL } from './api-url.constant.js';
+import { MONA_SESSION, PEOPLE } from './users.constant.js';
 
-export const API_URL = 'https://files.test';
+export { API_URL } from './api-url.constant.js';
 
-/** Answers like core. A test adds what it needs with `mockCore.use`. */
+/** The route in the backend of the app, at its usual address. */
+export const ROUTE_URL = '*/api/filegrove';
+
+/**
+ * Answers like core and like the backend of an app. A test adds what it needs
+ * with `mockCore.use`.
+ */
 export const mockCore = setupServer(
-  http.get(`${API_URL}/v1/me`, () => HttpResponse.json(MONA)),
+  http.post(ROUTE_URL, () => HttpResponse.json(MONA_SESSION)),
+  http.get(`${ROUTE_URL}/users`, ({ request }) => {
+    const query = new URL(request.url).searchParams.get('query') ?? '';
+
+    return HttpResponse.json({
+      users: PEOPLE.filter(({ name }) => name.toLowerCase().includes(query)),
+    });
+  }),
   http.get(`${API_URL}/v1/nodes`, () =>
     HttpResponse.json({ items: [], nextCursor: null }),
   ),

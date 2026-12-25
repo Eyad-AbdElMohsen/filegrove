@@ -2,11 +2,6 @@ import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Filegrove } from '../../src/public.js';
 import type { FilegroveLocation, Locale } from '../../src/public.js';
-import { getToken } from './get-token.utility.js';
-import { searchUsers } from './search-users.utility.js';
-
-const API_URL: string =
-  import.meta.env.VITE_FILEGROVE_API_URL ?? 'http://localhost:3000';
 
 const parameters = new URLSearchParams(window.location.search);
 
@@ -54,12 +49,11 @@ export function Playground(): ReactElement {
       <main className="content">
         <Filegrove
           key={userName}
-          apiUrl={API_URL}
-          getToken={() => getToken(userName)}
+          // Your app has a session of its own, and needs no headers for this.
+          headers={() => ({ 'X-Playground-User': userName })}
           locale={locale}
           location={location}
           onLocationChange={setLocation}
-          searchUsers={searchUsers}
           sharePageUrl={`/shared.html?locale=${locale}`}
         />
       </main>

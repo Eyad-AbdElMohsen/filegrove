@@ -1,6 +1,6 @@
+import type { NodeView } from '@filegrove/sdk';
 import type { ReactElement } from 'react';
 import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Button } from '../../../common/components/button.component.js';
 import { Dialog } from '../../../common/components/dialog.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
@@ -14,7 +14,7 @@ export function ShareDialog({
   node,
   onClose,
 }: {
-  node: Schemas['NodeViewResponseDto'];
+  node: NodeView;
   onClose: () => void;
 }): ReactElement {
   const { messages } = useFilegrove();

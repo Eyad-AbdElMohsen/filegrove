@@ -1,5 +1,5 @@
+import type { NodeView } from '@filegrove/sdk';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { DialogActions } from '../../../common/components/dialog-actions.component.js';
 import { Dialog } from '../../../common/components/dialog.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
@@ -10,7 +10,7 @@ export function LeaveDialog({
   node,
   onClose,
 }: {
-  node: Schemas['NodeViewResponseDto'];
+  node: NodeView;
   onClose: () => void;
 }): ReactElement {
   const { messages } = useFilegrove();

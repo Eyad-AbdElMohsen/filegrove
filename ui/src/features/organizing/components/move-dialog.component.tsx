@@ -1,6 +1,6 @@
+import type { NodeView } from '@filegrove/sdk';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { DialogActions } from '../../../common/components/dialog-actions.component.js';
 import { Dialog } from '../../../common/components/dialog.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
@@ -15,7 +15,7 @@ export function MoveDialog({
   nodes,
   onClose,
 }: {
-  nodes: Schemas['NodeViewResponseDto'][];
+  nodes: NodeView[];
   onClose: () => void;
 }): ReactElement {
   const { messages } = useFilegrove();
@@ -81,9 +81,7 @@ export function MoveDialog({
 }
 
 /** Starts where the items are, as far as the user may know that. */
-function getFirstLocation([
-  firstNode,
-]: Schemas['NodeViewResponseDto'][]): FilegroveLocation {
+function getFirstLocation([firstNode]: NodeView[]): FilegroveLocation {
   return {
     section: firstNode?.isInOwnDrive ? 'myFiles' : 'sharedWithMe',
     folderId: firstNode?.parentId ?? undefined,

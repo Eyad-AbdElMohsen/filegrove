@@ -1,3 +1,4 @@
+import type { NodeView } from '@filegrove/sdk';
 import { useState } from 'react';
 import type { KeyboardEvent, ReactElement } from 'react';
 import { VisuallyHidden } from 'react-aria';
@@ -12,7 +13,6 @@ import {
   Virtualizer,
 } from 'react-aria-components';
 import type { Key, Selection } from 'react-aria-components';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Checkbox } from '../../../common/components/checkbox.component.js';
 import { useElementWidth } from '../../../common/hooks/use-element-width.hook.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
@@ -48,11 +48,8 @@ export function NodeTable({
   drag: NodeDrag;
   emptyText: string;
   isLoadingMore: boolean;
-  nodes: Schemas['NodeViewResponseDto'][];
-  onAction: (
-    action: NodeAction,
-    nodes: Schemas['NodeViewResponseDto'][],
-  ) => void;
+  nodes: NodeView[];
+  onAction: (action: NodeAction, nodes: NodeView[]) => void;
   onLoadMore: () => void;
   onSelect: (selection: Selection) => void;
   selectedIds: ReadonlySet<Key>;
@@ -70,15 +67,13 @@ export function NodeTable({
    * A double click also selects. After the preview, that would still hide the
    * buttons that add new items.
    */
-  const openRow = useLatestCallback(
-    (node: Schemas['NodeViewResponseDto']): void => {
-      if (node.type === 'file' && selectedIds.size === 1) {
-        onSelect(new Set());
-      }
+  const openRow = useLatestCallback((node: NodeView): void => {
+    if (node.type === 'file' && selectedIds.size === 1) {
+      onSelect(new Set());
+    }
 
-      onAction('open', [node]);
-    },
-  );
+    onAction('open', [node]);
+  });
 
   return (
     <div

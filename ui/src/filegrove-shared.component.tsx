@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { FilegroveProvider } from './common/components/filegrove-provider.component.js';
+import { FilegroveFrame } from './common/components/filegrove-frame.component.js';
 import { SharedPage } from './features/visiting/components/shared-page.component.js';
 import type { FilegroveSharedProps } from './types/filegrove-shared-props.type.js';
 
@@ -16,16 +16,14 @@ export function FilegroveShared({
   theme,
 }: FilegroveSharedProps): ReactElement {
   return (
-    // Only these, so the token of a user never gets to a public page.
-    <FilegroveProvider
-      apiUrl={apiUrl}
+    <FilegroveFrame
       key={apiUrl}
       locale={locale}
       messages={messages}
       onError={onError}
       theme={theme}
     >
-      <SharedPage onOpenFolder={onOpenFolder} />
-    </FilegroveProvider>
+      <SharedPage apiUrl={apiUrl} onOpenFolder={onOpenFolder} />
+    </FilegroveFrame>
   );
 }

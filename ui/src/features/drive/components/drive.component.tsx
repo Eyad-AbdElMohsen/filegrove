@@ -14,8 +14,9 @@ import type { FilegroveProps } from '../../../types/filegrove-props.type.js';
 import { ZipStatus } from '../../downloads/components/zip-status.component.js';
 import { useDownload } from '../../downloads/hooks/use-download.hook.js';
 import { UploadPanel } from '../../uploads/components/upload-panel.component.js';
-import { useCurrentUser } from '../hooks/use-current-user.hook.js';
+import { useDriveChanges } from '../hooks/use-drive-changes.hook.js';
 import { useLocation } from '../hooks/use-location.hook.js';
+import { useSession } from '../hooks/use-session.hook.js';
 import { getPlace } from '../utilities/get-place.utility.js';
 import styles from './drive.module.css';
 import { LocationView } from './location-view.component.js';
@@ -26,14 +27,19 @@ import { SectionNav } from './section-nav.component.js';
 
 export function Drive({
   location: appLocation,
+  onChange,
   onLocationChange,
-}: Pick<FilegroveProps, 'location' | 'onLocationChange'>): ReactElement {
+}: Pick<
+  FilegroveProps,
+  'location' | 'onChange' | 'onLocationChange'
+>): ReactElement {
   const { messages } = useFilegrove();
-  const { data: user, error, refetch } = useCurrentUser();
+  const { data: session, error, refetch } = useSession();
   const download = useDownload();
   const { location, navigate } = useLocation(appLocation, onLocationChange);
   const [changeError, setChangeError] = useState<Error | null>(null);
   const [focusedPlace, setFocusedPlace] = useState<string | null>(null);
+  useDriveChanges(onChange);
   const place = getPlace(location);
   const currentSection = location.search ? null : location.section;
 
@@ -68,7 +74,7 @@ export function Drive({
       className={styles.drive}
       onDragOver={refuseDrop}
     >
-      {user && !isAccessLost(error) ? (
+      {session && !isAccessLost(error) ? (
         <>
           <div className={styles.sidebar}>
             <SectionNav
@@ -111,7 +117,7 @@ export function Drive({
                 setFocusedPlace(null);
               }}
               onNavigate={navigateFromInside}
-              userId={user.id}
+              userId={session.userId}
             />
             <ZipStatus />
             <UploadPanel />

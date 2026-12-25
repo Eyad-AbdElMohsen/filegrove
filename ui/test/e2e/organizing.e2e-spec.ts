@@ -20,8 +20,8 @@ for (const locale of ['en', 'ar'] as const) {
   const texts = TEXTS[locale];
 
   test(`organizes with the keyboard only (${locale})`, async ({ page }) => {
-    const { api, userName } = createUserClient();
-    await api.POST('/v1/folders', { body: { name: 'Home' } });
+    const { drive, userName } = createUserClient();
+    await drive.folders.create({ name: 'Home' });
     await page.goto(`/?user=${userName}&locale=${locale}`);
     const newFolderButton = page.getByRole('button', { name: texts.newFolder });
 
@@ -66,10 +66,10 @@ for (const locale of ['en', 'ar'] as const) {
   });
 
   test(`moves by dragging, down and up again (${locale})`, async ({ page }) => {
-    const { api, userName } = createUserClient();
+    const { drive, userName } = createUserClient();
     for (const name of ['Home', 'One', 'Two']) {
       // eslint-disable-next-line no-await-in-loop -- three requests are fast
-      await api.POST('/v1/folders', { body: { name } });
+      await drive.folders.create({ name });
     }
     await page.goto(`/?user=${userName}&locale=${locale}`);
     const getRow = (name: string): Locator => page.getByRole('row', { name });
@@ -95,9 +95,9 @@ for (const locale of ['en', 'ar'] as const) {
 }
 
 test('moves with the keyboard by dragging', async ({ page }) => {
-  const { api, userName } = createUserClient();
-  await api.POST('/v1/folders', { body: { name: 'Home' } });
-  await api.POST('/v1/folders', { body: { name: 'One' } });
+  const { drive, userName } = createUserClient();
+  await drive.folders.create({ name: 'Home' });
+  await drive.folders.create({ name: 'One' });
   await page.goto(`/?user=${userName}`);
   const one = page.getByRole('row', { name: 'One' });
 
@@ -130,9 +130,9 @@ test('moves with the keyboard by dragging', async ({ page }) => {
 });
 
 test('explains a refused move', async ({ page }) => {
-  const { api, userName } = createUserClient();
-  await api.POST('/v1/folders', { body: { name: 'Home' } });
-  await api.POST('/v1/folders', { body: { name: 'One' } });
+  const { drive, userName } = createUserClient();
+  await drive.folders.create({ name: 'Home' });
+  await drive.folders.create({ name: 'One' });
   await page.route('**/v1/nodes/move', (route) =>
     route.fulfill({
       status: 409,

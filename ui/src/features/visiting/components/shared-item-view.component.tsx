@@ -11,13 +11,14 @@ import { SharedFolder } from './shared-folder.component.js';
 
 /** What a link leads to, once the visitor may see it. */
 export function SharedItemView({
+  apiUrl,
   onOpenFolder,
   target,
-}: Pick<FilegroveSharedProps, 'onOpenFolder'> & {
+}: Pick<FilegroveSharedProps, 'apiUrl' | 'onOpenFolder'> & {
   target: SharedTarget;
 }): ReactElement {
   const { error, isPending, item, needsPassword, reader, retry, tryPassword } =
-    useSharedItem(target);
+    useSharedItem(apiUrl, target);
 
   if (error && isAccessLost(error)) {
     return <ErrorState error={error} onRetry={retry} />;

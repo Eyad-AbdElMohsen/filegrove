@@ -1,9 +1,10 @@
-import type { FailureCode } from '../types/api-client.type.js';
-import { FilegroveApiError } from '../errors/filegrove-api.error.js';
+import { FilegroveError } from '@filegrove/sdk';
+import type { FailureCode } from '@filegrove/sdk';
 
 const ACCESS_LOST_CODES: FailureCode[] = [
   'INVALID_USER_TOKEN',
   'NODE_NOT_FOUND',
+  'NOT_SIGNED_IN',
   'SHARE_LINK_NOT_FOUND',
   'USER_SUSPENDED',
 ];
@@ -11,6 +12,6 @@ const ACCESS_LOST_CODES: FailureCode[] = [
 /** True when the user may not see something any more, not even old data. */
 export function isAccessLost(error: Error | null): boolean {
   return (
-    error instanceof FilegroveApiError && ACCESS_LOST_CODES.includes(error.code)
+    error instanceof FilegroveError && ACCESS_LOST_CODES.includes(error.code)
   );
 }

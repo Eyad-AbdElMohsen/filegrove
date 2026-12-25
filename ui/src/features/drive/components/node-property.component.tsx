@@ -1,3 +1,4 @@
+import type { NodeView } from '@filegrove/sdk';
 import type { ReactElement } from 'react';
 import { useLocale } from 'react-aria-components';
 import type { Schemas } from '../../../api/types/api-client.type.js';
@@ -13,8 +14,7 @@ export function NodeProperty({
 }: {
   column: Exclude<NodeColumn, 'name'>;
   /** Visitors do not know the owner. */
-  node: Partial<Schemas['NodeViewResponseDto']> &
-    Schemas['PublicNodeResponseDto'];
+  node: Partial<NodeView> & Schemas['PublicNodeResponseDto'];
   userId?: string;
 }): ReactElement {
   const { messages } = useFilegrove();

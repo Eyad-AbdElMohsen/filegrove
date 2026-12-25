@@ -10,9 +10,7 @@ import { Filegrove } from '../../../filegrove.component.js';
 let searches: (string | null)[] = [];
 
 function renderDrive(): void {
-  render(
-    <Filegrove apiUrl={API_URL} getToken={() => Promise.resolve('token')} />,
-  );
+  render(<Filegrove />);
 }
 
 describe('SearchBox', () => {

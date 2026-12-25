@@ -59,13 +59,7 @@ function mockStorage(): void {
 }
 
 function renderStorage(): void {
-  render(
-    <Filegrove
-      apiUrl={API_URL}
-      getToken={() => Promise.resolve('token')}
-      location={{ section: 'storage' }}
-    />,
-  );
+  render(<Filegrove location={{ section: 'storage' }} />);
 }
 
 describe('Storage', () => {
