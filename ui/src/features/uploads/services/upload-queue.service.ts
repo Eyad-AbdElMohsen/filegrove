@@ -68,9 +68,13 @@ export class UploadQueueService {
     const folders = new FolderCreationService(this.drive, folderId);
 
     this.add(planUploads(this.drive, files, folders));
-    await Promise.all(
-      emptyFolderPaths.map((path) => folders.getFolderId(path)),
-    );
+
+    try {
+      await folders.createAll(emptyFolderPaths);
+    } catch (error) {
+      this.onFailure(error as Error);
+      throw error;
+    }
   }
 
   /** The item keeps its name. `contentId` is the content that the user saw. */

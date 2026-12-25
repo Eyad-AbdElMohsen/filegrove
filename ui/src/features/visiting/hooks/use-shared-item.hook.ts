@@ -29,8 +29,8 @@ export function useSharedItem(
   });
 
   const { data, error, isFetching, refetch } = useQuery({
-    // The password stays out of the key.
-    queryKey: ['shared-item', link, attempt.count],
+    // The link and the password stay out of the key.
+    queryKey: ['shared-item', visitId, attempt.count],
     // Null when the link needs a password, which is not a failure.
     queryFn: ({ signal }) =>
       visitor

@@ -20,5 +20,6 @@ export function useSession(): UseQueryResult<Omit<DriveSession, 'token'>> {
 
       return { apiUrl, canSearchUsers, userId };
     },
+    refetchOnWindowFocus: 'always',
   });
 }

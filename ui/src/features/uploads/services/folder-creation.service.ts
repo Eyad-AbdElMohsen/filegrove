@@ -32,6 +32,10 @@ export class FolderCreationService {
     return folderId;
   }
 
+  async createAll(paths: string[][]): Promise<void> {
+    await Promise.all(paths.map((path) => this.getFolderId(path)));
+  }
+
   private async create(path: string[]): Promise<string> {
     const { id } = await this.drive.folders.create({
       name: path.at(-1) ?? '',

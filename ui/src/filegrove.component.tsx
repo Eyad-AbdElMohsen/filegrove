@@ -24,8 +24,6 @@ export function Filegrove({
       credentials={credentials}
       endpoint={endpoint}
       headers={headers}
-      // Another backend has other users and files, so nothing may be kept.
-      key={endpoint}
     >
       <ConnectedDrive {...props} />
     </FilegroveProvider>

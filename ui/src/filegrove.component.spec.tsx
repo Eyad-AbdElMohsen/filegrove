@@ -1,3 +1,4 @@
+import type { DriveClient } from '@filegrove/sdk';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -7,6 +8,8 @@ import { createFolder } from '../test/mocks/create-node.js';
 import { API_URL, mockCore, ROUTE_URL } from '../test/mocks/mock-core.js';
 import { MONA_SESSION } from '../test/mocks/users.constant.js';
 import { ARABIC } from './i18n/constants/arabic.constant.js';
+import { useDrive } from './connection/hooks/use-drive.hook.js';
+import { FilegroveProvider } from './filegrove-provider.component.js';
 import { Filegrove } from './filegrove.component.js';
 
 describe('Filegrove', () => {
@@ -158,8 +161,89 @@ describe('Filegrove', () => {
 
       expect(await screen.findByRole('alert')).toHaveTextContent(text);
       expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+
+      // Losing the connection after that brings nothing back.
+      mockCore.use(
+        http.post(ROUTE_URL, () => new HttpResponse('', { status: 418 })),
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+      await expect
+        .poll(() => screen.getByRole('alert').textContent)
+        .not.toContain(text);
+      expect(screen.queryByRole('heading')).not.toBeInTheDocument();
     },
   );
+
+  it('connects again when the app uses another backend', async () => {
+    const requests: string[] = [];
+    mockCore.use(
+      http.post('*/routes/:name', ({ params, request }) => {
+        requests.push(
+          `${String(params.name)} ${String(request.headers.get('X-App'))}`,
+        );
+
+        return HttpResponse.json(MONA_SESSION);
+      }),
+    );
+    const { rerender } = render(
+      <Filegrove endpoint="/routes/one" headers={() => ({ 'X-App': '1' })} />,
+    );
+    await screen.findByRole('heading', { name: 'My files' });
+
+    rerender(
+      <Filegrove endpoint="/routes/two" headers={() => ({ 'X-App': '2' })} />,
+    );
+    await expect.poll(() => requests).toEqual(['one 1', 'two 2']);
+    comeBackLater();
+
+    await expect.poll(() => requests).toEqual(['one 1', 'two 2', 'two 2']);
+  });
+
+  it('shows a change that comes while the list loads', async () => {
+    let answerFirst = (): void => undefined;
+    const isAnswered = new Promise<void>((resolve) => {
+      answerFirst = resolve;
+    });
+    let requestCount = 0;
+    mockCore.use(
+      http.get(`${API_URL}/v1/nodes`, async () => {
+        requestCount += 1;
+
+        if (requestCount > 1) {
+          return HttpResponse.json({
+            items: [createFolder({ name: 'Plans' })],
+            nextCursor: null,
+          });
+        }
+
+        await isAnswered;
+
+        return HttpResponse.json({ items: [], nextCursor: null });
+      }),
+      http.post(`${API_URL}/v1/folders`, () =>
+        HttpResponse.json(createFolder({ name: 'Plans' }), { status: 201 }),
+      ),
+    );
+    let drive: DriveClient | undefined;
+    function DriveReader(): null {
+      drive = useDrive();
+
+      return null;
+    }
+    render(
+      <FilegroveProvider>
+        <DriveReader />
+        <Filegrove />
+      </FilegroveProvider>,
+    );
+    await expect.poll(() => requestCount).toBe(1);
+
+    await drive?.folders.create({ name: 'Plans' });
+    answerFirst();
+
+    expect(await screen.findByText('Plans')).toBeVisible();
+  });
 
   it('shows the drive of the next user when someone else signs in', async () => {
     const onError = vi.fn();

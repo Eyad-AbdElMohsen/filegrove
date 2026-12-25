@@ -2,15 +2,15 @@
 
 The file drive of [Filegrove](../README.md) as one component. Your users get folders, uploads, sharing, links, search and trash inside your app, in English or Arabic.
 
-> In development. Not published yet.
-
 ## Use it
 
-Your app needs React 19, and [one route in your backend](../sdk/README.md#add-a-files-page). Then:
+Your app needs React 19, and [one route in your backend](../sdk/README.md#add-a-files-page). Then add the component:
 
 ```bash
 npm install @filegrove/react @filegrove/sdk
 ```
+
+The packages are not published yet, so for now make them yourself, with Node.js 24. Run `npm ci`, `npm run build` and `npm pack` in `sdk`, and then here. Install both `.tgz` files in your frontend, and only that of the SDK in your backend.
 
 ```tsx
 import { Filegrove } from '@filegrove/react';
@@ -25,9 +25,9 @@ export function FilesPage() {
 }
 ```
 
-That is all. The component asks your route who is signed in, and creates the user in Filegrove on their first visit. When someone else signs in, it shows their drive instead. The drive fills its parent, so give that a height.
+That is all. The component asks your route who is signed in, and Filegrove creates the user on their first visit. The drive fills its parent, so give that a height.
 
-Until the packages are published, run `npm ci`, `npm run build` and `npm pack` in `sdk` and then here, and install the two `.tgz` files.
+If people can switch accounts in your app without a reload, add `key={user.id}`. Then nothing of the last user stays on screen.
 
 ### If the frontend and the backend have different addresses
 
@@ -40,7 +40,7 @@ export default defineConfig({
 });
 ```
 
-If they stay apart in production too, name the whole address. Your backend then has to allow your frontend in its CORS settings, with credentials and the headers `X-Filegrove` and `Content-Type`:
+If they stay apart in production too, name the whole address:
 
 ```tsx
 <Filegrove
@@ -49,11 +49,15 @@ If they stay apart in production too, name the whole address. Your backend then 
 />
 ```
 
-If your app signs in with a token instead of cookies:
+Your backend then has to allow your frontend in its CORS settings, with credentials and the headers `X-Filegrove` and `Content-Type`.
+
+### If your app signs in with a token instead of cookies
 
 ```tsx
 <Filegrove headers={() => ({ Authorization: `Bearer ${getAccessToken()}` })} />
 ```
+
+With a backend at another address, its CORS settings have to allow the header `Authorization` too.
 
 ### If something does not work
 
@@ -72,7 +76,7 @@ None of them is needed.
 | Setting            | Meaning                                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------------------ |
 | `endpoint`         | Address of the route in your backend. `/api/filegrove` by default                                      |
-| `headers`          | Headers for that route, or a function that returns them                                                |
+| `headers`          | A function that returns headers for that route. It can be async                                        |
 | `credentials`      | Set to `include` to send cookies to another address                                                    |
 | `locale`           | `en` (default) or `ar`                                                                                 |
 | `messages`         | Your own words for single texts                                                                        |
@@ -107,7 +111,7 @@ Both work with `URLSearchParams`, so every router can use them. `setLocation` re
 
 ## Use the files in your own components
 
-Put `FilegroveProvider` around your app. Then `useDrive` gives you the client of the signed-in user anywhere inside, with [everything the SDK can do](../sdk/README.md). What it changes also shows in an open `<Filegrove />`.
+Put `FilegroveProvider` around your app. Then `useDrive` gives you the client of the signed-in user anywhere inside, with [everything the SDK can do](../sdk/README.md). Files and folders that it adds, changes or deletes also show in an open `<Filegrove />`.
 
 ```tsx
 import { FilegroveProvider, useDrive } from '@filegrove/react';
@@ -137,7 +141,7 @@ function AttachButton({ onAttach }) {
 
 The provider takes `endpoint`, `headers` and `credentials`, and each `<Filegrove />` inside uses its connection.
 
-Your own components do not know when someone else signs in. If that can happen without a reload, give the provider `key={user.id}`.
+If people can switch accounts without a reload, the provider needs `key={user.id}` too.
 
 ## Show links on your own page
 
@@ -154,7 +158,7 @@ export function SharedPage() {
 
 `apiUrl` is the address of Filegrove as browsers see it, the same as `FILEGROVE_PUBLIC_URL` in your backend. The page reads what to show from the part of its address after `#`, which browsers do not send to servers. So `sharePageUrl` cannot have a `#` of its own.
 
-It also takes `locale`, `messages`, `theme` and `onError`. With your own page, people with an account can edit through a link to a folder: give it `onOpenFolder`, and it has a button that calls this with the id of the open folder. Then show `Filegrove` with the location `{ section: 'sharedWithMe', folderId }`.
+It also takes `locale`, `messages`, `theme` and `onError`. With your own page, "Anyone with the link" can also be an editor of a folder. Give the page `onOpenFolder`, and such links have a button for people with an account. It calls the function with the id of the open folder, so you can show `Filegrove` there with the location `{ section: 'sharedWithMe', folderId }`.
 
 Keep scripts of others, such as analytics, away from this page: they could read the link from its address.
 

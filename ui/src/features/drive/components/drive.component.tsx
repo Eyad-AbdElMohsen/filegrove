@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { DragEvent, ReactElement } from 'react';
 import { VisuallyHidden } from 'react-aria';
-import { isAccessLost } from '../../../common/utilities/is-access-lost.utility.js';
 import { ErrorState } from '../../../common/components/error-state.component.js';
 import { LoadingState } from '../../../common/components/loading-state.component.js';
 import { Notice } from '../../../common/components/notice.component.js';
@@ -14,6 +13,7 @@ import type { FilegroveProps } from '../../../types/filegrove-props.type.js';
 import { ZipStatus } from '../../downloads/components/zip-status.component.js';
 import { useDownload } from '../../downloads/hooks/use-download.hook.js';
 import { UploadPanel } from '../../uploads/components/upload-panel.component.js';
+import { useAccessLost } from '../hooks/use-access-lost.hook.js';
 import { useDriveChanges } from '../hooks/use-drive-changes.hook.js';
 import { useLocation } from '../hooks/use-location.hook.js';
 import { useSession } from '../hooks/use-session.hook.js';
@@ -35,6 +35,7 @@ export function Drive({
 >): ReactElement {
   const { messages } = useFilegrove();
   const { data: session, error, refetch } = useSession();
+  const hasLostAccess = useAccessLost(error);
   const download = useDownload();
   const { location, navigate } = useLocation(appLocation, onLocationChange);
   const [changeError, setChangeError] = useState<Error | null>(null);
@@ -74,7 +75,7 @@ export function Drive({
       className={styles.drive}
       onDragOver={refuseDrop}
     >
-      {session && !isAccessLost(error) ? (
+      {session && !hasLostAccess ? (
         <>
           <div className={styles.sidebar}>
             <SectionNav

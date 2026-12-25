@@ -20,7 +20,7 @@ export class ConnectionService {
 
   private lastWork: Promise<unknown> = Promise.resolve();
 
-  constructor(options: ConnectionOptions) {
+  constructor(private readonly options: ConnectionOptions) {
     this.drive = new DriveClient({
       ...options,
       onChange: (change) => {
@@ -36,6 +36,14 @@ export class ConnectionService {
         this.onClosed?.();
       },
     });
+  }
+
+  /** False when the app has changed where its requests go. */
+  leadsTo({ credentials, endpoint }: ConnectionOptions): boolean {
+    return (
+      this.options.endpoint === endpoint &&
+      this.options.credentials === credentials
+    );
   }
 
   /**
