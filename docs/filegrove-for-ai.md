@@ -1,6 +1,6 @@
 # Filegrove for AI assistants
 
-Give this file to an AI assistant, together with a request such as "add a files page to my app". It is enough alone: it has the steps, the rules and the reference of the REST API. The READMEs say more about each part.
+Give this file to an AI assistant, together with a request such as "add a files page to my app". It is enough alone: it has the steps, the rules and the reference of the REST API. The READMEs, and the page about [other frameworks](./other-frameworks.md), say more.
 
 Filegrove is a self-hosted file drive: folders, uploads, sharing, links, search and trash.
 
@@ -34,7 +34,7 @@ Nothing is published yet: there is no Docker image to pull and no npm package to
 | Vue, Angular, older React or no framework     | The four steps, with `mountFilegrove` instead of the component |
 | Its own design                                | Steps 1 to 3, then `DriveClient`, or `useDrive` in React       |
 | Only a backend that stores files of users     | Steps 1 and 2, then `filegrove.asUser(user)`                   |
-| A backend in another language than JavaScript | Step 1, the connect route, and the reference below             |
+| A backend in another language than JavaScript | The four steps, with the connect route as step 3               |
 | A mobile app, or a client in another language | Steps 1 to 3, then the reference below                         |
 
 A mobile app gets its token from the same route as the browser: `POST /api/filegrove` with its own sign-in and the header `X-Filegrove: 1`.
@@ -64,9 +64,18 @@ The examples use Express, and React with Vite. Do the same in the frameworks of 
 docker compose up --build --wait api
 ```
 
-It uses the ports 3000, 5432 and 8333. If one is taken, set only that one in `core/.env`: `API_PORT=3010`, `DATABASE_PORT=5433` or `STORAGE_PORT=8334`. It accepts browsers from `http://localhost:5173` only. If the frontend has another address, set `ALLOWED_ORIGINS=http://localhost:4200` there too.
+It uses the ports 3000, 5432 and 8333. If one is taken, set only that one in `core/.env`: `API_PORT=3010`, `DATABASE_PORT=5433` or `STORAGE_PORT=8334`. It accepts browsers from `http://localhost:5173` only. If the frontend has another address, set `ALLOWED_ORIGINS=http://localhost:4200` there too. Filegrove is ready when the command ends, and `http://localhost:3000/v1/health` answers.
 
-**2. Install the packages.** Building them needs Node.js 24. Run `npm ci`, `npm run build` and `npm pack` in the folder `sdk`, and then in `ui`. Then install the `.tgz` files by their path: the one of `sdk` in the backend, and both in the frontend. Add this to the environment of the backend:
+**2. Install the packages.** Building them needs Node.js 24. Run `npm ci`, `npm run build` and `npm pack` in the folder `sdk`, and then in `ui`. Then install the files that this makes, with the path to the repository:
+
+```bash
+# In the backend:
+npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz
+# In the frontend, or in an app that is both:
+npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz ../filegrove/ui/filegrove-react-0.0.0.tgz
+```
+
+Add this to the environment of the backend:
 
 ```bash
 # The port is API_PORT, if you set it.
@@ -96,8 +105,8 @@ app.use(
 );
 ```
 
-- **NestJS with Express:** call the handler with `(request, response, next)` in a controller with `@All(['', 'users'])`. Use `@Controller('api/filegrove')`, or `@Controller('filegrove')` if the app has the global prefix `api`. A guard that refuses must throw `UnauthorizedException`.
-- **Next.js, Hono and others with a web `Request`:** use `filegrove.handler({ getUser })` for `GET` and `POST`. In Next.js, the file is `app/api/filegrove/[[...path]]/route.ts`. It also uses port 3000, so set `API_PORT=3010` and `ALLOWED_ORIGINS=http://localhost:3000` in `core/.env`, and `FILEGROVE_URL=http://localhost:3010` in the app.
+- **NestJS with Express:** call the handler with `(request, response, next)` in a controller with `@All(['', 'users'])`. Use `@Controller('api/filegrove')`, or `@Controller('filegrove')` if the app has the global prefix `api`. A guard that refuses must throw `UnauthorizedException`. With `ConfigModule`, create the client in a provider, with `new FilegroveClient({ url, apiKey })`.
+- **Next.js, Hono and others with a web `Request`:** use `filegrove.handler({ getUser })` for `GET` and `POST`. In Next.js, the file is `app/api/filegrove/[[...path]]/route.ts`. It also uses port 3000, so set `API_PORT=3010` and `ALLOWED_ORIGINS=http://localhost:3000` in `core/.env`, and `FILEGROVE_URL=http://localhost:3010` in `.env.local` of the app. The file with `<Filegrove />` starts with `'use client'`.
 - **Another language:** write [the connect route](#the-connect-route) yourself.
 
 **4. Add one component to the frontend,** on a page for signed-in users:
@@ -132,7 +141,14 @@ const file = await drive.files.upload(buffer, {
   mimeType: 'application/pdf', // Without it, browsers cannot preview the file.
   parentId: folder.id,
 });
-const { url } = await drive.files.getUrl(file.id);
+const { url } = await drive.files.getUrl(file.id); // Works for one hour.
+
+// The other person must be known to Filegrove.
+await filegrove.users.save({ id: member.id, name: member.name });
+await drive.nodes.share(folder.id, { userId: member.id, role: 'editor' });
+
+// Someone leaves: blocks them, then gives their files to someone else.
+await filegrove.users.offboard(leaver.id, { giveFilesTo: managerId });
 ```
 
 In the browser, `new DriveClient()` from `@filegrove/sdk` has the same methods, and `useDrive()` returns one inside `<FilegroveProvider key={user.id}>`. Every failure is a `FilegroveError` with a `code`, from [Errors](#errors) or from the SDK itself. Its `message` is for logs: show people a text of the app for each `code`.

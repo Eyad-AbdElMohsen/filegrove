@@ -33,7 +33,7 @@ It accepts browsers from `http://localhost:5173`, where Vite runs. If your front
 ALLOWED_ORIGINS=http://localhost:4200
 ```
 
-The command is ready when it ends. To check, open http://localhost:3000/v1/health.
+Filegrove is ready when the command ends. To check, open http://localhost:3000/v1/health, with your `API_PORT` if you set one.
 
 **2. Tell your backend where it is.** The packages are not published yet, so make them yourself with Node.js 24. Run these in the folder `sdk`, and then again in the folder `ui`:
 
@@ -209,7 +209,7 @@ If `offboard` fails halfway, such as when the manager has no space left, the use
 
 ## Upload and download in your own screens
 
-In React, put `FilegroveProvider` around your app and call `useDrive()` anywhere inside. See [`@filegrove/react`](../ui/README.md). Without React, create the client yourself. It uses the same route as the component.
+In React, put `<FilegroveProvider key={user.id}>` around the part of your app for signed-in users, and call `useDrive()` anywhere inside. See [`@filegrove/react`](../ui/README.md#use-the-files-in-your-own-components). Without React, create the client yourself. It uses the same route as the component.
 
 ```ts
 import { DriveClient } from '@filegrove/sdk';
@@ -239,6 +239,8 @@ People make links in the drive, and visitors open them without an account, on a 
 const { token } = await drive.links.create(folder.id, { allowDownload: true });
 const address = `https://files.example.com/shared#share=${token}`;
 ```
+
+The address starts with that of Filegrove for browsers. On your computer, that is `http://localhost:3000`.
 
 To show links on a page of your own, use `VisitorClient` from `@filegrove/sdk`, or [the component](../ui/README.md#show-links-on-your-own-page).
 

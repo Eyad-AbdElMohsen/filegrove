@@ -76,7 +76,7 @@ FILEGROVE_URL=http://localhost:3010
 FILEGROVE_API_KEY=local-only-api-key-never-use-in-production
 ```
 
-**3. Add one route.** `findSignedInUser` and `findColleagues` stand for your own code.
+**3. Add one route.** `findSignedInUser` and `findColleagues` stand for your own code. If your app has a folder `src`, put `lib` and `app` of this page inside it.
 
 ```ts
 // lib/filegrove.ts, for every route that needs it
@@ -135,7 +135,7 @@ export default async function FilesPage() {
 
 Keep the `key`. When someone else signs in without a reload, it starts a new drive for them.
 
-Sign in, open `/files`, upload a file, reload, and download it. Then see [who can share with whom](../sdk/README.md#who-can-share-with-whom) and [how to work with files from your backend](../sdk/README.md#work-with-files-from-your-backend).
+**Check it.** Sign in, open `/files`, upload a file, reload, and download it. Then see [who can share with whom](../sdk/README.md#who-can-share-with-whom) and [how to work with files from your backend](../sdk/README.md#work-with-files-from-your-backend).
 
 ## Hono, SvelteKit, Remix, Bun
 
@@ -143,6 +143,10 @@ Sign in, open `/files`, upload a file, reload, and download it. Then see [who ca
 
 ```ts
 // Hono
+import { FilegroveClient } from '@filegrove/sdk/server';
+
+const filegrove = new FilegroveClient();
+
 const handler = filegrove.handler({
   getUser: (request) => findSignedInUser(request),
 });
@@ -158,4 +162,4 @@ Write [the route](./connect-route.md) yourself. That page has a complete example
 
 ## A frontend without React
 
-Use [`mountFilegrove`](../ui/README.md) in any page.
+Use [`mountFilegrove`](../ui/README.md#without-react) in any page, and call `unmount()` when the user signs out.
