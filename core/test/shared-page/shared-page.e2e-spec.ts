@@ -23,7 +23,11 @@ describe('GET /shared', () => {
 
     vi.doMock(
       '../../src/modules/shared-page/constants/shared-page.constant.js',
-      () => ({ SHARED_PAGE_FOLDER: folder, CHECK_FIRST: 'no-cache', KEEP_FOREVER: 'immutable' }),
+      () => ({
+        SHARED_PAGE_FOLDER: folder,
+        CHECK_FIRST: 'no-cache',
+        KEEP_FOREVER: 'immutable',
+      }),
     );
     app = await createTestApplication();
   });
@@ -69,16 +73,16 @@ describe('GET /shared', () => {
     expect(response.headers['cache-control']).toContain('immutable');
   });
 
-  it.each(['missing.js', '..%2Findex.html', '..%2F..%2Fsecret.txt', '..%5C..%5Csecret.txt'])(
-    'has nothing at /shared/%s',
-    async (name) => {
-      const response = await request(app.getHttpServer()).get(
-        `/shared/${name}`,
-      );
+  it.each([
+    'missing.js',
+    '..%2Findex.html',
+    '..%2F..%2Fsecret.txt',
+    '..%5C..%5Csecret.txt',
+  ])('has nothing at /shared/%s', async (name) => {
+    const response = await request(app.getHttpServer()).get(`/shared/${name}`);
 
-      expect(response.status).toBe(404);
-      expect(response.headers['cache-control']).toBeUndefined();
-      expect(response.body).toMatchObject({ error: { code: 'NOT_FOUND' } });
-    },
-  );
+    expect(response.status).toBe(404);
+    expect(response.headers['cache-control']).toBeUndefined();
+    expect(response.body).toMatchObject({ error: { code: 'NOT_FOUND' } });
+  });
 });

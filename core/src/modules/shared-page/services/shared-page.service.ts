@@ -29,7 +29,11 @@ export class SharedPageService {
       'X-Content-Type-Options': 'nosniff',
     });
 
-    await this.sendFile(response, path.join(SHARED_PAGE_FOLDER, 'shared'), name);
+    await this.sendFile(
+      response,
+      path.join(SHARED_PAGE_FOLDER, 'shared'),
+      name,
+    );
   }
 
   /** The page shows files of strangers, so it may load nothing else. */
@@ -57,7 +61,11 @@ export class SharedPageService {
     ].join('; ');
   }
 
-  private sendFile(response: Response, root: string, name: string): Promise<void> {
+  private sendFile(
+    response: Response,
+    root: string,
+    name: string,
+  ): Promise<void> {
     return new Promise((resolve, reject) => {
       // Never leaves the folder, whatever the name is.
       response.sendFile(name, { root }, (error) => {
