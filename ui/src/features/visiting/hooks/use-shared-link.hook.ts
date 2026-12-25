@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import type { SharedTarget } from '../types/shared-target.type.js';
-import { readSharedTarget } from '../utilities/read-shared-target.utility.js';
+import type { SharedLink } from '@filegrove/sdk';
+import { readSharedLink } from '../utilities/read-shared-link.utility.js';
 
 /** Follows what the address of the page asks for. */
-export function useSharedTarget(): SharedTarget | null {
+export function useSharedLink(): SharedLink | null {
   const hash = useSyncExternalStore(
     subscribe,
     () => window.location.hash,
@@ -11,7 +11,7 @@ export function useSharedTarget(): SharedTarget | null {
     () => '',
   );
 
-  return readSharedTarget(hash);
+  return readSharedLink(hash);
 }
 
 function subscribe(onChange: () => void): () => void {

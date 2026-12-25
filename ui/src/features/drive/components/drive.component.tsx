@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { DragEvent, ReactElement } from 'react';
 import { VisuallyHidden } from 'react-aria';
-import { isAccessLost } from '../../../api/utilities/is-access-lost.utility.js';
+import { isAccessLost } from '../../../common/utilities/is-access-lost.utility.js';
 import { ErrorState } from '../../../common/components/error-state.component.js';
 import { LoadingState } from '../../../common/components/loading-state.component.js';
 import { Notice } from '../../../common/components/notice.component.js';

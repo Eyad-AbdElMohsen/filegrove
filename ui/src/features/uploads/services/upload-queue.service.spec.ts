@@ -22,9 +22,15 @@ function addFile(content = 'aaaa', name = 'plan.txt'): void {
 
 /** Waits until the upload with this index has started, and returns it. */
 async function getUpload(index = 0): Promise<FakeUpload> {
-  await expect.poll(() => uploads[index]?.runCount).toBe(1);
+  return vi.waitFor(() => {
+    const upload = uploads[index];
 
-  return uploads[index] as FakeUpload;
+    if (!upload?.runCount) {
+      throw new Error('The upload has not started');
+    }
+
+    return upload;
+  });
 }
 
 function getItem(id = '1'): UploadItem | undefined {

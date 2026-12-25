@@ -1,12 +1,9 @@
-import { FilegroveError } from '@filegrove/sdk';
+import { FilegroveError, VisitorClient } from '@filegrove/sdk';
+import type { OpenedLink } from '@filegrove/sdk';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { createApiClient } from '../../../api/services/api-client.service.js';
-import { shouldRetry } from '../../../api/utilities/should-retry.utility.js';
-import { SharedItemsService } from '../services/shared-items.service.js';
 import type { SharedItemReader } from '../types/shared-item-reader.type.js';
-import type { SharedItem } from '../types/shared-item.type.js';
-import type { SharedTarget } from '../types/shared-target.type.js';
+import type { SharedLink } from '@filegrove/sdk';
 
 /** How often a page that stays open asks if its link still works. */
 const CHECK_MILLISECONDS = 5 * 60 * 1000;
@@ -14,31 +11,38 @@ const CHECK_MILLISECONDS = 5 * 60 * 1000;
 /** Opens a link, and again shortly before core would end the visit. */
 export function useSharedItem(
   apiUrl: string,
-  target: SharedTarget,
+  link: SharedLink,
 ): {
   error: Error | null;
   isPending: boolean;
   /** Undefined until core has answered. */
-  item: SharedItem | undefined;
+  item: OpenedLink | undefined;
   needsPassword: boolean;
   reader: SharedItemReader;
   retry: () => void;
   tryPassword: (password: string) => void;
 } {
   const visitId = useId();
-  const [service] = useState(
-    () => new SharedItemsService(createApiClient(apiUrl), target),
-  );
+  const [visitor] = useState(() => new VisitorClient({ apiUrl, link }));
   const [attempt, setAttempt] = useState<{ count: number; password?: string }>({
     count: 0,
   });
 
   const { data, error, isFetching, refetch } = useQuery({
     // The password stays out of the key.
-    queryKey: ['shared-item', target, attempt.count],
-    queryFn: ({ signal }) => service.open(attempt.password, signal),
+    queryKey: ['shared-item', link, attempt.count],
+    // Null when the link needs a password, which is not a failure.
+    queryFn: ({ signal }) =>
+      visitor
+        .open({ password: attempt.password, signal })
+        .catch((error: unknown) => {
+          if (hasCode(error, 'PASSWORD_REQUIRED')) {
+            return null;
+          }
+
+          throw error;
+        }),
     gcTime: 0,
-    retry: shouldRetry,
     staleTime: ({ state }) => getVisitMilliseconds(state.data),
     refetchInterval: ({ state }) => getVisitMilliseconds(state.data),
   });
@@ -53,7 +57,7 @@ export function useSharedItem(
       // An open item can be gone too. Then everything has to leave the screen.
       if (
         !hasVisitEnded &&
-        !(target.kind === 'node' && hasCode(error, 'NODE_NOT_FOUND'))
+        !(link.nodeId !== undefined && hasCode(error, 'NODE_NOT_FOUND'))
       ) {
         throw error;
       }
@@ -78,8 +82,15 @@ export function useSharedItem(
       (attempt.count > 0 && !data),
     reader: {
       visitId,
-      getFileUrl: (...input) => read(() => service.getFileUrl(...input)),
-      listFolder: (...input) => read(() => service.listFolder(...input)),
+      getUrl: async (fileId, disposition, signal) => {
+        const { url } = await read(() =>
+          visitor.getUrl(fileId, { disposition, signal }),
+        );
+
+        return url;
+      },
+      listFolder: (folderId, cursor, signal) =>
+        read(() => visitor.listFolder(folderId, { cursor, signal })),
     },
     retry: () => void refetch(),
     tryPassword: (password) => {
@@ -89,7 +100,7 @@ export function useSharedItem(
 }
 
 /** A bit less than what core allows. */
-function getVisitMilliseconds(item: SharedItem | null | undefined): number {
+function getVisitMilliseconds(item: OpenedLink | null | undefined): number {
   return item?.expiresInSeconds
     ? item.expiresInSeconds * 0.9 * 1000
     : CHECK_MILLISECONDS;

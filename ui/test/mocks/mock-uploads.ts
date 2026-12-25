@@ -1,5 +1,5 @@
+import type { FailureCode } from '@filegrove/sdk';
 import { http, HttpResponse } from 'msw';
-import type { Schemas } from '../../src/api/types/api-client.type.js';
 import { createErrorResponse } from './create-error-response.js';
 import { API_URL, mockCore } from './mock-core.js';
 import { STORAGE_URL } from './storage-url.constant.js';
@@ -22,10 +22,7 @@ export function answerStart(partCount: number): Response {
 }
 
 /** Refuses only the first try. */
-export function failComplete(
-  status: number,
-  code: Schemas['ErrorDto']['code'],
-): void {
+export function failComplete(status: number, code: FailureCode): void {
   mockCore.use(
     http.post(
       `${API_URL}/v1/uploads/:id/complete`,

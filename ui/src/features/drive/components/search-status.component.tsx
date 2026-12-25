@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { isAccessLost } from '../../../api/utilities/is-access-lost.utility.js';
+import { isAccessLost } from '../../../common/utilities/is-access-lost.utility.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import type { FilegroveLocation } from '../../../types/filegrove-location.type.js';
 import { useLocationNodes } from '../hooks/use-location-nodes.hook.js';

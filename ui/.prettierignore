@@ -1,4 +1,3 @@
 dist/
 dist-shared/
-src/api/generated/
 package-lock.json

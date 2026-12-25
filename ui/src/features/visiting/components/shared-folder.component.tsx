@@ -1,6 +1,6 @@
+import type { PublicNode } from '@filegrove/sdk';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Button } from '../../../common/components/button.component.js';
 import { Notice } from '../../../common/components/notice.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
@@ -22,13 +22,11 @@ export function SharedFolder({
 }: Pick<FilegroveSharedProps, 'onOpenFolder'> & {
   allowDownload: boolean;
   reader: SharedItemReader;
-  root: Schemas['PublicNodeResponseDto'];
+  root: PublicNode;
 }): ReactElement {
   const { messages } = useFilegrove();
   const download = useSharedDownload(reader);
-  const [foldersInside, setFoldersInside] = useState<
-    Schemas['PublicNodeResponseDto'][]
-  >([]);
+  const [foldersInside, setFoldersInside] = useState<PublicNode[]>([]);
   const [preview, setPreview] = useState<OpenPreview | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const folder = foldersInside.at(-1) ?? root;
@@ -80,9 +78,7 @@ export function SharedFolder({
       {preview && (
         <PreviewDialog
           {...preview}
-          getUrl={(fileId, signal) =>
-            reader.getFileUrl(fileId, 'inline', signal)
-          }
+          getUrl={(fileId, signal) => reader.getUrl(fileId, 'inline', signal)}
           onClose={() => {
             setPreview(null);
           }}

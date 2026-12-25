@@ -1,7 +1,7 @@
+import type { PublicNode } from '@filegrove/sdk';
 import { Download } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { Button } from 'react-aria-components';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { IconButton } from '../../../common/components/icon-button.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { NodeIcon } from '../../drive/components/node-icon.component.js';
@@ -13,10 +13,10 @@ export function SharedRow({
   onDownload,
   onOpen,
 }: {
-  node: Schemas['PublicNodeResponseDto'];
+  node: PublicNode;
   /** Leave it out where there is nothing to download. */
   onDownload: ((fileId: string) => void) | undefined;
-  onOpen: (node: Schemas['PublicNodeResponseDto']) => void;
+  onOpen: (node: PublicNode) => void;
 }): ReactElement {
   const { messages } = useFilegrove();
 

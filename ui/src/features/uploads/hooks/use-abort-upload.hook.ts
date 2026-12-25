@@ -9,8 +9,7 @@ export function useAbortUpload(): UseMutationResult<unknown, Error, string> {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (uploadId) =>
-      drive.fetch(`/v1/uploads/${uploadId}`, { method: 'DELETE' }),
+    mutationFn: (uploadId) => drive.uploads.cancel(uploadId),
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: DRIVE_QUERY_KEYS.nodes }),
   });

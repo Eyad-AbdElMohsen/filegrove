@@ -1,7 +1,6 @@
-import type { NodeView } from '@filegrove/sdk';
+import type { NodeView, PublicNode } from '@filegrove/sdk';
 import type { ReactElement } from 'react';
 import { useLocale } from 'react-aria-components';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { formatFileSize } from '../../../i18n/utilities/format-file-size.utility.js';
 import type { NodeColumn } from '../types/node-column.type.js';
@@ -14,7 +13,7 @@ export function NodeProperty({
 }: {
   column: Exclude<NodeColumn, 'name'>;
   /** Visitors do not know the owner. */
-  node: Partial<NodeView> & Schemas['PublicNodeResponseDto'];
+  node: Partial<NodeView> & PublicNode;
   userId?: string;
 }): ReactElement {
   const { messages } = useFilegrove();

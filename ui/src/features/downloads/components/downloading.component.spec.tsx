@@ -8,7 +8,6 @@ import {
   createFolder,
 } from '../../../../test/mocks/create-node.js';
 import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Filegrove } from '../../../filegrove.component.js';
 import { saveUrl } from '../../../common/services/save-url.service.js';
 
@@ -23,9 +22,7 @@ vi.mock('../constants/download.constant.js', () => ({
 const FILE_URL = 'https://storage.test/plan';
 const ZIP_URL = 'https://storage.test/zip';
 
-function answerZip(
-  status: Schemas['DownloadResponseDto']['status'],
-): HttpResponse<Schemas['DownloadResponseDto']> {
+function answerZip(status: 'pending' | 'ready' | 'failed'): Response {
   return HttpResponse.json({
     id: 'zip',
     status,
@@ -80,7 +77,7 @@ describe('Downloading', () => {
   });
 
   it('waits for the zip of a selection, also in another place', async () => {
-    let status: Schemas['DownloadResponseDto']['status'] = 'pending';
+    let status: 'pending' | 'ready' | 'failed' = 'pending';
     const bodies: unknown[] = [];
     mockCore.use(
       http.post(`${API_URL}/v1/downloads`, async ({ request }) => {

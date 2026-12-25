@@ -1,3 +1,4 @@
+import type { OpenUpload } from '@filegrove/sdk';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -5,10 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { createErrorResponse } from '../../../../test/mocks/create-error-response.js';
 import { createFile } from '../../../../test/mocks/create-node.js';
 import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Filegrove } from '../../../filegrove.component.js';
 
-const UPLOAD: Schemas['OpenUploadResponseDto'] = {
+const UPLOAD: OpenUpload = {
   id: 'upload-1',
   fileName: 'film.mp4',
   sizeBytes: 300,

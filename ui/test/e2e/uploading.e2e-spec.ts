@@ -1,7 +1,7 @@
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { DriveClient } from '@filegrove/sdk';
+import type { DriveClient, OpenUpload } from '@filegrove/sdk';
 import type { Locator, Page } from '@playwright/test';
 import { ARABIC } from '../../src/i18n/constants/arabic.constant.js';
 import { ENGLISH } from '../../src/i18n/constants/english.constant.js';
@@ -116,9 +116,8 @@ test('pauses a large file, and goes on in another place', async ({ page }) => {
 });
 
 /** The uploads that core still waits for. */
-async function listOpenUploads(drive: DriveClient): Promise<unknown[]> {
-  const response = await drive.fetch('/v1/uploads');
-  const { items } = (await response.json()) as { items: unknown[] };
+async function listOpenUploads(drive: DriveClient): Promise<OpenUpload[]> {
+  const { items } = await drive.uploads.list();
 
   return items;
 }

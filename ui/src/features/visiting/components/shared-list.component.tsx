@@ -1,6 +1,6 @@
+import type { PublicNode } from '@filegrove/sdk';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
-import { isAccessLost } from '../../../api/utilities/is-access-lost.utility.js';
+import { isAccessLost } from '../../../common/utilities/is-access-lost.utility.js';
 import { ShowMoreButton } from '../../../common/components/show-more-button.component.js';
 import { ErrorState } from '../../../common/components/error-state.component.js';
 import { LoadingState } from '../../../common/components/loading-state.component.js';
@@ -21,7 +21,7 @@ export function SharedList({
 }: {
   folderId: string;
   onDownload: ((fileId: string) => void) | undefined;
-  onOpenFolder: (folder: Schemas['PublicNodeResponseDto']) => void;
+  onOpenFolder: (folder: PublicNode) => void;
   onPreview: (preview: OpenPreview) => void;
   reader: SharedItemReader;
 }): ReactElement {
@@ -29,7 +29,7 @@ export function SharedList({
   const list = useSharedFolder(folderId, reader);
   const nodes = isAccessLost(list.error) ? undefined : list.data;
 
-  function open(node: Schemas['PublicNodeResponseDto']): void {
+  function open(node: PublicNode): void {
     if (node.type === 'folder') {
       onOpenFolder(node);
     } else {

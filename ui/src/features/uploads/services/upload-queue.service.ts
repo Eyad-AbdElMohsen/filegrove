@@ -1,4 +1,4 @@
-import type { DriveClient, UploadProgress } from '@filegrove/sdk';
+import type { DriveClient } from '@filegrove/sdk';
 import { MAX_UPLOADS_AT_ONCE } from '../constants/upload.constant.js';
 import type { ChosenFiles } from '../types/chosen-files.type.js';
 import type { NewUpload } from '../types/new-upload.type.js';
@@ -9,28 +9,28 @@ import { isNetworkFailure } from '../utilities/is-network-failure.utility.js';
 import { FileUploadService } from './file-upload.service.js';
 import { FolderCreationService } from './folder-creation.service.js';
 import { planUploads } from './plan-uploads.service.js';
+import { ReservedUploadsService } from './reserved-uploads.service.js';
 import { UploadListService } from './upload-list.service.js';
 
 /** Uploads files a few at a time, wherever the user goes in the drive. */
 export class UploadQueueService {
   readonly list = new UploadListService();
 
-  private readonly uploads = new Map<string, FileUploadService>();
+  private readonly uploads: ReservedUploadsService;
 
   /** The uploads at work. One that was stopped stays until it has ended. */
   private readonly runs = new Map<string, UploadRun>();
-
-  /** Frees the space of what was canceled. */
-  private readonly discards = new Set<Promise<void>>();
 
   private isOpen = false;
 
   constructor(
     private readonly drive: DriveClient,
     /** The drive has more space again. Its client tells the other changes. */
-    private readonly onDiscard: () => void,
+    onDiscard: () => void,
     private readonly onFailure: (error: Error) => void,
-  ) {}
+  ) {
+    this.uploads = new ReservedUploadsService(onDiscard);
+  }
 
   /** Takes files until `close`. */
   open(): void {
@@ -45,7 +45,7 @@ export class UploadQueueService {
     this.isOpen = false;
     this.removeAll();
     await Promise.all(Array.from(this.runs.values(), ({ ended }) => ended));
-    await Promise.all(this.discards);
+    await this.uploads.waitForDiscards();
   }
 
   /** Whether an upload of core is on the list of this queue. */
@@ -118,7 +118,7 @@ export class UploadQueueService {
 
     // A run that was stopped frees the space itself when it has ended.
     if (!this.runs.has(id)) {
-      this.discard(id);
+      this.uploads.discard(id);
     }
   }
 
@@ -159,9 +159,9 @@ export class UploadQueueService {
     });
 
     // What was canceled meanwhile still keeps its space.
-    for (const id of this.uploads.keys()) {
+    for (const id of this.uploads.getIds()) {
       if (!this.list.get(id) && !this.runs.has(id)) {
-        this.discard(id);
+        this.uploads.discard(id);
       }
     }
   }
@@ -176,7 +176,7 @@ export class UploadQueueService {
     );
 
     newUploads.forEach(({ prepare }, index) => {
-      this.uploads.set(ids[index] ?? '', new FileUploadService(prepare));
+      this.uploads.add(ids[index] ?? '', new FileUploadService(prepare));
     });
     this.runWaiting();
   }
@@ -199,7 +199,7 @@ export class UploadQueueService {
       this.runs.delete(id);
 
       if (!this.list.get(id)) {
-        this.discard(id);
+        this.uploads.discard(id);
       }
 
       this.runWaiting();
@@ -215,10 +215,10 @@ export class UploadQueueService {
       await this.uploads.get(id)?.run({
         signal,
         onProgress: (progress) => {
-          this.showProgress(id, signal, progress);
+          this.list.showProgress(id, progress, signal.aborted);
         },
       });
-      this.uploads.delete(id);
+      this.uploads.finish(id);
       this.list.update(id, { status: 'done' });
     } catch (error) {
       if (!signal.aborted) {
@@ -227,47 +227,13 @@ export class UploadQueueService {
     }
   }
 
-  private showProgress(
-    id: string,
-    signal: AbortSignal,
-    { sentBytes, totalBytes }: UploadProgress,
-  ): void {
-    this.list.update(id, {
-      sentBytes,
-      // One that was paused stays so.
-      ...(!signal.aborted && {
-        status: sentBytes === totalBytes ? 'finishing' : 'sending',
-      }),
-    });
-  }
-
   private fail(id: string, error: Error): void {
     this.list.update(id, { status: 'failed', error });
 
     if (!canRetryUpload(error)) {
-      this.discard(id);
+      this.uploads.discard(id);
     }
 
     this.onFailure(error);
-  }
-
-  private discard(id: string): void {
-    const discard = this.freeSpace(id).finally(() => {
-      this.discards.delete(discard);
-    });
-
-    this.discards.add(discard);
-  }
-
-  private async freeSpace(id: string): Promise<void> {
-    try {
-      await this.uploads.get(id)?.cancel();
-
-      if (this.uploads.delete(id)) {
-        this.onDiscard();
-      }
-    } catch {
-      // `resumeDisconnected` tries again.
-    }
   }
 }

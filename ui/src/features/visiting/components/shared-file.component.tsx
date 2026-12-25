@@ -1,7 +1,7 @@
+import type { PublicNode } from '@filegrove/sdk';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Button } from '../../../common/components/button.component.js';
 import { Notice } from '../../../common/components/notice.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
@@ -18,7 +18,7 @@ export function SharedFile({
   reader,
 }: {
   allowDownload: boolean;
-  file: Schemas['PublicNodeResponseDto'];
+  file: PublicNode;
   reader: SharedItemReader;
 }): ReactElement {
   const { messages } = useFilegrove();
@@ -59,9 +59,7 @@ export function SharedFile({
       <div className={styles.content}>
         <PreviewContent
           file={file}
-          getUrl={(fileId, signal) =>
-            reader.getFileUrl(fileId, 'inline', signal)
-          }
+          getUrl={(fileId, signal) => reader.getUrl(fileId, 'inline', signal)}
         />
       </div>
     </>

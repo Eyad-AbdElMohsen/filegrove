@@ -43,7 +43,6 @@ export default tseslint.config(
       'coverage',
       'test-results',
       'playwright-report',
-      'src/api/generated',
       'test/host/src',
     ],
   },
@@ -100,13 +99,6 @@ export default tseslint.config(
             {
               name: '@tanstack/react-query',
               importNames: ['useQuery', 'useInfiniteQuery', 'useMutation'],
-              message: 'Components get data from hooks.',
-            },
-          ],
-          patterns: [
-            {
-              group: ['**/api/services/*'],
-              allowTypeImports: true,
               message: 'Components get data from hooks.',
             },
           ],

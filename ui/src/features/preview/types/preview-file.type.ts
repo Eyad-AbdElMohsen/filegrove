@@ -1,7 +1,4 @@
-import type { Schemas } from '../../../api/types/api-client.type.js';
+import type { PublicNode } from '@filegrove/sdk';
 
 /** A file of a user or of a visitor. */
-export type PreviewFile = Pick<
-  Schemas['PublicNodeResponseDto'],
-  'id' | 'mimeType' | 'name'
->;
+export type PreviewFile = Pick<PublicNode, 'id' | 'mimeType' | 'name'>;

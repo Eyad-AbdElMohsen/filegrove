@@ -1,7 +1,7 @@
+import type { PublicNode } from '@filegrove/sdk';
 import { ChevronRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { Button } from '../../../common/components/button.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import styles from './shared-path.module.css';
@@ -11,7 +11,7 @@ export function SharedPath({
   folders,
   onOpen,
 }: {
-  folders: Schemas['PublicNodeResponseDto'][];
+  folders: PublicNode[];
   /** Gets how many folders below the first one it is. */
   onOpen: (depth: number) => void;
 }): ReactElement {

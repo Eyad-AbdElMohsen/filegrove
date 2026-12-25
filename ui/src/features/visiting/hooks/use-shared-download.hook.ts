@@ -11,7 +11,7 @@ export function useSharedDownload(
   const { mutateAsync } = useMutation({
     mutationFn: async (fileId: string) => {
       const signal = getSignal();
-      const url = await reader.getFileUrl(fileId, 'attachment', signal);
+      const url = await reader.getUrl(fileId, 'attachment', signal);
 
       signal.throwIfAborted();
       saveUrl(url);

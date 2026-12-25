@@ -1,10 +1,10 @@
+import type { PublicNode } from '@filegrove/sdk';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createErrorResponse } from '../../../../test/mocks/create-error-response.js';
 import { API_URL, mockCore } from '../../../../test/mocks/mock-core.js';
-import type { Schemas } from '../../../api/types/api-client.type.js';
 import { saveUrl } from '../../../common/services/save-url.service.js';
 import { FilegroveShared } from '../../../filegrove-shared.component.js';
 import type { FilegroveSharedProps } from '../../../types/filegrove-shared-props.type.js';
@@ -16,7 +16,7 @@ const TOKEN = `${ROOT_ID}.${'a'.repeat(43)}`;
 const VISIT_URL = `${API_URL}/v1/public/share-links`;
 const NODE_URL = `${API_URL}/v1/public/nodes/:nodeId`;
 
-const WORK: Schemas['PublicNodeResponseDto'] = {
+const WORK: PublicNode = {
   id: ROOT_ID,
   type: 'folder',
   name: 'Work',
@@ -25,7 +25,7 @@ const WORK: Schemas['PublicNodeResponseDto'] = {
   updatedAt: '2026-01-05T10:00:00.000Z',
 };
 const PLANS = { ...WORK, id: 'plans', name: 'Plans' };
-const SEA: Schemas['PublicNodeResponseDto'] = {
+const SEA: PublicNode = {
   ...WORK,
   id: 'sea',
   type: 'file',
@@ -56,8 +56,7 @@ function mockVisits({ allowDownload = true, node = WORK } = {}): string[] {
   const passwords: string[] = [];
   mockCore.use(
     http.post(`${VISIT_URL}/open`, async ({ request }) => {
-      const { password } =
-        (await request.json()) as Schemas['OpenShareLinkDto'];
+      const { password } = (await request.json()) as { password?: string };
 
       if (password === undefined) {
         return createErrorResponse(401, 'PASSWORD_REQUIRED');

@@ -1,3 +1,4 @@
+import type { UploadProgress } from '@filegrove/sdk';
 import { SCREEN_UPDATE_MILLISECONDS } from '../constants/upload.constant.js';
 import type { UploadItem } from '../types/upload-item.type.js';
 
@@ -48,6 +49,20 @@ export class UploadListService {
         item.id === id ? { ...item, ...changes } : item,
       ),
     );
+  }
+
+  showProgress(
+    id: string,
+    { sentBytes, totalBytes }: UploadProgress,
+    isStopped: boolean,
+  ): void {
+    this.update(id, {
+      sentBytes,
+      // One that was paused stays so.
+      ...(!isStopped && {
+        status: sentBytes === totalBytes ? 'finishing' : 'sending',
+      }),
+    });
   }
 
   remove(id: string): void {
