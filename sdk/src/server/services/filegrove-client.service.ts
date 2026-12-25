@@ -5,7 +5,10 @@ import type { UserId } from '../../api/types/user-id.type.js';
 import type { AuditEvent } from '../../api/types/model.type.js';
 import { DriveClient } from '../../drive/services/drive-client.service.js';
 import { REQUIRED_HEADER } from '../constants/connect.constant.js';
-import type { FilegroveClientOptions } from '../types/client-options.type.js';
+import type {
+  FilegroveClientOptions,
+  ServerConfig,
+} from '../types/client-options.type.js';
 import type {
   AppUser,
   ConnectAnswer,
@@ -24,23 +27,27 @@ import { UsersService } from './users.service.js';
 export class FilegroveClient {
   readonly users: UsersService;
 
-  private readonly url: string;
+  /** Truly private, so nobody logs the key by accident. */
+  readonly #options: FilegroveClientOptions;
 
-  private readonly publicUrl: string;
+  #config: ServerConfig | null = null;
 
   private readonly api: ApiClient;
 
   private readonly tokens: UserTokensService;
 
   constructor(options: FilegroveClientOptions = {}) {
-    // The key is in no property, so nobody logs it by accident.
-    const { url, apiKey, publicUrl } = readConfig(options);
-    this.url = url;
-    this.publicUrl = publicUrl;
+    this.#options = options;
     this.api = new ApiClient({
       signal: new AbortController().signal,
-      connect: () =>
-        Promise.resolve({ apiUrl: url, headers: { 'X-API-Key': apiKey } }),
+      connect: () => {
+        const { url, apiKey } = this.getConfig();
+
+        return Promise.resolve({
+          apiUrl: url,
+          headers: { 'X-API-Key': apiKey },
+        });
+      },
     });
     this.users = new UsersService(this.api);
     this.tokens = new UserTokensService(this.api);
@@ -51,6 +58,8 @@ export class FilegroveClient {
     options: ConnectOptions<Request, User>,
   ): NodeHandler<Request> {
     const route = this.createRoute(options);
+    // A missing setting stops the app when it starts, not its first user.
+    this.getConfig();
 
     return (request, response, next) => {
       route
@@ -114,7 +123,7 @@ export class FilegroveClient {
 
     return new DriveClient({
       getSession: async ({ refusedToken }) => ({
-        apiUrl: this.url,
+        apiUrl: this.getConfig().url,
         userId,
         token: await this.tokens.get({ id: userId, name }, refusedToken),
         canSearchUsers: false,
@@ -135,10 +144,25 @@ export class FilegroveClient {
     );
   }
 
+  /**
+   * Waits for the first use, because builds of frameworks such as Next.js load
+   * this without the settings.
+   */
+  private getConfig(): ServerConfig {
+    this.#config ??= readConfig(this.#options);
+
+    return this.#config;
+  }
+
   private createRoute<Request, User extends AppUser>(
     options: ConnectOptions<Request, User>,
   ): ConnectRoute<Request, User> {
-    return new ConnectRoute(this.publicUrl, this.tokens, this.users, options);
+    return new ConnectRoute(
+      () => this.getConfig().publicUrl,
+      this.tokens,
+      this.users,
+      options,
+    );
   }
 }
 

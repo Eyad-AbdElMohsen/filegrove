@@ -106,7 +106,7 @@ app.use(
 import { Filegrove } from '@filegrove/react';
 import '@filegrove/react/styles.css';
 
-export function FilesPage({ userId }: { userId: number }) {
+export function FilesPage({ userId }: { userId: string | number }) {
   return (
     <div style={{ height: '100vh' }}>
       <Filegrove key={userId} />

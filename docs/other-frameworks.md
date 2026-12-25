@@ -1,6 +1,6 @@
 # Filegrove with other frameworks
 
-Follow the four steps in [the README of the SDK](../sdk/README.md#add-a-files-page). Only step 3, the route in your backend, looks different.
+Follow the four steps in [the README of the SDK](../sdk/README.md#add-a-files-page). Only step 3, the route in your backend, looks different. For Next.js, all four are here.
 
 ## NestJS
 
@@ -38,26 +38,118 @@ The address must be `/api/filegrove`. If your app has `app.setGlobalPrefix('api'
 
 If your variables come from `ConfigModule`, create the client in a provider with `new FilegroveClient({ url, apiKey })`, because they are not there yet when this file loads.
 
-## Next.js, Hono, SvelteKit, Remix, Bun
+## Next.js
 
-`handler` takes a web `Request` and returns a `Response`:
+All four steps, for the App Router.
+
+**1. Run Filegrove** on another port, because Next.js uses 3000 too. You need Docker. Create the file `core/.env` in this repository:
+
+```bash
+API_PORT=3010
+ALLOWED_ORIGINS=http://localhost:3000
+```
+
+If something else uses 5432 or 8333, also add `DATABASE_PORT=5433` or `STORAGE_PORT=8334`. Then run this in the folder `core`:
+
+```bash
+docker compose up --build --wait api
+```
+
+**2. Install the packages.** They are not published yet, so make them yourself with Node.js 24. Run these in the folder `sdk`, and then again in the folder `ui`:
+
+```bash
+npm ci
+npm run build
+npm pack --silent
+```
+
+Install both in your app, with the path from there to this repository:
+
+```bash
+npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz ../filegrove/ui/filegrove-react-0.0.0.tgz
+```
+
+And add these to `.env.local`. This key is only for your computer. It must never reach a browser, so never call it `NEXT_PUBLIC_…`.
+
+```bash
+FILEGROVE_URL=http://localhost:3010
+FILEGROVE_API_KEY=local-only-api-key-never-use-in-production
+```
+
+**3. Add one route.** `findSignedInUser` and `findColleagues` stand for your own code.
 
 ```ts
-// Next.js: app/api/filegrove/[[...path]]/route.ts
-const handler = filegrove.handler({ getUser });
+// lib/filegrove.ts, for every route that needs it
+import { FilegroveClient } from '@filegrove/sdk/server';
+
+export const filegrove = new FilegroveClient();
+```
+
+```ts
+// app/api/filegrove/[[...path]]/route.ts
+import { filegrove } from '@/lib/filegrove';
+
+const handler = filegrove.handler({
+  // From your own session: { id, name }, or null when nobody is signed in.
+  getUser: () => findSignedInUser(),
+  // Lets people find each other by name to share. Leave it out if you like.
+  searchUsers: (query, user) => findColleagues(user, query),
+});
 
 export { handler as GET, handler as POST };
 ```
 
-In Next.js, the file with `<Filegrove />` starts with `'use client'`. It also runs on port 3000, so give Filegrove another one:
+**4. Add one component** and a page for it:
 
-```bash
-# core/.env, before step 1
-API_PORT=3010
-ALLOWED_ORIGINS=http://localhost:3000
+```tsx
+// app/files/drive.tsx
+'use client';
 
-# .env.local of your app
-FILEGROVE_URL=http://localhost:3010
+import { Filegrove } from '@filegrove/react';
+import '@filegrove/react/styles.css';
+
+export function Drive({ userId }: { userId: string | number }) {
+  return (
+    <div style={{ height: '100vh' }}>
+      <Filegrove key={userId} />
+    </div>
+  );
+}
+```
+
+```tsx
+// app/files/page.tsx
+import { redirect } from 'next/navigation';
+import { Drive } from './drive';
+
+export default async function FilesPage() {
+  const user = await findSignedInUser();
+
+  if (!user) {
+    redirect('/sign-in');
+  }
+
+  return <Drive userId={user.id} />;
+}
+```
+
+Keep the `key`. When someone else signs in without a reload, it starts a new drive for them.
+
+Sign in, open `/files`, upload a file, reload, and download it. Then see [who can share with whom](../sdk/README.md#who-can-share-with-whom) and [how to work with files from your backend](../sdk/README.md#work-with-files-from-your-backend).
+
+## Hono, SvelteKit, Remix, Bun
+
+`filegrove.handler` takes a web `Request` and returns a `Response`. Send every `GET` and `POST` under `/api/filegrove` to it:
+
+```ts
+// Hono
+const handler = filegrove.handler({
+  getUser: (request) => findSignedInUser(request),
+});
+
+app.on(['GET', 'POST'], ['/api/filegrove', '/api/filegrove/*'], (context) =>
+  handler(context.req.raw),
+);
 ```
 
 ## Another language

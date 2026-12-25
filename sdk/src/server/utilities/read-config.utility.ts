@@ -42,6 +42,6 @@ function createMissingError(variable: string, option: string): Error {
   return new Error(
     `${variable} is not set. Set it before your app starts, or pass ` +
       `new FilegroveClient({ ${option} }). Node.js does not read .env by ` +
-      'itself: start it with --env-file=.env',
+      'itself: start it with --env-file=.env. Next.js reads .env.local',
   );
 }

@@ -15,7 +15,7 @@ import type { UsersService } from './users.service.js';
 /** The route that browsers ask for a session and for people. */
 export class ConnectRoute<Request, User extends AppUser> {
   constructor(
-    private readonly publicUrl: string,
+    private readonly getPublicUrl: () => string,
     private readonly tokens: UserTokensService,
     private readonly users: UsersService,
     private readonly options: ConnectOptions<Request, User>,
@@ -56,7 +56,7 @@ export class ConnectRoute<Request, User extends AppUser> {
       const { token } = await this.tokens.create({ id: userId, name });
 
       return {
-        apiUrl: this.publicUrl,
+        apiUrl: this.getPublicUrl(),
         userId,
         token,
         canSearchUsers: this.options.searchUsers !== undefined,

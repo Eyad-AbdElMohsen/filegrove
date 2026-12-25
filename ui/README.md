@@ -10,7 +10,7 @@ Your app needs React 19, and both packages and one route in your backend. [The f
 import { Filegrove } from '@filegrove/react';
 import '@filegrove/react/styles.css';
 
-export function FilesPage({ userId }: { userId: number }) {
+export function FilesPage({ userId }: { userId: string | number }) {
   return (
     <div style={{ height: '100vh' }}>
       <Filegrove key={userId} />
@@ -62,7 +62,7 @@ With a backend at another address, its CORS settings have to allow the header `A
 | "You are signed out."                         | `getUser` in your backend found nobody. Check that the request has your cookie or token   |
 | "No connection", but your route answers       | Add the address of your frontend to `ALLOWED_ORIGINS` of Filegrove                        |
 | Everything works except uploads and previews  | Allow the address of your frontend in the [CORS rules of your storage](../core/README.md) |
-| Nobody can be found in the share dialog       | Add [`searchUsers`](../sdk/README.md#let-people-share-with-each-other) to your route      |
+| Nobody can be found in the share dialog       | Add [`searchUsers`](../sdk/README.md#who-can-share-with-whom) to your route               |
 
 ## Settings
 

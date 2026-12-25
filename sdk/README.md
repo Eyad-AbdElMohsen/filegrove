@@ -11,7 +11,7 @@ If you want a complete files page, you need the first one and [`@filegrove/react
 
 ## Add a files page
 
-This takes four steps. The examples use Express, and React with Vite. For others, see [Other frameworks](#other-frameworks).
+This takes four steps. The examples use Express, and React with Vite. **For [Next.js](../docs/other-frameworks.md#nextjs), [NestJS](../docs/other-frameworks.md#nestjs) and others, start on [their own page](../docs/other-frameworks.md).**
 
 **1. Run Filegrove.** You need Docker. In the folder [`core`](../core) of this repository:
 
@@ -32,6 +32,8 @@ It accepts browsers from `http://localhost:5173`, where Vite runs. If your front
 ```bash
 ALLOWED_ORIGINS=http://localhost:4200
 ```
+
+The command is ready when it ends. To check, open http://localhost:3000/v1/health.
 
 **2. Tell your backend where it is.** The packages are not published yet, so make them yourself with Node.js 24. Run these in the folder `sdk`, and then again in the folder `ui`:
 
@@ -88,7 +90,7 @@ import { Filegrove } from '@filegrove/react';
 import '@filegrove/react/styles.css';
 
 // Show the page only while someone is signed in, with their id.
-export function FilesPage({ userId }: { userId: number }) {
+export function FilesPage({ userId }: { userId: string | number }) {
   return (
     <div style={{ height: '100vh' }}>
       <Filegrove key={userId} />
@@ -116,7 +118,7 @@ Keep the `key`. When someone else signs in without a reload, it starts a new dri
 
 ### Who can share with whom
 
-Everyone can share with links. With `searchUsers`, people also find each other by name in the share dialog. `user` is what `getUser` returned. Return only those whom this user may find, up to 100, as `{ id, name, details }`. `details` is optional and tells people with the same name apart, such as an email address:
+Everyone can share with links. With `searchUsers`, people also find each other by name in the share dialog. `user` is what `getUser` returned. The drive shows what you return, so you decide what matches the text and whether this user is in the list. Return only those whom they may find, up to 100, as `{ id, name, details }`. `details` is optional and tells people with the same name apart, such as an email address:
 
 ```ts
 searchUsers: async (query, user) => {
@@ -127,10 +129,6 @@ searchUsers: async (query, user) => {
 ```
 
 `searchUsers` decides whom people can find. It is not a permission: someone who already knows the id of another user can share with them. Run one Filegrove for each group of people that must stay apart.
-
-### Other frameworks
-
-[NestJS, Next.js, Hono, SvelteKit, Remix, Bun, pages without React, and other languages](../docs/other-frameworks.md).
 
 ## Work with files from your backend
 
@@ -148,13 +146,17 @@ await filegrove.users.save({ id: member.id, name: member.name });
 await drive.nodes.share(folder.id, { userId: member.id, role: 'editor' });
 await drive.nodes.unshare(folder.id, { userId: member.id });
 
-// From the disk, with `openAsBlob` of `node:fs`. A Buffer works too.
-const file = await drive.files.upload(await openAsBlob('invoice.pdf'), {
+// `pdf` is a Buffer. For a file on the disk, use `await openAsBlob(path)` of
+// `node:fs`, which does not load it into memory.
+const file = await drive.files.upload(pdf, {
   name: 'invoice.pdf',
   // Without it, browsers cannot preview the file.
   mimeType: 'application/pdf',
   parentId: folder.id,
 });
+
+// Downloads the file. Works for one hour, for anyone who has it. To show the
+// file in the browser instead, add { disposition: 'inline' }.
 const { url } = await drive.files.getUrl(file.id);
 ```
 

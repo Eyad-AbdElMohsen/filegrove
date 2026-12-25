@@ -6,6 +6,7 @@ import {
   fakeNetwork,
   refuse,
 } from '../../../test/utilities/fake-network.utility.js';
+import type { FilegroveClientOptions } from '../types/client-options.type.js';
 import type { ConnectOptions } from '../types/connect-options.type.js';
 import { FilegroveClient } from './filegrove-client.service.js';
 
@@ -50,13 +51,31 @@ describe('FilegroveClient', () => {
     });
 
     it('are named when they are missing or wrong', () => {
-      expect(() => new FilegroveClient()).toThrow(/FILEGROVE_URL is not set/);
-      expect(
-        () => new FilegroveClient({ url: 'http://localhost:3000' }),
-      ).toThrow(/FILEGROVE_API_KEY is not set/);
-      expect(
-        () => new FilegroveClient({ url: 'localhost:3000', apiKey: 'a' }),
-      ).toThrow(/FILEGROVE_URL must be an address/);
+      const start = (options?: FilegroveClientOptions): unknown =>
+        new FilegroveClient(options).nodeHandler({ getUser: () => null });
+
+      expect(() => start()).toThrow(/FILEGROVE_URL is not set/);
+      expect(() => start({ url: 'http://localhost:3000' })).toThrow(
+        /FILEGROVE_API_KEY is not set/,
+      );
+      expect(() => start({ url: 'localhost:3000', apiKey: 'a' })).toThrow(
+        /FILEGROVE_URL must be an address/,
+      );
+    });
+
+    it('are not needed for the build of a framework', async () => {
+      const handler = new FilegroveClient().handler({
+        getUser: () => ({ id: 'ali', name: 'Ali' }),
+      });
+
+      await expect(
+        handler(
+          new Request(ADDRESS, {
+            method: 'POST',
+            headers: { 'X-Filegrove': '1' },
+          }),
+        ),
+      ).rejects.toThrow(/FILEGROVE_URL is not set/);
     });
   });
 
