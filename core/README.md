@@ -16,7 +16,15 @@ docker compose up --build
 - Health check: http://localhost:3000/v1/health
 - API docs: http://localhost:3000/docs
 
-If a port is taken, set `API_PORT`, `DEMO_PORT`, `DATABASE_PORT` or `STORAGE_PORT`, such as `DATABASE_PORT=5433 docker compose up --build`.
+If a port is taken, or your own frontend has another address than http://localhost:5173, put these into a file `.env` in this folder:
+
+```bash
+API_PORT=3010
+DEMO_PORT=5174
+DATABASE_PORT=5433
+STORAGE_PORT=8334
+ALLOWED_ORIGINS=http://localhost:4200
+```
 
 The demo is a small page where Mona and Ali upload, share and download files. `demo/server.js` plays your backend, and `demo/public/api.js` shows the calls that a frontend makes.
 
@@ -26,7 +34,7 @@ The database user must own the database, because the migrations add the PostgreS
 
 ## Connect your app
 
-To let an AI assistant do this, paste [docs/filegrove-for-ai.md](../docs/filegrove-for-ai.md) into it, or give it the file. It has every step, route and error, for the API and for the React component. To do it yourself:
+**With JavaScript or TypeScript, use [the SDK](../sdk/README.md).** It does all of this for you. For a page in the browser with another backend language, see [the connect route](../docs/connect-route.md). To call the API yourself:
 
 1. Your backend asks for a token with the API key, and gives the `token` in the answer to your frontend. This also creates the user, or changes their name. The token lasts 15 minutes:
 
@@ -90,7 +98,7 @@ The zip is a copy, so its URL is refused when the user may no longer have what i
 
 ## Share with a link
 
-There are two kinds. Your app builds the address of the page in both.
+There are two kinds. Filegrove has the page for both at `/shared`: `/shared#node=<id>` and `/shared#share=<token>`. Your app can also have its own.
 
 - **Link access** opens an item to anyone who has its id. `PUT /v1/nodes/:id/link-access` with `{ "role": "viewer" }`, `"editor"` or `null`. People without an account read it at `/v1/public/nodes/:id`. Editing needs a user token.
 - **Share links** are view only and can have a password, an expiry date and downloads turned off. With downloads off, visitors only get files that a browser can show. They can still save what they see.
@@ -98,8 +106,8 @@ There are two kinds. Your app builds the address of the page in both.
 To use a share link:
 
 1. Create it with `POST /v1/nodes/:id/share-links` and `{ "allowDownload": true }`.
-2. Put its `token` after a `#` in the address of your page, such as `https://app.example.com/shared#token`. Browsers do not send that part, so it stays out of server logs.
-3. Your page sends `{ "token": "..." }` to `POST /v1/public/share-links/open`, with the `password` if there is one, and gets a `visitorToken` for one hour.
+2. Give people the address `https://files.example.com/shared#share=<token>`. Browsers do not send the part after `#`, so it stays out of server logs.
+3. A page of your own sends `{ "token": "..." }` to `POST /v1/public/share-links/open`, with the `password` if there is one, and gets a `visitorToken` for one hour.
 4. It reads `/v1/public/share-links/nodes/:id`, and `/children` or `/download` under it, with `Authorization: Bearer <visitorToken>`.
 
 Both kinds work only while the person who made them is active and still an editor of the item. If the API runs behind a proxy, set `TRUSTED_PROXY_COUNT`, so that password attempts are counted for each visitor and not for the proxy. Each API container counts on its own.
@@ -139,10 +147,11 @@ Files are at `files/<fileId>`, without folders or names. The tree is only in the
 
 ## Deploy
 
-1. Build the image from the `Dockerfile`, and have a PostgreSQL 16 database and a bucket ready.
+1. Build the image in the root of the repository with `docker build -f core/Dockerfile -t filegrove .`, and have a PostgreSQL 16 database and a bucket ready.
 2. Set the variables from [.env.example](.env.example), with new random values for `API_KEY`, `USER_TOKEN_SECRET` and `SHARE_LINK_SECRET`. Browsers must reach `STORAGE_PUBLIC_ENDPOINT`, or `STORAGE_ENDPOINT` without it.
 3. Before each new version, run the image once with the command `npm run migration:deploy`.
 4. Start the image. It listens on port 3000, and `/v1/health` tells if it is ready. Put HTTPS in front of it, and set `TRUSTED_PROXY_COUNT`.
+5. Set `ALLOWED_ORIGINS` to the address of your frontend. In your backend, set `FILEGROVE_API_KEY` to the `API_KEY`, `FILEGROVE_URL` to the address that the backend uses, and `FILEGROVE_PUBLIC_URL` to the one that browsers use.
 
 ## Develop
 
@@ -163,7 +172,7 @@ npm run start:dev
 | `npm run check`            | Format check, lint, type check and build                            |
 | `npm test`                 | Unit and integration tests. Starts its own PostgreSQL and SeaweedFS |
 | `npm run test:unit`        | Unit tests only, without Docker                                     |
-| `npm run api:describe`     | Writes the API description that the UI builds its types from        |
+| `npm run api:describe`     | Writes the API description that the SDK builds its types from       |
 
 Read [AGENTS.md](AGENTS.md) and [../AGENTS.md](../AGENTS.md) before changing code.
 

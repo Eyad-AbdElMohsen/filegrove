@@ -1,6 +1,6 @@
 # Filegrove agent guide
 
-Filegrove is a self-hosted file drive that developers add to their own app. This repository has both parts of it. These rules apply to people and agents alike. Read this file first, then the guide of the part you change: [core](core/AGENTS.md) or [ui](ui/AGENTS.md).
+Filegrove is a self-hosted file drive that developers add to their own app. This repository has all parts of it. These rules apply to people and agents alike. Read this file first, then the guide of the part you change: [core](core/AGENTS.md), [sdk](sdk/AGENTS.md) or [ui](ui/AGENTS.md).
 
 The code must be simple, readable and well structured. When two solutions are both correct, take the one that is easier to read.
 
@@ -8,14 +8,15 @@ The code must be simple, readable and well structured. When two solutions are bo
 
 ```text
 core/      the backend: a service with a REST API, released as a Docker image
+sdk/       the client for backends and browsers, released as an npm package
 ui/        the drive as a React component, released as an npm package
 openapi/   the description of core's API, written by core and read by the others
-docs/      the integration guide that developers give to an AI assistant
+docs/      the guide for AI assistants, and the route that connects a browser
 ```
 
 - Each part has its own `package.json`, lockfile, tests and version, so it can be released alone. Run npm inside its folder. There is no package at the root.
-- The parts share no code. The component knows core only through `openapi/filegrove.json`. Its playground also plays the backend of an app, and calls two routes for users by hand.
-- After a change of the API, run `npm run api:describe` in `core` and `npm run api:types` in `ui`, and commit the results together. CI fails when they do not match.
+- Dependencies go one way: `ui` uses `sdk` like any other app does, and `sdk` knows core only through `openapi/filegrove.json`. The image of core has the page for links, which is built from `ui`.
+- After a change of the API, run `npm run api:describe` in `core` and `npm run api:types` in `sdk`, and commit the results together. CI fails when they do not match.
 
 ## How we work
 
@@ -29,7 +30,8 @@ docs/      the integration guide that developers give to an AI assistant
 - Never push, publish or create a remote repository without the owner's request. Any remote stays private until the owner says otherwise.
 - Everything in the repository is in English: code, comments, commits, docs, scripts, test names and sample data. Only the translations of the UI may use another language. A test that needs another script writes it with escapes, and a comment says why.
 - Update the guides and READMEs in the same change when a rule, command or folder changes.
-- Update `docs/filegrove-for-ai.md` in the same change when a route, field, error code or setting of core changes, or `ui/src/public.ts`. AI assistants integrate Filegrove from that file alone, so it must match the code.
+- The README of `sdk` is where every developer starts. A change that adds a step to it needs a very good reason.
+- Update `docs/filegrove-for-ai.md` in the same change when a route, field, error code or setting of core changes, and `docs/connect-route.md` when the route changes. AI assistants and other languages work from them alone, so they must match the code.
 
 ## Readability
 

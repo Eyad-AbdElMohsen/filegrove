@@ -7,9 +7,38 @@ A self-hosted file drive for your app: folders, uploads, sharing, links, search 
 | Part                   | What it is                                                        |
 | ---------------------- | ----------------------------------------------------------------- |
 | [core](core/README.md) | The backend: a REST API with PostgreSQL and S3-compatible storage |
-| [ui](ui/README.md)     | The drive as a React component, in English and Arabic             |
+| [sdk](sdk/README.md)   | The client for your backend and for browsers, in TypeScript       |
+| [ui](ui/README.md)     | The drive as a component, in English and Arabic                   |
 
-Your app keeps its own accounts. Use both parts, or only core with a frontend of your own.
+Your app keeps its own accounts, and tells Filegrove who is signed in. Files go straight from the browser to your storage.
+
+## Add it to your app
+
+One route in your backend:
+
+```ts
+import { FilegroveClient } from '@filegrove/sdk/server';
+
+const filegrove = new FilegroveClient();
+
+app.use(
+  '/api/filegrove',
+  filegrove.nodeHandler({
+    getUser: (request) => request.user, // { id, name } from your own session
+  }),
+);
+```
+
+One component in your frontend:
+
+```tsx
+import { Filegrove } from '@filegrove/react';
+import '@filegrove/react/styles.css';
+
+<Filegrove />;
+```
+
+**[Start here](sdk/README.md#add-a-files-page).** It takes four steps. For a backend in another language, see [the connect route](docs/connect-route.md). To let an AI assistant do it, give it [docs/filegrove-for-ai.md](docs/filegrove-for-ai.md).
 
 ## Try it
 
@@ -18,16 +47,15 @@ You need Docker and Node.js 24.
 ```bash
 cd core
 docker compose up -d --build --wait api
+cd ../sdk
+npm ci
+npm run build
 cd ../ui
 npm ci
 npm run dev
 ```
 
 Open http://localhost:5173. Add `?user=sara&locale=ar` to start as someone else or in Arabic.
-
-## Add it to your app
-
-Give [docs/filegrove-for-ai.md](docs/filegrove-for-ai.md) to an AI assistant, or follow the READMEs of [core](core/README.md#connect-your-app) and [ui](ui/README.md#use-it).
 
 Read [AGENTS.md](AGENTS.md) before changing code.
 
