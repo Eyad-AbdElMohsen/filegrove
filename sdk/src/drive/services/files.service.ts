@@ -31,7 +31,10 @@ export class FilesService {
     private readonly nodes: NodesService,
   ) {}
 
-  /** Uploads a file of any size, and frees its space when that fails. */
+  /**
+   * Uploads a file of any size. When it fails, it frees the space that
+   * Filegrove kept for the file, unless the client is closed.
+   */
   upload(content: FileContent, options: UploadOptions = {}): Promise<Node> {
     return runOnce(this.createUpload(content, options), options);
   }
@@ -121,7 +124,7 @@ export class FilesService {
     return node?.type === 'file' ? node : null;
   }
 
-  /** The URL works for a few minutes, for anyone. Ask for a new one each time. */
+  /** The URL works for an hour, for anyone. Ask for a new one each time. */
   getUrl(
     nodeId: string,
     { disposition, signal }: FileUrlOptions = {},

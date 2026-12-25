@@ -4,7 +4,7 @@ import { fetchFully } from '../../api/services/fetch-fully.service.js';
 import { retry } from '../../api/services/retry.service.js';
 import { readError } from '../../api/utilities/read-error.utility.js';
 import type { DriveClientOptions } from '../types/drive-client-options.type.js';
-import type { DriveSession, FoundUser } from '../types/drive-session.type.js';
+import type { DriveSession, FoundUsers } from '../types/drive-session.type.js';
 import { isDriveSession } from '../utilities/is-drive-session.utility.js';
 import { isUserList } from '../utilities/is-user-list.utility.js';
 
@@ -31,7 +31,7 @@ export class SessionRoute {
     return answer;
   }
 
-  async searchUsers(query: string, signal: AbortSignal): Promise<FoundUser[]> {
+  async searchUsers(query: string, signal: AbortSignal): Promise<FoundUsers> {
     const address = `${this.endpoint}/users?${new URLSearchParams({ query })}`;
     const answer = await retry(() => this.send('GET', address, signal), signal);
 
@@ -39,7 +39,7 @@ export class SessionRoute {
       throw this.createNoRouteError();
     }
 
-    return answer.users;
+    return answer;
   }
 
   private async send(

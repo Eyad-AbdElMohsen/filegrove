@@ -106,6 +106,44 @@ describe('Upload', () => {
     });
   });
 
+  it('sends every part once when it is started twice', async () => {
+    const requests = fakeNetwork(ANSWERS);
+    const upload = drive.files.createUpload(FILE);
+
+    const nodes = await Promise.all([upload.run(), upload.run()]);
+
+    expect(nodes).toEqual([{ id: 'file' }, { id: 'file' }]);
+    expect(list(requests).filter((name) => name.startsWith('PUT'))).toEqual([
+      'PUT /1',
+      'PUT /2',
+      'PUT /3',
+    ]);
+  });
+
+  it('waits for a start that is under way before it cancels', async () => {
+    let answerStart: (response: Response) => void = () => undefined;
+    const requests = fakeNetwork({
+      ...ANSWERS,
+      [START]: () =>
+        new Promise((resolve) => {
+          answerStart = resolve;
+        }),
+    });
+    const upload = drive.files.createUpload(FILE);
+
+    const run = upload.run();
+    await vi.waitFor(() => {
+      expect(requests).toHaveLength(1);
+    });
+    const cancel = upload.cancel();
+    answerStart(startUpload());
+
+    await expect(run).rejects.toMatchObject({ name: 'AbortError' });
+    await cancel;
+    expect(list(requests)).toEqual([START, CANCEL]);
+    expect(upload.id).toBeNull();
+  });
+
   it('takes bytes with a name, and refuses content without one', async () => {
     const requests = fakeNetwork(ANSWERS);
 

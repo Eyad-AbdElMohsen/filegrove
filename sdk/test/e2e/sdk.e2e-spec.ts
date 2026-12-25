@@ -274,6 +274,18 @@ describe('The SDK with a real core', () => {
     expect(actions).toContain('fileUploaded');
   });
 
+  it('has a page for links', async () => {
+    const page = await fetch(`${API_URL}/shared`);
+    const [script] = /shared\/[^"]+\.js/.exec(await page.text()) ?? [];
+
+    expect(page.headers.get('Content-Security-Policy')).toContain(
+      "default-src 'none'",
+    );
+    const response = await fetch(`${API_URL}/${script}`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Type')).toContain('javascript');
+  });
+
   it('connects a browser through the route', async () => {
     const handler = filegrove.handler({
       getUser: () => ali,
@@ -290,7 +302,10 @@ describe('The SDK with a real core', () => {
         headers: { 'X-Filegrove': '1' },
       }),
     );
-    expect(await found.json()).toEqual({ users: [mona] });
+    expect(await found.json()).toEqual({
+      userId: ali.id,
+      users: [mona],
+    });
 
     const browserDrive = new DriveClient({
       getSession: async () =>

@@ -22,8 +22,12 @@ try {
     recursive: true,
     force: true,
   });
-  run(`npm pack --pack-destination "${APP}"`, join(APP, '../../..'));
-  run('npm install --no-save filegrove-sdk-0.0.0.tgz');
+  const packed = run(
+    `npm pack --json --pack-destination "${APP}"`,
+    join(APP, '../../..'),
+  );
+  const [{ filename }] = JSON.parse(packed);
+  run(`npm install --no-save ${filename}`);
 
   run('npx tsc -p tsconfig.json');
   run('npx tsc -p tsconfig.browser.json');

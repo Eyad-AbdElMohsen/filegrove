@@ -1,10 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { UserId } from '../../api/types/user-id.type.js';
 import type { FoundUser } from '../../drive/types/drive-session.type.js';
 
 /** A user of your app. */
 export interface AppUser {
   /** Must never change, and never go to another person. */
-  id: string;
+  id: UserId;
   name: string;
 }
 
@@ -25,16 +26,23 @@ export interface ConnectOptions<Request> {
     query: string,
     user: AppUser,
     request: Request,
-  ) => FoundUser[] | Promise<FoundUser[]>;
+  ) => FoundAppUser[] | Promise<FoundAppUser[]>;
+}
+
+/** Someone whom your `searchUsers` found. */
+export interface FoundAppUser extends Omit<FoundUser, 'id'> {
+  id: UserId;
 }
 
 export type NodeHandler<Request extends IncomingMessage> = (
   request: Request,
   response: ServerResponse,
   next?: (error?: unknown) => void,
-) => Promise<void>;
+) => void;
 
-export type WebHandler = (request: Request) => Promise<Response>;
+export type WebHandler<WebRequest extends Request> = (
+  request: WebRequest,
+) => Promise<Response>;
 
 /** What the route needs from a request, whatever the framework. */
 export interface ConnectRequest {

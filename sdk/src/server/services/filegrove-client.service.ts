@@ -1,13 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { ApiClient } from '../../api/services/api-client.service.js';
 import { iteratePages } from '../../api/services/iterate-pages.service.js';
+import type { UserId } from '../../api/types/user-id.type.js';
 import type { AuditEvent } from '../../api/types/model.type.js';
 import { DriveClient } from '../../drive/services/drive-client.service.js';
 import { REQUIRED_HEADER } from '../constants/connect.constant.js';
-import type {
-  FilegroveClientOptions,
-  ServerConfig,
-} from '../types/client-options.type.js';
+import type { FilegroveClientOptions } from '../types/client-options.type.js';
 import type {
   AppUser,
   ConnectAnswer,
@@ -16,7 +14,7 @@ import type {
   WebHandler,
 } from '../types/connect-options.type.js';
 import { readConfig } from '../utilities/read-config.utility.js';
-import { requireUserId } from '../utilities/require-user-id.utility.js';
+import { toUserId } from '../../api/utilities/to-user-id.utility.js';
 import { ConnectRoute } from './connect-route.service.js';
 import { logFailure } from './log-failure.service.js';
 import { UserTokensService } from './user-tokens.service.js';
@@ -26,15 +24,19 @@ import { UsersService } from './users.service.js';
 export class FilegroveClient {
   readonly users: UsersService;
 
-  private readonly config: ServerConfig;
+  private readonly url: string;
+
+  private readonly publicUrl: string;
 
   private readonly api: ApiClient;
 
   private readonly tokens: UserTokensService;
 
   constructor(options: FilegroveClientOptions = {}) {
-    this.config = readConfig(options);
-    const { url, apiKey } = this.config;
+    // The key is in no property, so nobody logs it by accident.
+    const { url, apiKey, publicUrl } = readConfig(options);
+    this.url = url;
+    this.publicUrl = publicUrl;
     this.api = new ApiClient({
       signal: new AbortController().signal,
       connect: () =>
@@ -50,34 +52,37 @@ export class FilegroveClient {
   ): NodeHandler<Request> {
     const route = this.createRoute(options);
 
-    return async (request, response, next) => {
-      try {
-        const answer = await route.answer(
+    return (request, response, next) => {
+      route
+        .answer(
           {
             method: request.method,
             url: request.url ?? '/',
             hasRequiredHeader: request.headers[REQUIRED_HEADER] !== undefined,
           },
           request,
-        );
-
-        send(response, answer);
-      } catch (error) {
-        if (next) {
-          next(error);
-        } else {
-          logFailure(error);
-          send(response, {
-            status: 500,
-            body: { error: { code: 'TOKEN_FAILED' } },
-          });
-        }
-      }
+        )
+        .then((answer) => {
+          send(response, answer);
+        })
+        .catch((error: unknown) => {
+          if (next) {
+            next(error);
+          } else {
+            logFailure(error);
+            send(response, {
+              status: 500,
+              body: { error: { code: 'TOKEN_FAILED' } },
+            });
+          }
+        });
     };
   }
 
   /** The same for frameworks with a web `Request`, such as Next.js and Hono. */
-  handler(options: ConnectOptions<Request>): WebHandler {
+  handler<WebRequest extends Request>(
+    options: ConnectOptions<WebRequest>,
+  ): WebHandler<WebRequest> {
     const route = this.createRoute(options);
 
     return async (request) => {
@@ -102,14 +107,14 @@ export class FilegroveClient {
    * too, and Filegrove creates the user when they are new. Calling it often is
    * cheap, because the token is kept.
    */
-  asUser(user: AppUser | string): DriveClient {
+  asUser(user: AppUser | UserId): DriveClient {
     const { id, name } =
-      typeof user === 'string' ? { id: user, name: undefined } : user;
-    const userId = requireUserId(id);
+      typeof user === 'object' ? user : { id: user, name: undefined };
+    const userId = toUserId(id);
 
     return new DriveClient({
       getSession: async ({ refusedToken }) => ({
-        apiUrl: this.config.url,
+        apiUrl: this.url,
         userId,
         token: await this.tokens.get({ id: userId, name }, refusedToken),
         canSearchUsers: false,
@@ -133,12 +138,7 @@ export class FilegroveClient {
   private createRoute<Request>(
     options: ConnectOptions<Request>,
   ): ConnectRoute<Request> {
-    return new ConnectRoute(
-      this.config.publicUrl,
-      this.tokens,
-      this.users,
-      options,
-    );
+    return new ConnectRoute(this.publicUrl, this.tokens, this.users, options);
   }
 }
 

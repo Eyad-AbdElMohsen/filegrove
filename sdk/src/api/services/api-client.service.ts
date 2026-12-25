@@ -13,6 +13,7 @@ import { buildPath } from '../utilities/build-path.utility.js';
 import { hasCode } from '../utilities/has-code.utility.js';
 import { readError } from '../utilities/read-error.utility.js';
 import { fetchFully } from './fetch-fully.service.js';
+import { untilAborted } from './until-aborted.service.js';
 import { retry } from './retry.service.js';
 
 /** Sends requests to core. Its types come from the API description of core. */
@@ -50,22 +51,27 @@ export class ApiClient {
     init: RequestInit,
     options: SendOptions = {},
   ): Promise<Response> {
-    const connection = await this.access.connect();
+    const signal = this.combineSignals(options.signal);
+    const connection = await untilAborted(() => this.access.connect(), signal);
 
     try {
       return await this.sendOver(connection, path, init, options);
     } catch (error) {
-      if (!this.access.reconnect || !hasCode(error, 'INVALID_USER_TOKEN')) {
+      const replacement =
+        hasCode(error, 'INVALID_USER_TOKEN') &&
+        this.access.reconnect?.(connection);
+
+      if (!replacement) {
         throw error;
       }
-    }
 
-    return this.sendOver(
-      await this.access.reconnect(connection),
-      path,
-      init,
-      options,
-    );
+      return this.sendOver(
+        await untilAborted(() => replacement, signal),
+        path,
+        init,
+        options,
+      );
+    }
   }
 
   private async sendOver(

@@ -64,6 +64,21 @@ export class SessionService implements ApiAccess {
     this.closing.abort(reason);
   }
 
+  /** Closes the client when your backend now answers for someone else. */
+  requireSameUser(userId: string): void {
+    this.userId ??= userId;
+
+    if (userId !== this.userId) {
+      const error = new FilegroveError('USER_CHANGED', {
+        message: 'Someone else signed in. Create a new client for them',
+      });
+      this.close(error);
+      this.onUserChanged?.(error);
+
+      throw error;
+    }
+  }
+
   private load(refusedToken?: string): Promise<DriveSession> {
     const session = this.loadChecked(refusedToken);
 
@@ -83,17 +98,7 @@ export class SessionService implements ApiAccess {
       signal: this.signal,
     });
     this.signal.throwIfAborted();
-    this.userId ??= session.userId;
-
-    if (session.userId !== this.userId) {
-      const error = new FilegroveError('USER_CHANGED', {
-        message: 'Someone else signed in. Create a new client for them',
-      });
-      this.close(error);
-      this.onUserChanged?.(error);
-
-      throw error;
-    }
+    this.requireSameUser(session.userId);
 
     return { ...session, apiUrl: session.apiUrl.replace(/\/+$/, '') };
   }

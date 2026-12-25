@@ -1,5 +1,6 @@
 import { FilegroveError } from '../../api/errors/filegrove.error.js';
 import type { FailureCode } from '../../api/types/failure-code.type.js';
+import { toUserId } from '../../api/utilities/to-user-id.utility.js';
 import { MAX_FOUND_USERS } from '../constants/connect.constant.js';
 import type {
   AppUser,
@@ -49,12 +50,14 @@ export class ConnectRoute<Request> {
   }
 
   private createSession({ id, name }: AppUser): Promise<ConnectAnswer> {
+    const userId = toUserId(id);
+
     return answerFailures(async () => {
-      const { token } = await this.tokens.create({ id, name });
+      const { token } = await this.tokens.create({ id: userId, name });
 
       return {
         apiUrl: this.publicUrl,
-        userId: id,
+        userId,
         token,
         canSearchUsers: this.options.searchUsers !== undefined,
       };
@@ -70,16 +73,17 @@ export class ConnectRoute<Request> {
       return refuse(404, 'NOT_FOUND');
     }
 
+    const userId = toUserId(user.id);
     const foundUsers = await this.options.searchUsers(query, user, request);
-    const users = foundUsers.slice(0, MAX_FOUND_USERS);
+    const users = foundUsers
+      .slice(0, MAX_FOUND_USERS)
+      .map(({ id, name, details }) => ({ id: toUserId(id), name, details }));
 
     return answerFailures(async () => {
       // Nobody can share with a user whom Filegrove does not know.
-      await this.users.save(users.map(({ id, name }) => ({ id, name })));
+      await this.users.save(users);
 
-      return {
-        users: users.map(({ id, name, details }) => ({ id, name, details })),
-      };
+      return { userId, users };
     });
   }
 }

@@ -7,12 +7,13 @@ import type {
   User,
   UserChanges,
   UserDetails,
-  UserToSave,
 } from '../../api/types/model.type.js';
 import { hasCode } from '../../api/utilities/has-code.utility.js';
 import { splitIntoChunks } from '../../api/utilities/split-into-chunks.utility.js';
+import type { UserId } from '../../api/types/user-id.type.js';
+import type { UserInput } from '../types/user-input.type.js';
 import type { OffboardOptions } from '../types/offboard-options.type.js';
-import { requireUserId } from '../utilities/require-user-id.utility.js';
+import { toUserId } from '../../api/utilities/to-user-id.utility.js';
 
 /** Your users at Filegrove. Every id is the one from your app. */
 export class UsersService {
@@ -22,42 +23,44 @@ export class UsersService {
    * Creates or updates one user, or a list of any length. Without
    * `storageLimitBytes`, a new user gets the default and others keep theirs.
    */
-  save(user: UserToSave): Promise<User>;
+  save(user: UserInput): Promise<User>;
 
-  save(users: UserToSave[]): Promise<User[]>;
+  save(users: UserInput[]): Promise<User[]>;
 
-  async save(input: UserToSave | UserToSave[]): Promise<User | User[]> {
+  async save(input: UserInput | UserInput[]): Promise<User | User[]> {
     if (Array.isArray(input)) {
       return this.saveAll(input);
     }
 
     return this.api.request('put', '/v1/users/{userId}', {
-      path: { userId: requireUserId(input.id) },
+      path: { userId: toUserId(input.id) },
       body: pickKnownFields(input),
       isRepeatable: true,
     });
   }
 
   /** Changes only what you pass. The user must exist. */
-  update(id: string, changes: UserChanges): Promise<User> {
+  update(id: UserId, changes: UserChanges): Promise<User> {
     return this.api.request('patch', '/v1/users/{userId}', {
-      path: { userId: requireUserId(id) },
+      path: { userId: toUserId(id) },
       body: pickKnownFields(changes),
-      isRepeatable: true,
     });
   }
 
   /** The user and how much storage they use. */
-  get(id: string): Promise<UserDetails> {
+  get(id: UserId): Promise<UserDetails> {
     return this.api.request('get', '/v1/users/{userId}', {
-      path: { userId: requireUserId(id) },
+      path: { userId: toUserId(id) },
     });
   }
 
   /** Keeps the order, and leaves out ids that Filegrove does not know. */
-  async getMany(ids: string[]): Promise<UserDetails[]> {
+  async getMany(ids: UserId[]): Promise<UserDetails[]> {
     const lists = await Promise.all(
-      splitIntoChunks([...new Set(ids)], MAX_ITEMS_PER_REQUEST).map((userIds) =>
+      splitIntoChunks(
+        [...new Set(ids.map(toUserId))],
+        MAX_ITEMS_PER_REQUEST,
+      ).map((userIds) =>
         this.api.request('post', '/v1/users/lookup', {
           body: { userIds },
           isRepeatable: true,
@@ -69,17 +72,16 @@ export class UsersService {
   }
 
   /** Blocks the user at once. Their files stay. */
-  suspend(id: string): Promise<User> {
+  suspend(id: UserId): Promise<User> {
     return this.api.request('post', '/v1/users/{userId}/suspend', {
-      path: { userId: requireUserId(id) },
+      path: { userId: toUserId(id) },
       isRepeatable: true,
     });
   }
 
-  activate(id: string): Promise<User> {
+  activate(id: UserId): Promise<User> {
     return this.api.request('post', '/v1/users/{userId}/activate', {
-      path: { userId: requireUserId(id) },
-      isRepeatable: true,
+      path: { userId: toUserId(id) },
     });
   }
 
@@ -88,8 +90,8 @@ export class UsersService {
    * When it fails halfway they stay blocked, and you can call it again. Does
    * nothing for someone whom Filegrove does not know.
    */
-  async offboard(id: string, { giveFilesTo }: OffboardOptions): Promise<void> {
-    const toUserId = requireUserId(giveFilesTo);
+  async offboard(id: UserId, { giveFilesTo }: OffboardOptions): Promise<void> {
+    const newOwnerId = toUserId(giveFilesTo);
 
     try {
       await this.suspend(id);
@@ -102,29 +104,24 @@ export class UsersService {
     }
 
     await this.api.request('post', '/v1/users/{userId}/transfer', {
-      path: { userId: id },
-      body: { toUserId },
+      path: { userId: toUserId(id) },
+      body: { toUserId: newOwnerId },
       timeoutMilliseconds: LONG_REQUEST_TIMEOUT_MILLISECONDS,
     });
   }
 
-  private async saveAll(users: UserToSave[]): Promise<User[]> {
+  private async saveAll(users: UserInput[]): Promise<User[]> {
     const savedUsers: User[] = [];
     // Core refuses a list that names someone twice. The last one counts.
-    const usersById = new Map(
-      users.map((user) => [requireUserId(user.id), user]),
-    );
-    const chunks = splitIntoChunks(
-      [...usersById.values()],
-      MAX_ITEMS_PER_REQUEST,
-    );
+    const usersById = new Map(users.map((user) => [toUserId(user.id), user]));
+    const chunks = splitIntoChunks([...usersById], MAX_ITEMS_PER_REQUEST);
 
     for (const chunk of chunks) {
       // eslint-disable-next-line no-await-in-loop -- a long list is no flood
       const { items } = await this.api.request('put', '/v1/users', {
         body: {
-          users: chunk.map((user) => ({
-            id: user.id,
+          users: chunk.map(([id, user]) => ({
+            id,
             ...pickKnownFields(user),
           })),
         },

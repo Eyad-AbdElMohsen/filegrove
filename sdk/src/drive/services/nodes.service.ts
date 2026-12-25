@@ -14,6 +14,7 @@ import type {
   PageOptions,
 } from '../../api/types/page.type.js';
 import { hasCode } from '../../api/utilities/has-code.utility.js';
+import { toUserId } from '../../api/utilities/to-user-id.utility.js';
 import { splitIntoChunks } from '../../api/utilities/split-into-chunks.utility.js';
 import type { DriveContext } from '../types/drive-context.type.js';
 import type {
@@ -264,7 +265,7 @@ export class NodesService {
     const access = await this.context.api.request(
       'put',
       '/v1/nodes/{nodeId}/grants/{userId}',
-      { path: { nodeId, userId }, body: { role }, signal },
+      { path: { nodeId, userId: toUserId(userId) }, body: { role }, signal },
     );
     this.context.reportChange({ action: 'share', nodeIds: [nodeId] });
 
@@ -284,10 +285,10 @@ export class NodesService {
     const access = await this.context.api.request(
       'delete',
       '/v1/nodes/{nodeId}/grants/{userId}',
-      { path: { nodeId, userId }, signal },
+      { path: { nodeId, userId: toUserId(userId) }, signal },
     );
     this.context.reportChange({
-      action: userId === session.userId ? 'leave' : 'share',
+      action: toUserId(userId) === session.userId ? 'leave' : 'share',
       nodeIds: [nodeId],
     });
 

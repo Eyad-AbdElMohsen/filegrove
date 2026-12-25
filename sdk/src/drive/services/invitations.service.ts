@@ -1,5 +1,6 @@
 import type { Invitation, Node } from '../../api/types/model.type.js';
 import type { CallOptions, Page } from '../../api/types/page.type.js';
+import { toUserId } from '../../api/utilities/to-user-id.utility.js';
 import type { DriveContext } from '../types/drive-context.type.js';
 import type {
   InvitationListOptions,
@@ -24,13 +25,13 @@ export class InvitationsService {
 
   /** Makes the other user an editor at once, and the owner if they accept. */
   async send(
-    { nodeId, toUserId }: NewInvitation,
+    { nodeId, toUserId: userId }: NewInvitation,
     { signal }: CallOptions = {},
   ): Promise<Invitation> {
     const invitation = await this.context.api.request(
       'post',
       '/v1/ownership-invitations',
-      { body: { nodeId, toUserId }, signal },
+      { body: { nodeId, toUserId: toUserId(userId) }, signal },
     );
     this.context.reportChange({ action: 'offer', nodeIds: [nodeId] });
 

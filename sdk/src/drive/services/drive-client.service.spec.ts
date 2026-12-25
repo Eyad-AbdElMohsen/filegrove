@@ -167,7 +167,7 @@ describe('DriveClient', () => {
     const users = [{ id: 'mona', name: 'Mona' }];
     const requests = fakeNetwork({
       [ROUTE]: createRoute(),
-      'GET /api/filegrove/users': () => Response.json({ users }),
+      'GET /api/filegrove/users': () => Response.json({ userId: 'ali', users }),
     });
 
     expect(await createDrive().searchUsers('mo na&x')).toEqual(users);
@@ -183,6 +183,46 @@ describe('DriveClient', () => {
         }),
     });
     expect(await quiet.searchUsers('mona')).toEqual([]);
+  });
+
+  it('stops when the app has another user during a search', async () => {
+    fakeNetwork({
+      [ROUTE]: createRoute(),
+      'GET /api/filegrove/users': () =>
+        Response.json({ userId: 'sara', users: [] }),
+    });
+    const drive = createDrive();
+
+    await expect(drive.searchUsers('mona')).rejects.toMatchObject({
+      code: 'USER_CHANGED',
+    });
+    await expect(drive.nodes.list()).rejects.toMatchObject({
+      code: 'USER_CHANGED',
+    });
+  });
+
+  it('stops one call that waits for the session, and not the others', async () => {
+    let answerRoute: (response: Response) => void = () => undefined;
+    fakeNetwork({
+      [ROUTE]: () =>
+        new Promise((resolve) => {
+          answerRoute = resolve;
+        }),
+      'GET /base/v1/nodes': () => Response.json({ items: [] }),
+    });
+    const drive = createDrive();
+    const controller = new AbortController();
+
+    const stopped = drive.nodes.list({ signal: controller.signal });
+    const other = drive.nodes.list();
+    await new Promise((resolve) => {
+      setTimeout(resolve);
+    });
+    controller.abort();
+    await expect(stopped).rejects.toMatchObject({ name: 'AbortError' });
+    answerRoute(createRoute()());
+
+    expect(await other).toEqual({ items: [] });
   });
 
   describe('fetch', () => {

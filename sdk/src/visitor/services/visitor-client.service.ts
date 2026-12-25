@@ -64,7 +64,7 @@ export class VisitorClient {
     );
   }
 
-  /** The URL works for a few minutes, for anyone. Ask for a new one each time. */
+  /** The URL works for an hour, for anyone. Ask for a new one each time. */
   getUrl(
     fileId: string,
     { disposition, signal }: FileUrlOptions = {},

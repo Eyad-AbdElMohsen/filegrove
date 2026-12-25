@@ -4,6 +4,7 @@ export { VisitorClient } from './visitor/services/visitor-client.service.js';
 export type { FailureCode } from './api/types/failure-code.type.js';
 export type * from './api/types/model.type.js';
 export type * from './api/types/page.type.js';
+export type * from './api/types/user-id.type.js';
 export type * from './drive/types/drive-change.type.js';
 export type * from './drive/types/drive-client-options.type.js';
 export type * from './drive/types/drive-session.type.js';

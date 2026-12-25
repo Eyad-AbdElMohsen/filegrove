@@ -20,6 +20,11 @@ export class Upload {
 
   private sentPartCount = 0;
 
+  /** Settles when the last run has ended, however it ended. */
+  private lastRun: Promise<unknown> = Promise.resolve();
+
+  private stopping = new AbortController();
+
   constructor(
     private readonly api: ApiClient,
     private readonly closed: AbortSignal,
@@ -36,12 +41,38 @@ export class Upload {
 
   /**
    * Sends the file and returns the node. To pause, abort the signal. To go on
-   * after that or after a failure, call it again.
+   * after that or after a failure, call it again. It waits for a run that has
+   * not ended yet.
    */
-  async run({ signal, onProgress }: UploadRunOptions = {}): Promise<Node> {
-    const anySignal = signal
-      ? AbortSignal.any([signal, this.closed])
-      : this.closed;
+  run(options: UploadRunOptions = {}): Promise<Node> {
+    const work = this.lastRun.then(() => this.runNow(options));
+    this.lastRun = work.catch(() => undefined);
+
+    return work;
+  }
+
+  /**
+   * Stops, and frees the space that Filegrove keeps for the file. Otherwise
+   * that happens after 7 days. Can be called again when it fails.
+   */
+  async cancel(): Promise<void> {
+    this.stopping.abort(
+      new DOMException('The upload is cancelled', 'AbortError'),
+    );
+    await this.lastRun;
+    this.stopping = new AbortController();
+    await this.giveUp();
+  }
+
+  private async runNow({
+    signal,
+    onProgress,
+  }: UploadRunOptions): Promise<Node> {
+    const anySignal = AbortSignal.any([
+      this.closed,
+      this.stopping.signal,
+      ...(signal ? [signal] : []),
+    ]);
     const report = (sentBytes: number): void => {
       onProgress?.({ sentBytes, totalBytes: this.plan.content.size });
     };
@@ -57,7 +88,7 @@ export class Upload {
     } catch (error) {
       if (isLost(error)) {
         // The next run starts from the beginning.
-        await this.cancel().catch(() => undefined);
+        await this.giveUp().catch(() => undefined);
         report(0);
       }
 
@@ -65,11 +96,7 @@ export class Upload {
     }
   }
 
-  /**
-   * Gives up, and frees the space that Filegrove keeps for the file. Otherwise
-   * that happens after 7 days. Can be called again when it fails.
-   */
-  async cancel(): Promise<void> {
+  private async giveUp(): Promise<void> {
     try {
       this.started ??= await this.uploadStart.recover();
 
@@ -149,7 +176,10 @@ export class Upload {
     report(start + part.size);
   }
 
-  /** Core allows it twice, so a lost answer does no harm. */
+  /**
+   * Core allows it twice, so a lost answer does no harm. It cannot be paused,
+   * because the file may be there already.
+   */
   private complete({ id }: StartedUpload): Promise<Node> {
     return this.api.request('post', '/v1/uploads/{uploadId}/complete', {
       path: { uploadId: id },

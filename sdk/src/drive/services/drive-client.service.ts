@@ -46,7 +46,10 @@ export class DriveClient {
 
     const context: DriveContext = {
       api: this.api,
-      reportChange: (change) => options.onChange?.(change),
+      // On its own, so an error in the app does not look like a failed change.
+      reportChange: (change) => {
+        queueMicrotask(() => options.onChange?.(change));
+      },
       getSession: () => this.session.get(),
       signal: this.session.signal,
     };
@@ -60,8 +63,11 @@ export class DriveClient {
   }
 
   /** Who is signed in. `refresh` asks your backend again. */
-  getSession({ refresh = false } = {}): Promise<DriveSession> {
-    return refresh ? this.session.refresh() : this.session.get();
+  async getSession({ refresh = false } = {}): Promise<DriveSession> {
+    const session = refresh ? this.session.refresh() : this.session.get();
+
+    // A copy, because the client goes on with its own.
+    return { ...(await session) };
   }
 
   /** Finds people to share with, through `searchUsers` in your backend. */
@@ -69,17 +75,22 @@ export class DriveClient {
     query: string,
     { signal }: CallOptions = {},
   ): Promise<FoundUser[]> {
-    // Also makes sure that the same user is still signed in.
     const { canSearchUsers } = await this.session.get();
 
-    return canSearchUsers
-      ? this.route.searchUsers(
-          query,
-          signal
-            ? AbortSignal.any([signal, this.session.signal])
-            : this.session.signal,
-        )
-      : [];
+    if (!canSearchUsers) {
+      return [];
+    }
+
+    const { userId, users } = await this.route.searchUsers(
+      query,
+      signal
+        ? AbortSignal.any([signal, this.session.signal])
+        : this.session.signal,
+    );
+    // The app may have another user by now, who can find other people.
+    this.session.requireSameUser(userId);
+
+    return users;
   }
 
   /**

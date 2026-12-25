@@ -1,3 +1,4 @@
+import type { UserId } from '../../api/types/user-id.type.js';
 import type { CallOptions, PageOptions } from '../../api/types/page.type.js';
 import type { Role } from '../../api/types/model.type.js';
 
@@ -17,6 +18,6 @@ export interface FindOptions extends CallOptions {
 }
 
 export interface ShareInput {
-  userId: string;
+  userId: UserId;
   role: Exclude<Role, 'owner'>;
 }

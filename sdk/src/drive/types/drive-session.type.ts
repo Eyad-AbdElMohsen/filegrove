@@ -16,6 +16,13 @@ export interface SessionRequest {
 
 export type SessionLoader = (request: SessionRequest) => Promise<DriveSession>;
 
+/** What your backend answers to a search. */
+export interface FoundUsers {
+  /** Who is signed in. */
+  userId: string;
+  users: FoundUser[];
+}
+
 /** Someone to share with. */
 export interface FoundUser {
   id: string;
