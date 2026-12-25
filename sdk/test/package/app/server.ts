@@ -14,8 +14,11 @@ app.use(
   '/api/filegrove',
   filegrove.nodeHandler({
     getUser: (request: Request) =>
-      request.path === '/' ? { id: '1', name: 'Ali' } : null,
-    searchUsers: async (query, user) => [{ id: user.id, name: query }],
+      request.path === '/' ? { id: 1, name: 'Ali', team: 7 } : null,
+    // The user has the type that `getUser` gives.
+    searchUsers: async (query, user) => [
+      { id: user.id.toFixed(), name: query, details: user.team.toFixed() },
+    ],
   }),
 );
 

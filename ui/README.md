@@ -4,22 +4,16 @@ The file drive of [Filegrove](../README.md) as one component. Your users get fol
 
 ## Use it
 
-Your app needs React 19, and [one route in your backend](../sdk/README.md#add-a-files-page). Then add the component:
-
-```bash
-npm install @filegrove/react @filegrove/sdk
-```
-
-The packages are not published yet, so for now make them yourself, with Node.js 24. Run `npm ci`, `npm run build` and `npm pack` in `sdk`, and then here. Install both `.tgz` files in your frontend, and only that of the SDK in your backend.
+Your app needs React 19, and both packages and one route in your backend. [The four steps](../sdk/README.md#add-a-files-page) show all of it, and how to install the packages. Then this is the whole page:
 
 ```tsx
 import { Filegrove } from '@filegrove/react';
 import '@filegrove/react/styles.css';
 
-export function FilesPage() {
+export function FilesPage({ userId }: { userId: number }) {
   return (
     <div style={{ height: '100vh' }}>
-      <Filegrove />
+      <Filegrove key={userId} />
     </div>
   );
 }
@@ -27,7 +21,7 @@ export function FilesPage() {
 
 That is all. The component asks your route who is signed in, and Filegrove creates the user on their first visit. The drive fills its parent, so give that a height.
 
-If people can sign out or switch accounts without a reload, show it only while someone is signed in, and add `key={user.id}`. The component asks who is signed in when it appears and when people come back to the page, but it cannot see a switch while the page stays open. Without the key, the next person would see and change the files of the last one, for up to 15 minutes.
+Show it only while someone is signed in, and keep the `key`. The component asks who is signed in when it appears and when people come back to the page, but it cannot see a switch while the page stays open. Without the key, the next person could see and change the files of the last one, for up to 15 minutes.
 
 ### If the frontend and the backend have different addresses
 

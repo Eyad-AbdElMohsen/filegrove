@@ -13,31 +13,41 @@ If you want a complete files page, you need the first one and [`@filegrove/react
 
 This takes four steps. The examples use Express, and React with Vite. For others, see [Other frameworks](#other-frameworks).
 
-> The packages are not published yet. Until then, clone this repository, and run `npm ci`, `npm run build` and `npm pack` in the folder `sdk` and then in `ui`. This needs Node.js 24. Each makes a `.tgz` file. Install these files where the steps say `@filegrove/sdk` and `@filegrove/react`, such as `npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz`.
-
 **1. Run Filegrove.** You need Docker. In the folder [`core`](../core) of this repository:
 
 ```bash
 docker compose up --build --wait api
 ```
 
-It accepts browsers from `http://localhost:5173`, where Vite runs. If your frontend has another address, or a port is taken, create the file `core/.env` first:
+It uses the ports 3000, 5432 and 8333. If one is taken, choose another one in the file `core/.env`. You need only the lines for the ports that are taken:
 
 ```bash
-ALLOWED_ORIGINS=http://localhost:4200
-# Only if something else uses 3000, 5432 or 8333:
 API_PORT=3010
 DATABASE_PORT=5433
 STORAGE_PORT=8334
 ```
 
-**2. Tell your backend where it is.** Install the SDK in your backend:
+It accepts browsers from `http://localhost:5173`, where Vite runs. If your frontend has another address, add that to `core/.env`:
 
 ```bash
-npm install @filegrove/sdk
+ALLOWED_ORIGINS=http://localhost:4200
 ```
 
-Then add these to the environment of your backend, such as its `.env` file. This key is only for your computer. It must never reach a browser.
+**2. Tell your backend where it is.** The packages are not published yet, so make them yourself with Node.js 24. Run these in the folder `sdk`, and then again in the folder `ui`:
+
+```bash
+npm ci
+npm run build
+npm pack --silent
+```
+
+Then install the SDK in your backend, with the path from there to this repository:
+
+```bash
+npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz
+```
+
+And add these to the environment of your backend, such as its `.env` file. This key is only for your computer. It must never reach a browser.
 
 ```bash
 # The port is API_PORT, if you set it in step 1.
@@ -45,9 +55,9 @@ FILEGROVE_URL=http://localhost:3000
 FILEGROVE_API_KEY=local-only-api-key-never-use-in-production
 ```
 
-Node.js does not read `.env` by itself. If your app does not either, start it with `node --env-file=.env`.
+Node.js does not read `.env` by itself. If your app does not either, add `--env-file=.env` to your start script, such as `node --watch --env-file=.env server.js`.
 
-**3. Add one route to your backend.** `getUser` tells Filegrove who is signed in to your app. Return your user as it is, with an `id` and a `name`, or `null` when nobody is signed in. `findSignedInUser` stands for your own code.
+**3. Add one route to your backend.** `getUser` tells Filegrove who is signed in to your app. Return your user as it is, with an `id` and a `name`, or nothing when nobody is signed in. `findSignedInUser` and `findColleagues` stand for your own code.
 
 ```ts
 import { FilegroveClient } from '@filegrove/sdk/server';
@@ -61,6 +71,8 @@ app.use(
   filegrove.nodeHandler({
     // Use your own session here, never the body or the address of the request.
     getUser: (request: Request) => findSignedInUser(request),
+    // Lets people find each other by name to share. Leave it out if you like.
+    searchUsers: (query, user) => findColleagues(user, query),
   }),
 );
 ```
@@ -68,17 +80,18 @@ app.use(
 **4. Add one component to your frontend.**
 
 ```bash
-npm install @filegrove/react @filegrove/sdk
+npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz ../filegrove/ui/filegrove-react-0.0.0.tgz
 ```
 
 ```tsx
 import { Filegrove } from '@filegrove/react';
 import '@filegrove/react/styles.css';
 
-export function FilesPage() {
+// Show the page only while someone is signed in, with their id.
+export function FilesPage({ userId }: { userId: number }) {
   return (
     <div style={{ height: '100vh' }}>
-      <Filegrove />
+      <Filegrove key={userId} />
     </div>
   );
 }
@@ -97,91 +110,27 @@ export default defineConfig({
 });
 ```
 
-If people can sign out, or switch accounts, without a reload, show `<Filegrove key={user.id} />` only while someone is signed in. The component cannot see a switch while the page stays open, so without this the next person would see and change the files of the last one, for up to 15 minutes.
+Keep the `key`. When someone else signs in without a reload, it starts a new drive for them. Without it, they could see and change the files of the last person for up to 15 minutes.
 
 **Check it.** Sign in to your app, open the page, upload a file, reload, and download it. Filegrove creates a user when they first open the page, so there is nothing to copy or synchronize. If something fails, see [what to do](../ui/README.md#if-something-does-not-work).
 
-### Let people share with each other
+### Who can share with whom
 
-Links work already. To let people also find each other by name, add `searchUsers`. Return only those whom this user may find.
+Everyone can share with links. With `searchUsers`, people also find each other by name in the share dialog. `user` is what `getUser` returned. Return only those whom this user may find, up to 100, as `{ id, name, details }`. `details` is optional and tells people with the same name apart, such as an email address:
 
 ```ts
-filegrove.nodeHandler({
-  getUser,
-  searchUsers: async (query, user) => {
-    const people = await findColleagues(user.id, query);
+searchUsers: async (query, user) => {
+  const people = await findColleagues(user, query);
 
-    // `details` is optional. It tells people with the same name apart.
-    return people.map((person) => ({
-      id: person.id,
-      name: person.name,
-      details: person.email,
-    }));
-  },
-});
+  return people.map(({ id, name, email }) => ({ id, name, details: email }));
+},
 ```
 
 `searchUsers` decides whom people can find. It is not a permission: someone who already knows the id of another user can share with them. Run one Filegrove for each group of people that must stay apart.
 
 ### Other frameworks
 
-**NestJS,** with Express. Use a controller, so your guards run first:
-
-```ts
-import { All, Controller, Next, Req, Res, UseGuards } from '@nestjs/common';
-import { FilegroveClient } from '@filegrove/sdk/server';
-import type { NextFunction, Request, Response } from 'express';
-
-// Your guard has put the user on the request.
-type SignedInRequest = Request & { user: { id: number; name: string } };
-
-const filegrove = new FilegroveClient();
-
-const handler = filegrove.nodeHandler({
-  getUser: ({ user }: SignedInRequest) => user,
-});
-
-@Controller('api/filegrove')
-@UseGuards(SessionGuard)
-export class FilegroveController {
-  @All(['', 'users'])
-  handle(
-    @Req() request: SignedInRequest,
-    @Res() response: Response,
-    @Next() next: NextFunction,
-  ): void {
-    handler(request, response, next);
-  }
-}
-```
-
-The address must be `/api/filegrove`. If your app has `app.setGlobalPrefix('api')`, write `@Controller('filegrove')`. When nobody is signed in, the guard must throw `UnauthorizedException`. If it returns `false`, Nest answers 403, and the drive does not say that the user is signed out.
-
-If your variables come from `ConfigModule`, create the client in a provider with `new FilegroveClient({ url, apiKey })`, because they are not there yet when this file loads.
-
-**Next.js, Hono, SvelteKit, Remix, Bun.** `handler` takes a web `Request` and returns a `Response`:
-
-```ts
-// Next.js: app/api/filegrove/[[...path]]/route.ts
-const handler = filegrove.handler({ getUser });
-
-export { handler as GET, handler as POST };
-```
-
-In Next.js, the file with `<Filegrove />` starts with `'use client'`. It also runs on port 3000, so give Filegrove another one:
-
-```bash
-# core/.env, before step 1
-API_PORT=3010
-ALLOWED_ORIGINS=http://localhost:3000
-
-# .env.local of your app
-FILEGROVE_URL=http://localhost:3010
-```
-
-**Another language.** Write [the route](../docs/connect-route.md) yourself. That page has a complete example.
-
-**A frontend without React.** Use [`mountFilegrove`](../ui/README.md) in any page.
+[NestJS, Next.js, Hono, SvelteKit, Remix, Bun, pages without React, and other languages](../docs/other-frameworks.md).
 
 ## Work with files from your backend
 
@@ -212,6 +161,8 @@ const { url } = await drive.files.getUrl(file.id);
 Call `asUser` as often as you like. It keeps the token, and there is nothing to close.
 
 Bytes go straight to your storage, so your backend must reach the address of storage that browsers use. Inside Docker, `localhost` is the container itself, so run your backend outside Docker while you develop.
+
+If a name is taken, the new item gets another one, such as `Website (1)`. So create a folder once, and keep its id.
 
 A **node** is a file or a folder. Keep `node.id` in your database. It never changes, also when the node is renamed, moved or gets new content.
 

@@ -25,8 +25,10 @@ const filegrove = new FilegroveClient();
 app.use(
   '/api/filegrove',
   filegrove.nodeHandler({
-    // Who is signed in, from your own session: { id, name }, or null.
+    // Who is signed in, from your own session: { id, name }, or nothing.
     getUser: (request: Request) => findSignedInUser(request),
+    // Whom they can find by name to share with. Optional.
+    searchUsers: (query, user) => findColleagues(user, query),
   }),
 );
 ```
@@ -37,10 +39,10 @@ One component in your frontend:
 import { Filegrove } from '@filegrove/react';
 import '@filegrove/react/styles.css';
 
-<Filegrove />;
+<Filegrove key={user.id} />;
 ```
 
-**[Start here](sdk/README.md#add-a-files-page).** It takes four steps. For a backend in another language, see [the connect route](docs/connect-route.md). To let an AI assistant do it, give it [docs/filegrove-for-ai.md](docs/filegrove-for-ai.md).
+**[Start here](sdk/README.md#add-a-files-page).** It takes four steps. See also [other frameworks and languages](docs/other-frameworks.md). To let an AI assistant do it, give it [docs/filegrove-for-ai.md](docs/filegrove-for-ai.md).
 
 ## Try it
 

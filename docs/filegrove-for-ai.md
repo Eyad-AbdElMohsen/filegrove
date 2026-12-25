@@ -64,15 +64,7 @@ The examples use Express, and React with Vite. Do the same in the frameworks of 
 docker compose up --build --wait api
 ```
 
-It accepts browsers from `http://localhost:5173` only. If the frontend has another address, or a port is taken, create `core/.env` first:
-
-```bash
-ALLOWED_ORIGINS=http://localhost:4200
-# Only if something else uses 3000, 5432 or 8333:
-API_PORT=3010
-DATABASE_PORT=5433
-STORAGE_PORT=8334
-```
+It uses the ports 3000, 5432 and 8333. If one is taken, set only that one in `core/.env`: `API_PORT=3010`, `DATABASE_PORT=5433` or `STORAGE_PORT=8334`. It accepts browsers from `http://localhost:5173` only. If the frontend has another address, set `ALLOWED_ORIGINS=http://localhost:4200` there too.
 
 **2. Install the packages.** Building them needs Node.js 24. Run `npm ci`, `npm run build` and `npm pack` in the folder `sdk`, and then in `ui`. Then install the `.tgz` files by their path: the one of `sdk` in the backend, and both in the frontend. Add this to the environment of the backend:
 
@@ -95,11 +87,11 @@ const filegrove = new FilegroveClient();
 app.use(
   '/api/filegrove',
   filegrove.nodeHandler({
-    // From the app's own session: the user with `id` and `name`, or null.
+    // From the app's own session: the user with `id` and `name`, or nothing.
     getUser: (request: Request) => findSignedInUser(request),
     // Optional: lets people find each other by name. Return only those whom
     // this user may find, as { id, name, details? }.
-    searchUsers: (query, user) => findColleagues(user.id, query),
+    searchUsers: (query, user) => findColleagues(user, query),
   }),
 );
 ```
@@ -114,10 +106,10 @@ app.use(
 import { Filegrove } from '@filegrove/react';
 import '@filegrove/react/styles.css';
 
-export function FilesPage({ user }) {
+export function FilesPage({ userId }: { userId: number }) {
   return (
     <div style={{ height: '100vh' }}>
-      <Filegrove key={user.id} />
+      <Filegrove key={userId} />
     </div>
   );
 }

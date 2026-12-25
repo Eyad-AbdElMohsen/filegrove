@@ -6,7 +6,7 @@ The backend of [Filegrove](../README.md): folders, uploads, sharing and trash, b
 
 ## Run it
 
-You need Docker.
+You need Docker. To add Filegrove to your app, follow [the four steps](../sdk/README.md#add-a-files-page) instead: they start core without the demo, which uses the port of Vite. To look at core with its demo:
 
 ```bash
 docker compose up --build

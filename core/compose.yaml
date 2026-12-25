@@ -37,10 +37,9 @@ services:
 
   # Runs once and exits, so several API containers never migrate at the same time.
   migrate:
-    build:
+    build: &core-image
       context: ..
       dockerfile: core/Dockerfile
-    image: filegrove
     command: ['npm', 'run', 'migration:deploy']
     environment: &api-environment
       DATABASE_URL: postgresql://filegrove:filegrove@database:5432/filegrove
@@ -58,7 +57,7 @@ services:
         condition: service_healthy
 
   api:
-    image: filegrove
+    build: *core-image
     environment: *api-environment
     ports:
       - '127.0.0.1:${API_PORT:-3000}:3000'

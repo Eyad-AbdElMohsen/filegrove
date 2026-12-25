@@ -13,12 +13,12 @@ import type { UserTokensService } from './user-tokens.service.js';
 import type { UsersService } from './users.service.js';
 
 /** The route that browsers ask for a session and for people. */
-export class ConnectRoute<Request> {
+export class ConnectRoute<Request, User extends AppUser> {
   constructor(
     private readonly publicUrl: string,
     private readonly tokens: UserTokensService,
     private readonly users: UsersService,
-    private readonly options: ConnectOptions<Request>,
+    private readonly options: ConnectOptions<Request, User>,
   ) {}
 
   /** Throws only what `getUser` and `searchUsers` throw. */
@@ -66,7 +66,7 @@ export class ConnectRoute<Request> {
 
   private async search(
     query: string,
-    user: AppUser,
+    user: User,
     request: Request,
   ): Promise<ConnectAnswer> {
     if (!this.options.searchUsers) {

@@ -47,8 +47,8 @@ export class FilegroveClient {
   }
 
   /** The route for your frontend, for Express, NestJS and plain Node.js. */
-  nodeHandler<Request extends IncomingMessage>(
-    options: ConnectOptions<Request>,
+  nodeHandler<Request extends IncomingMessage, User extends AppUser>(
+    options: ConnectOptions<Request, User>,
   ): NodeHandler<Request> {
     const route = this.createRoute(options);
 
@@ -80,8 +80,8 @@ export class FilegroveClient {
   }
 
   /** The same for frameworks with a web `Request`, such as Next.js and Hono. */
-  handler<WebRequest extends Request>(
-    options: ConnectOptions<WebRequest>,
+  handler<WebRequest extends Request, User extends AppUser>(
+    options: ConnectOptions<WebRequest, User>,
   ): WebHandler<WebRequest> {
     const route = this.createRoute(options);
 
@@ -135,9 +135,9 @@ export class FilegroveClient {
     );
   }
 
-  private createRoute<Request>(
-    options: ConnectOptions<Request>,
-  ): ConnectRoute<Request> {
+  private createRoute<Request, User extends AppUser>(
+    options: ConnectOptions<Request, User>,
+  ): ConnectRoute<Request, User> {
     return new ConnectRoute(this.publicUrl, this.tokens, this.users, options);
   }
 }

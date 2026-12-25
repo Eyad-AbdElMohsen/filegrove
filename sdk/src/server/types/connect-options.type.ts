@@ -9,22 +9,22 @@ export interface AppUser {
   name: string;
 }
 
-export interface ConnectOptions<Request> {
+export interface ConnectOptions<Request, User extends AppUser = AppUser> {
   /**
    * Who is signed in, from your own session. Null or undefined when nobody is.
    * Never take the user from the body or the address of the request.
    */
   getUser: (
     request: Request,
-  ) => AppUser | Promise<AppUser | null | undefined> | null | undefined;
+  ) => User | Promise<User | null | undefined> | null | undefined;
 
   /**
-   * Finds people whom this user may share with. Without it, users cannot add
+   * Finds people whom this user may share with. `user` is what `getUser` gave. Without it, users cannot add
    * people.
    */
   searchUsers?: (
     query: string,
-    user: AppUser,
+    user: User,
     request: Request,
   ) => FoundAppUser[] | Promise<FoundAppUser[]>;
 }
