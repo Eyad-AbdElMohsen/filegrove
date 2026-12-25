@@ -26,7 +26,7 @@ docs/      the integration guide that developers give to an AI assistant
 - Another reviewer, not the author, reviews every step against these files.
 - Commit each reviewed step as small, focused commits that pass every check. Messages use the imperative: `Add user tokens`. Do not add `Co-Authored-By` or any other attribution line.
 - Never push, publish or create a remote repository without the owner's request. Any remote stays private until the owner says otherwise.
-- Code, comments, commits and docs are in English.
+- Everything in the repository is in English: code, comments, commits, docs, scripts, test names and sample data. Only the translations of the UI may use another language. A test that needs another script writes it with escapes, and a comment says why.
 - Update the guides and READMEs in the same change when a rule, command or folder changes.
 - Update `docs/filegrove-for-ai.md` in the same change when a route, field, error code or setting of core changes, or `ui/src/public.ts`. AI assistants integrate Filegrove from that file alone, so it must match the code.
 

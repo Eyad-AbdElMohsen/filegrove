@@ -43,11 +43,15 @@ describe('Search', () => {
     expect(await ali.search('missing')).toEqual([]);
   });
 
-  it('finds Arabic names and short text', async () => {
-    await ali.createFolder('تقرير المبيعات');
+  it('finds names in another script, and short text', async () => {
+    // Arabic for "report" and "the sales". It has no Latin letters and no case.
+    const report = '\u062A\u0642\u0631\u064A\u0631';
+    const sales = '\u0627\u0644\u0645\u0628\u064A\u0639\u0627\u062A';
+    const name = `${report} ${sales}`;
+    await ali.createFolder(name);
 
-    expect(await ali.search('المبيعات')).toEqual(['تقرير المبيعات']);
-    expect(await ali.search('تق')).toEqual(['تقرير المبيعات']);
+    expect(await ali.search(sales)).toEqual([name]);
+    expect(await ali.search(report.slice(0, 2))).toEqual([name]);
   });
 
   it('takes %, _ and backslash as normal text', async () => {

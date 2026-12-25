@@ -50,7 +50,7 @@ describe('Zip download', () => {
       createFilesClient(app),
     ]);
     folder = await ali.createFolder('Folder');
-    file = await ali.uploadFile('تقرير (1).txt', 5, folder.id);
+    file = await ali.uploadFile('Résumé (1).txt', 5, folder.id);
     await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
   });
 
@@ -103,9 +103,9 @@ describe('Zip download', () => {
       'Folder/Inside/',
       'Folder/Inside/Empty/',
       'Folder/Inside/empty.txt',
-      'Folder/تقرير (1).txt',
+      'Folder/Résumé (1).txt',
     ]);
-    expect(contents['Folder/تقرير (1).txt']).toHaveLength(5);
+    expect(contents['Folder/Résumé (1).txt']).toHaveLength(5);
   });
 
   it('is built by the background job', async () => {
@@ -132,8 +132,8 @@ describe('Zip download', () => {
 
     expect(Object.keys(await readZip(url ?? '')).sort()).toEqual([
       'Folder/',
-      'Folder/تقرير (1).txt',
-      'تقرير (1).txt',
+      'Folder/Résumé (1).txt',
+      'Résumé (1).txt',
     ]);
   });
 

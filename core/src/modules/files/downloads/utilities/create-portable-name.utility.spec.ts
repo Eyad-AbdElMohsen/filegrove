@@ -4,7 +4,7 @@ import { createPortableName } from './create-portable-name.utility.js';
 describe('createPortableName', () => {
   it.each([
     ['report.txt', 'report.txt'],
-    ['تقرير.pdf', 'تقرير.pdf'],
+    ['Résumé.pdf', 'Résumé.pdf'],
     ['c:a?.txt', 'c_a_.txt'],
     ['Report. .', 'Report_'],
     ['...', '_'],

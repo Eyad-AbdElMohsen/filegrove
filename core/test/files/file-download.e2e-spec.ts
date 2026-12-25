@@ -31,7 +31,7 @@ describe('File download', () => {
       createFilesClient(app),
     ]);
     folder = await ali.createFolder('Folder');
-    file = await ali.uploadFile('تقرير (1).txt', 5, folder.id);
+    file = await ali.uploadFile('Résumé (1).txt', 5, folder.id);
     await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
   });
 
@@ -57,7 +57,7 @@ describe('File download', () => {
 
     expect(await download.text()).toHaveLength(5);
     expect(download.headers.get('content-disposition')).toBe(
-      `attachment; filename*=UTF-8''${encodeURIComponent('تقرير')}%20%281%29.txt`,
+      `attachment; filename*=UTF-8''${encodeURIComponent('Résumé')}%20%281%29.txt`,
     );
     expect(await mona.listSection('recent')).toEqual([file.name]);
   });
