@@ -9,6 +9,7 @@ import { changeWhileWaiting } from '../utilities/change-while-waiting.utility.js
 import { createFilesClient } from '../utilities/create-files-client.utility.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';
 import type { FilesClient } from '../utilities/files-client.utility.js';
+import { getStoredUserId } from '../utilities/get-stored-user-id.utility.js';
 
 /** Ali owns the drive. Mona and Omar get roles on parts of it. */
 describe('Sharing', () => {
@@ -42,12 +43,12 @@ describe('Sharing', () => {
     client: FilesClient,
     role: string,
   ): Promise<void> {
-    await ali.setGrant(nodeId, client.externalId, role).expect(200);
+    await ali.setGrant(nodeId, client.userId, role).expect(200);
   }
 
   describe('grants', () => {
     it.each(['owner', 'admin', ''])('rejects the role %j', async (role) => {
-      await ali.setGrant(folder.id, mona.externalId, role).expect(400);
+      await ali.setGrant(folder.id, mona.userId, role).expect(400);
     });
 
     it('rejects an unknown user', async () => {
@@ -63,9 +64,9 @@ describe('Sharing', () => {
     it.each(['known', 'unknown'])(
       'hides the item and whether a %s user exists',
       async (target) => {
-        const externalId = target === 'known' ? omar.externalId : randomUUID();
+        const userId = target === 'known' ? omar.userId : randomUUID();
         const response = await mona
-          .setGrant(folder.id, externalId, 'viewer')
+          .setGrant(folder.id, userId, 'viewer')
           .expect(404);
 
         expect(response.body).toMatchObject({
@@ -80,10 +81,10 @@ describe('Sharing', () => {
       const monasFolder = await mona.createFolder('Mona', folder.id);
 
       const responses = await Promise.all([
-        omar.setGrant(monasFolder.id, ali.externalId, 'viewer'),
-        omar.setGrant(monasFolder.id, mona.externalId, 'viewer'),
-        omar.removeGrant(monasFolder.id, ali.externalId),
-        omar.removeGrant(monasFolder.id, mona.externalId),
+        omar.setGrant(monasFolder.id, ali.userId, 'viewer'),
+        omar.setGrant(monasFolder.id, mona.userId, 'viewer'),
+        omar.removeGrant(monasFolder.id, ali.userId),
+        omar.removeGrant(monasFolder.id, mona.userId),
       ]);
 
       for (const { status, body } of responses) {
@@ -96,9 +97,7 @@ describe('Sharing', () => {
       await share(folder.id, mona, 'viewer');
       await share(child.id, mona, 'editor');
 
-      const response = await ali
-        .removeGrant(child.id, mona.externalId)
-        .expect(200);
+      const response = await ali.removeGrant(child.id, mona.userId).expect(200);
 
       expect(response.body).toEqual({
         role: 'viewer',
@@ -109,9 +108,7 @@ describe('Sharing', () => {
     it('returns no role when nothing is left', async () => {
       await share(child.id, mona, 'editor');
 
-      const response = await ali
-        .removeGrant(child.id, mona.externalId)
-        .expect(200);
+      const response = await ali.removeGrant(child.id, mona.userId).expect(200);
 
       expect(response.body).toEqual({ role: null, sourceNodeId: null });
       await mona.get(`/nodes/${child.id}`).expect(404);
@@ -120,31 +117,28 @@ describe('Sharing', () => {
     it('refuses to remove an inherited role, and names the folder', async () => {
       await share(folder.id, mona, 'viewer');
 
-      const response = await ali
-        .removeGrant(child.id, mona.externalId)
-        .expect(409);
+      const response = await ali.removeGrant(child.id, mona.userId).expect(409);
 
       expect(response.body).toMatchObject({
         error: { code: 'INHERITED_ROLE', details: [folder.id] },
       });
     });
 
-    it('returns 404 when the user has no role', async () => {
-      const response = await ali
-        .removeGrant(child.id, mona.externalId)
-        .expect(404);
+    it('succeeds again when the role is gone already', async () => {
+      await share(child.id, mona, 'viewer');
+      await ali.removeGrant(child.id, mona.userId).expect(200);
 
-      expect(response.body).toMatchObject({
-        error: { code: 'GRANT_NOT_FOUND' },
-      });
+      const response = await ali.removeGrant(child.id, mona.userId).expect(200);
+
+      expect(response.body).toEqual({ role: null, sourceNodeId: null });
     });
 
     it('lets a viewer remove only their own role', async () => {
       await share(folder.id, mona, 'viewer');
       await share(folder.id, omar, 'viewer');
 
-      await mona.removeGrant(folder.id, omar.externalId).expect(403);
-      await mona.removeGrant(folder.id, mona.externalId).expect(200);
+      await mona.removeGrant(folder.id, omar.userId).expect(403);
+      await mona.removeGrant(folder.id, mona.userId).expect(200);
 
       await mona.get(`/nodes/${folder.id}`).expect(404);
     });
@@ -156,9 +150,7 @@ describe('Sharing', () => {
       await share(child.id, mona, 'editor');
       await ali.move([child.id], monasFolder.id).expect(200);
 
-      const removed = await ali
-        .removeGrant(child.id, mona.externalId)
-        .expect(200);
+      const removed = await ali.removeGrant(child.id, mona.userId).expect(200);
       expect(removed.body).toEqual({
         role: 'editor',
         sourceNodeId: monasFolder.id,
@@ -172,7 +164,7 @@ describe('Sharing', () => {
       await share(folder.id, mona, 'editor');
       const response = await changeWhileWaiting(
         app.get(DataSource),
-        folder.ownerId,
+        await getStoredUserId(app, ali.userId),
         () => mona.rename(folder.id, 'New'),
         (queryRunner) =>
           queryRunner.query(`DELETE FROM "nodeGrants" WHERE "nodeId" = $1`, [
@@ -189,7 +181,7 @@ describe('Sharing', () => {
         Array.from({ length: 30 }, (_item, index) =>
           ali.setGrant(
             folder.id,
-            mona.externalId,
+            mona.userId,
             index % 2 === 0 ? 'viewer' : 'editor',
           ),
         ),
@@ -216,17 +208,17 @@ describe('Sharing', () => {
       expect(members).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            externalId: ali.externalId,
+            userId: ali.userId,
             role: 'owner',
             sourceNodeId: child.id,
           }),
           expect.objectContaining({
-            externalId: mona.externalId,
+            userId: mona.userId,
             role: 'viewer',
             sourceNodeId: folder.id,
           }),
           expect.objectContaining({
-            externalId: omar.externalId,
+            userId: omar.userId,
             role: 'editor',
             sourceNodeId: child.id,
           }),
@@ -237,10 +229,10 @@ describe('Sharing', () => {
 
     it('records who changed which role', async () => {
       await share(folder.id, mona, 'viewer');
-      await ali.removeGrant(folder.id, mona.externalId).expect(200);
+      await ali.removeGrant(folder.id, mona.userId).expect(200);
 
       const events = await app.get(DataSource).query<object[]>(
-        `SELECT "action", "metadata" - 'userId' AS "metadata"
+        `SELECT "action", "metadata"
          FROM "auditEvents"
          WHERE $1 = ANY("nodeIds") AND "action" LIKE 'grant%'
          ORDER BY "createdAt"`,
@@ -250,9 +242,12 @@ describe('Sharing', () => {
       expect(events).toEqual([
         {
           action: 'grantSet',
-          metadata: { role: 'viewer', previousRole: null },
+          metadata: { userId: mona.userId, role: 'viewer', previousRole: null },
         },
-        { action: 'grantRemoved', metadata: { previousRole: 'viewer' } },
+        {
+          action: 'grantRemoved',
+          metadata: { userId: mona.userId, previousRole: 'viewer' },
+        },
       ]);
     });
   });

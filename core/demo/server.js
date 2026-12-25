@@ -29,20 +29,12 @@ const DEMO_USERS = ['mona', 'ali'];
 
 /** Only your backend may do this, because it needs the API key. */
 async function createToken(userName) {
-  const userUrl = `${API_URL}/v1/users/${userName}`;
-  const headers = { 'X-API-Key': API_KEY, 'Content-Type': 'application/json' };
-
-  await request(userUrl, {
-    method: 'PUT',
-    headers,
+  const url = `${API_URL}/v1/users/${userName}/tokens`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'X-API-Key': API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: userName }),
   });
-
-  return request(`${userUrl}/tokens`, { method: 'POST', headers });
-}
-
-async function request(url, options) {
-  const response = await fetch(url, options);
 
   if (!response.ok) {
     throw new Error(`Filegrove answered ${response.status} for ${url}`);

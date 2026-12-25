@@ -7,14 +7,15 @@ export class NodeResponseDto {
   /** Null at the drive root, and when you may not see the folder. */
   parentId: string | null;
 
-  ownerId: string;
-
   type: NodeType;
 
   name: string;
 
-  /** Names the content, so a new one means new content. Null for folders. */
-  fileId: string | null;
+  /**
+   * Changes when the content is replaced. Null for folders. Keep `id` to find
+   * the file again.
+   */
+  contentId: string | null;
 
   /** Null for folders. */
   sizeBytes: number | null;
@@ -33,10 +34,9 @@ export class NodeResponseDto {
     return {
       id: node.id,
       parentId: node.parentId,
-      ownerId: node.ownerId,
       type: node.type,
       name: node.name,
-      fileId: node.fileId,
+      contentId: node.fileId,
       sizeBytes: node.sizeBytes,
       mimeType: node.mimeType,
       trashedAt: node.trashedAt,

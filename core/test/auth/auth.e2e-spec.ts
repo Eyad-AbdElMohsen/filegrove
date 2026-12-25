@@ -10,11 +10,12 @@ import {
   TEST_USER_TOKEN_SECRET,
 } from '../constants/test-environment.constant.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';
+import { getStoredUserId } from '../utilities/get-stored-user-id.utility.js';
 
 describe('Authentication', () => {
   let app: INestApplication<App>;
-  let externalId: string;
   let userId: string;
+  let storedUserId: string;
 
   beforeAll(async () => {
     app = await createTestApplication();
@@ -25,20 +26,24 @@ describe('Authentication', () => {
   });
 
   beforeEach(async () => {
-    externalId = randomUUID();
+    userId = randomUUID();
 
-    const response = await request(app.getHttpServer())
-      .put(`/v1/users/${externalId}`)
+    await request(app.getHttpServer())
+      .put(`/v1/users/${userId}`)
       .set('X-API-Key', TEST_API_KEY)
       .send({ name: 'Mona' });
 
-    userId = (response.body as { id: string }).id;
+    storedUserId = await getStoredUserId(app, userId);
   });
 
-  async function callAsBackend(action: string): Promise<Response> {
+  async function callAsBackend(
+    action: string,
+    body: object = {},
+  ): Promise<Response> {
     return request(app.getHttpServer())
-      .post(`/v1/users/${externalId}/${action}`)
-      .set('X-API-Key', TEST_API_KEY);
+      .post(`/v1/users/${userId}/${action}`)
+      .set('X-API-Key', TEST_API_KEY)
+      .send(body);
   }
 
   async function issueToken(): Promise<string> {
@@ -63,7 +68,7 @@ describe('Authentication', () => {
       ],
     ])('rejects %s', async (_case, headers) => {
       const response = await request(app.getHttpServer())
-        .post(`/v1/users/${externalId}/tokens`)
+        .post(`/v1/users/${userId}/tokens`)
         .set(headers);
 
       expect(response.status).toBe(401);
@@ -76,7 +81,7 @@ describe('Authentication', () => {
       const token = await issueToken();
 
       const response = await request(app.getHttpServer())
-        .post(`/v1/users/${externalId}/suspend`)
+        .post(`/v1/users/${userId}/suspend`)
         .set('Authorization', `Bearer ${token}`);
 
       expect(response.status).toBe(401);
@@ -88,7 +93,7 @@ describe('Authentication', () => {
       const response = await getCurrentUser(await issueToken());
 
       expect(response.status).toBe(200);
-      expect(response.body).toMatchObject({ id: userId, externalId });
+      expect(response.body).toMatchObject({ id: userId });
     });
 
     it('lasts 15 minutes', async () => {
@@ -100,11 +105,40 @@ describe('Authentication', () => {
     });
 
     it('is not issued for an unknown user', async () => {
-      externalId = randomUUID();
+      userId = randomUUID();
 
       const response = await callAsBackend('tokens');
 
       expect(response.status).toBe(404);
+    });
+
+    it('creates the user when the name is sent, and renames them later', async () => {
+      userId = randomUUID();
+
+      const created = await callAsBackend('tokens', { name: 'Omar' });
+      const renamed = await callAsBackend('tokens', { name: 'Omar Ali' });
+
+      expect([created.status, renamed.status]).toEqual([201, 201]);
+      const { token } = created.body as { token: string };
+      expect((await getCurrentUser(token)).body).toMatchObject({
+        id: userId,
+        name: 'Omar Ali',
+      });
+    });
+
+    it.each([{ name: null }, { name: ' ' }, { storageLimitBytes: 1 }])(
+      'is not issued with %j',
+      async (body) => {
+        expect((await callAsBackend('tokens', body)).status).toBe(400);
+      },
+    );
+
+    it('does not reactivate a suspended user who is named', async () => {
+      await callAsBackend('suspend');
+
+      const response = await callAsBackend('tokens', { name: 'Mona' });
+
+      expect(response.status).toBe(403);
     });
 
     it('is not issued for a suspended user', async () => {
@@ -153,7 +187,7 @@ describe('Authentication', () => {
       ],
     ])('is rejected when %s', async (_case, secret, options) => {
       const token = new JwtService().sign(
-        { sub: userId },
+        { sub: storedUserId },
         { secret, issuer: 'filegrove', ...options },
       );
 

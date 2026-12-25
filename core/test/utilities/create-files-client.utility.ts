@@ -9,8 +9,8 @@ import { FilesClient } from './files-client.utility.js';
 export async function createFilesClient(
   app: INestApplication<App>,
 ): Promise<FilesClient> {
-  const externalId = randomUUID();
-  const path = `/v1/users/${externalId}`;
+  const userId = randomUUID();
+  const path = `/v1/users/${userId}`;
 
   await request(app.getHttpServer())
     .put(path)
@@ -25,5 +25,5 @@ export async function createFilesClient(
 
   const { token } = response.body as { token: string };
 
-  return new FilesClient(app, token, externalId);
+  return new FilesClient(app, token, userId);
 }

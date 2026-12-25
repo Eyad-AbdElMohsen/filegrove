@@ -1,10 +1,11 @@
+import type { User } from '../../../users/entities/user.entity.js';
 import type { Node } from '../../data/entities/node.entity.js';
 import type { NodeRoles } from '../../permissions/types/node-roles.type.js';
 
 /** A node as one user sees it. */
 export interface NodeView extends NodeRoles {
   node: Node;
-  ownerName: string;
+  owner: User;
   isStarred: boolean;
   isInOwnDrive: boolean;
   canMove: boolean;

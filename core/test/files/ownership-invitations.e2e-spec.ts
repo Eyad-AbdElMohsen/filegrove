@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import type { NodeDetailsResponseDto } from '../../src/modules/files/nodes/dtos/node-details-response.dto.js';
 import type { NodeResponseDto } from '../../src/modules/files/nodes/dtos/node-response.dto.js';
 import type { InvitationPageResponseDto } from '../../src/modules/files/ownership/dtos/invitation-page-response.dto.js';
 import { countQueries } from '../utilities/count-queries.utility.js';
@@ -38,10 +39,10 @@ describe('Ownership invitations', () => {
   async function getNode(
     client: FilesClient,
     nodeId: string,
-  ): Promise<NodeResponseDto> {
+  ): Promise<NodeDetailsResponseDto> {
     const response = await client.get(`/nodes/${nodeId}`).expect(200);
 
-    return response.body as NodeResponseDto;
+    return response.body as NodeDetailsResponseDto;
   }
 
   async function getUsedBytes(client: FilesClient): Promise<number> {
@@ -67,23 +68,23 @@ describe('Ownership invitations', () => {
 
       expect(invitation).toMatchObject({
         node: { id: file.id, name: 'report.pdf' },
-        from: { externalId: ali.externalId },
-        to: { externalId: mona.externalId },
+        from: { id: ali.userId },
+        to: { id: mona.userId },
       });
       await mona.rename(file.id, 'renamed.pdf').expect(200);
       expect(await getNode(ali, file.id)).toMatchObject({
-        ownerId: file.ownerId,
+        ownerId: ali.userId,
       });
       expect(await getUsedBytes(ali)).toBe(10);
     });
 
     it('is only for the owner of the item', async () => {
-      await ali.setGrant(file.id, omar.externalId, 'editor').expect(200);
+      await ali.setGrant(file.id, omar.userId, 'editor').expect(200);
 
       await omar
         .post('/ownership-invitations', {
           nodeId: file.id,
-          externalId: mona.externalId,
+          toUserId: mona.userId,
         })
         .expect(403);
     });
@@ -94,7 +95,7 @@ describe('Ownership invitations', () => {
       const response = await ali
         .post('/ownership-invitations', {
           nodeId: file.id,
-          externalId: omar.externalId,
+          toUserId: omar.userId,
         })
         .expect(409);
       expect(response.body).toMatchObject({
@@ -107,8 +108,8 @@ describe('Ownership invitations', () => {
 
     it('allows only one of two at the same time', async () => {
       const responses = await Promise.all(
-        [mona, omar].map(({ externalId }) =>
-          ali.post('/ownership-invitations', { nodeId: file.id, externalId }),
+        [mona, omar].map(({ userId: toUserId }) =>
+          ali.post('/ownership-invitations', { nodeId: file.id, toUserId }),
         ),
       );
 
@@ -121,13 +122,13 @@ describe('Ownership invitations', () => {
       const toOwner = await ali
         .post('/ownership-invitations', {
           nodeId: file.id,
-          externalId: ali.externalId,
+          toUserId: ali.userId,
         })
         .expect(409);
       const toSuspended = await ali
         .post('/ownership-invitations', {
           nodeId: file.id,
-          externalId: mona.externalId,
+          toUserId: mona.userId,
         })
         .expect(409);
 
@@ -174,10 +175,10 @@ describe('Ownership invitations', () => {
 
       const child = await getNode(mona, file.id);
       expect(child).toMatchObject({
-        ownerId: file.ownerId,
+        ownerId: ali.userId,
         parentId: folder.id,
       });
-      expect((await getNode(mona, folder.id)).ownerId).not.toBe(folder.ownerId);
+      expect((await getNode(mona, folder.id)).ownerId).toBe(mona.userId);
       expect(await mona.listNames(null)).toEqual(['Folder']);
       expect(await ali.listNames(null)).toEqual([]);
       expect(await getUsedBytes(ali)).toBe(10);
@@ -186,7 +187,7 @@ describe('Ownership invitations', () => {
 
     it('leaves the item in place when it is in the new drive already', async () => {
       const monasFolder = await mona.createFolder('Mona');
-      await mona.setGrant(monasFolder.id, ali.externalId, 'editor').expect(200);
+      await mona.setGrant(monasFolder.id, ali.userId, 'editor').expect(200);
       const shared = await ali.uploadFile('shared.pdf', 5, monasFolder.id);
       const { id } = await ali.offer(shared.id, mona);
 
@@ -250,7 +251,7 @@ describe('Ownership invitations', () => {
 
         await mona.answer(id, 'accept').expect(404);
         await mona.rename(file.id, 'renamed.pdf').expect(200);
-        expect((await getNode(ali, file.id)).ownerId).toBe(file.ownerId);
+        expect((await getNode(ali, file.id)).ownerId).toBe(ali.userId);
       },
     );
 
@@ -275,7 +276,7 @@ describe('Ownership invitations', () => {
 
     it('ends when the recipient loses the editor role', async () => {
       const { id } = await ali.offer(file.id, mona);
-      await ali.removeGrant(file.id, mona.externalId).expect(200);
+      await ali.removeGrant(file.id, mona.userId).expect(200);
 
       await mona.answer(id, 'accept').expect(404);
       await ali.offer(file.id, omar);

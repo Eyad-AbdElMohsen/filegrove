@@ -2,9 +2,8 @@ import type { User } from '../entities/user.entity.js';
 import { UserStatus } from '../enums/user-status.enum.js';
 
 export class UserResponseDto {
+  /** The user's id in your app. */
   id: string;
-
-  externalId: string;
 
   name: string;
 
@@ -14,8 +13,7 @@ export class UserResponseDto {
 
   static fromUser(user: User): UserResponseDto {
     return {
-      id: user.id,
-      externalId: user.externalId,
+      id: user.externalId,
       name: user.name,
       status: user.status,
       storageLimitBytes: user.storageLimitBytes,

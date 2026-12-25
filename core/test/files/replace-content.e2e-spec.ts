@@ -42,7 +42,7 @@ describe('Replace content', () => {
     ]);
     folder = await ali.createFolder('Folder');
     file = await ali.uploadFile('report.pdf', 10, folder.id);
-    await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
   });
 
   /** Sends all bytes, and leaves the last step to the test. */
@@ -72,12 +72,13 @@ describe('Replace content', () => {
     expect(response.body).toMatchObject({
       id: file.id,
       name: 'report.pdf',
-      ownerId: file.ownerId,
       parentId: folder.id,
-      fileId: uploadId,
+      contentId: uploadId,
       sizeBytes: 25,
     });
     expect(await ali.listNames(folder.id)).toEqual(['report.pdf']);
+    const opened = await ali.get(`/nodes/${file.id}`).expect(200);
+    expect(opened.body).toMatchObject({ ownerId: ali.userId });
   });
 
   it('counts the space for the owner, not for the uploader', async () => {
@@ -104,7 +105,10 @@ describe('Replace content', () => {
     await ali.setStorageLimit(30);
 
     const response = await mona
-      .post(`/nodes/${file.id}/content`, { fileId: file.fileId, sizeBytes: 21 })
+      .post(`/nodes/${file.id}/content`, {
+        contentId: file.contentId,
+        sizeBytes: 21,
+      })
       .expect(409);
 
     expect(response.body).toMatchObject({ error: { code: 'QUOTA_EXCEEDED' } });
@@ -116,7 +120,7 @@ describe('Replace content', () => {
 
     await app.get(StorageCleanupService).cleanUp();
 
-    expect(await hasBytes(file.fileId ?? '')).toBe(false);
+    expect(await hasBytes(file.contentId ?? '')).toBe(false);
     expect(await hasBytes(uploadId)).toBe(true);
   });
 
@@ -127,7 +131,10 @@ describe('Replace content', () => {
 
     const response = await omar.completeUpload(uploadId).expect(200);
 
-    expect(response.body).toMatchObject({ fileId: uploadId, parentId: null });
+    expect(response.body).toMatchObject({
+      contentId: uploadId,
+      parentId: null,
+    });
   });
 
   it('frees the space when the owner changes during the start', async () => {
@@ -141,7 +148,10 @@ describe('Replace content', () => {
     });
 
     await mona
-      .post(`/nodes/${file.id}/content`, { fileId: file.fileId, sizeBytes: 5 })
+      .post(`/nodes/${file.id}/content`, {
+        contentId: file.contentId,
+        sizeBytes: 5,
+      })
       .expect(409);
 
     expect(await getUsage(ali)).toMatchObject({ reservedBytes: 0 });
@@ -152,7 +162,10 @@ describe('Replace content', () => {
     await ali.completeUpload(uploadId).expect(200);
 
     const response = await mona
-      .post(`/nodes/${file.id}/content`, { fileId: file.fileId, sizeBytes: 5 })
+      .post(`/nodes/${file.id}/content`, {
+        contentId: file.contentId,
+        sizeBytes: 5,
+      })
       .expect(409);
 
     expect(response.body).toMatchObject({
@@ -190,17 +203,17 @@ describe('Replace content', () => {
     const later = await mona.completeUpload(uploadId).expect(200);
 
     expect(responses.map(({ status }) => status)).toEqual([200, 200]);
-    expect(later.body).toMatchObject({ id: file.id, fileId: uploadId });
+    expect(later.body).toMatchObject({ id: file.id, contentId: uploadId });
   });
 
   it('checks the role again at the end', async () => {
     const uploadId = await sendContent(mona, 5);
-    await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
 
     await mona.completeUpload(uploadId).expect(403);
 
     const response = await ali.get(`/nodes/${file.id}`).expect(200);
-    expect(response.body).toMatchObject({ fileId: file.fileId });
+    expect(response.body).toMatchObject({ contentId: file.contentId });
   });
 
   it('is refused when the user was suspended while it was assembled', async () => {
@@ -210,7 +223,7 @@ describe('Replace content', () => {
     await mona.completeUpload(uploadId).expect(403);
 
     const response = await ali.get(`/nodes/${file.id}`).expect(200);
-    expect(response.body).toMatchObject({ fileId: file.fileId });
+    expect(response.body).toMatchObject({ contentId: file.contentId });
   });
 
   it('refuses a file that went to trash meanwhile', async () => {
@@ -235,8 +248,8 @@ describe('Replace content', () => {
   });
 
   it('refuses viewers and folders', async () => {
-    await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
-    const input = { fileId: file.fileId, sizeBytes: 5 };
+    await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
+    const input = { contentId: file.contentId, sizeBytes: 5 };
 
     await mona.post(`/nodes/${file.id}/content`, input).expect(403);
 

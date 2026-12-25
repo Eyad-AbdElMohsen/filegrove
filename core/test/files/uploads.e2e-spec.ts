@@ -74,9 +74,9 @@ describe('Uploads', () => {
       const input = { fileName: 'a', sizeBytes: 1, parentId: folder.id };
 
       await mona.post('/uploads', input).expect(404);
-      await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
       await mona.post('/uploads', input).expect(403);
-      await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
       await mona.post('/uploads', input).expect(201);
     });
 
@@ -155,7 +155,6 @@ describe('Uploads', () => {
         type: 'file',
         name: 'report.pdf',
         parentId: folder.id,
-        ownerId: folder.ownerId,
         sizeBytes: 10,
         mimeType: 'application/octet-stream',
       });
@@ -177,12 +176,11 @@ describe('Uploads', () => {
     });
 
     it('makes the uploader the owner in the folder of someone else', async () => {
-      await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
-      const own = await mona.createFolder('Mona');
-
+      await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
       const file = await mona.uploadFile('a.txt', 1, folder.id);
 
-      expect(file.ownerId).toBe(own.ownerId);
+      const opened = await ali.get(`/nodes/${file.id}`).expect(200);
+      expect(opened.body).toMatchObject({ ownerId: mona.userId });
       expect(await ali.listNames(folder.id)).toEqual(['a.txt']);
     });
 
@@ -272,13 +270,13 @@ describe('Uploads', () => {
     });
 
     it('checks access again', async () => {
-      await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
       const upload = await mona.startUpload(10, folder.id);
       await sendPart(upload.parts[0]?.url ?? '', 10);
 
-      await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
       await mona.completeUpload(upload.id).expect(403);
-      await ali.removeGrant(folder.id, mona.externalId).expect(200);
+      await ali.removeGrant(folder.id, mona.userId).expect(200);
       await mona.completeUpload(upload.id).expect(404);
 
       expect(await ali.listNames(folder.id)).toEqual([]);
@@ -325,7 +323,7 @@ describe('Uploads', () => {
   });
 
   it('is only for the uploader', async () => {
-    await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
     const { id } = await mona.startUpload(10, folder.id);
 
     await ali.post(`/uploads/${id}/parts`, { partNumbers: [1] }).expect(404);

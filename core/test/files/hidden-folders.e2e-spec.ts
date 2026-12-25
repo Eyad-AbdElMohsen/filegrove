@@ -35,8 +35,8 @@ describe('Folders a user may not know', () => {
     hidden = await ali.createFolder('Hidden');
     shared = await ali.createFolder('Shared', hidden.id);
     await ali.setLinkAccess(hidden.id, 'viewer').expect(200);
-    await ali.setGrant(hidden.id, omar.externalId, 'viewer').expect(200);
-    await ali.setGrant(shared.id, mona.externalId, 'editor').expect(200);
+    await ali.setGrant(hidden.id, omar.userId, 'viewer').expect(200);
+    await ali.setGrant(shared.id, mona.userId, 'editor').expect(200);
   });
 
   it('are missing from every answer about sharing', async () => {
@@ -44,9 +44,9 @@ describe('Folders a user may not know', () => {
       await mona.get(`/nodes/${shared.id}/grants`).expect(200),
       await mona.get(`/nodes/${shared.id}/link-access`).expect(200),
       await mona.setLinkAccess(shared.id, null).expect(200),
-      await mona.removeGrant(shared.id, omar.externalId).expect(409),
-      await mona.setGrant(shared.id, omar.externalId, 'editor').expect(200),
-      await mona.removeGrant(shared.id, omar.externalId).expect(200),
+      await mona.removeGrant(shared.id, omar.userId).expect(409),
+      await mona.setGrant(shared.id, omar.userId, 'editor').expect(200),
+      await mona.removeGrant(shared.id, omar.userId).expect(200),
     ];
 
     for (const { text } of answers) {

@@ -28,25 +28,18 @@ The database user must own the database, because the migrations add the PostgreS
 
 To let an AI assistant do this, paste [docs/filegrove-for-ai.md](../docs/filegrove-for-ai.md) into it, or give it the file. It has every step, route and error, for the API and for the React component. To do it yourself:
 
-1. Your backend creates or updates the user with the API key:
+1. Your backend asks for a token with the API key, and gives the `token` in the answer to your frontend. This also creates the user, or changes their name. The token lasts 15 minutes:
 
    ```bash
-   curl -X PUT http://localhost:3000/v1/users/42 \
+   curl -X POST http://localhost:3000/v1/users/42/tokens \
      -H 'X-API-Key: local-only-api-key-never-use-in-production' \
      -H 'Content-Type: application/json' \
      -d '{"name": "Mona"}'
    ```
 
-2. It asks for a token that lasts 15 minutes, and gives the `token` in the answer to your frontend:
+2. Your frontend calls Filegrove with `Authorization: Bearer <token>`. Add its origin to `ALLOWED_ORIGINS` first.
 
-   ```bash
-   curl -X POST http://localhost:3000/v1/users/42/tokens \
-     -H 'X-API-Key: local-only-api-key-never-use-in-production'
-   ```
-
-3. Your frontend calls Filegrove with `Authorization: Bearer <token>`. Add its origin to `ALLOWED_ORIGINS` first.
-
-`42` is the user's id in your app. Take it from your own session, never from what the browser sends. Never send the API key to a browser.
+`42` is the user's id in your app. It must never change, and never go to another person. Take it from your own session, never from what the browser sends. Never send the API key to a browser.
 
 Lists return `items` and a `nextCursor`. Send it back as `cursor`, with the same filters, to get the next page. `limit` is 50 by default and 100 at most.
 
@@ -86,7 +79,7 @@ The type is what the client says about the file. Filegrove does not look inside,
 
 If the user gives up, call `DELETE /v1/uploads/:id`. Otherwise the upload holds its space for 7 days. `GET /v1/uploads` lists the uploads a user has not finished. `demo/public/api.js` has all of this in code.
 
-To replace the content of a file, call `POST /v1/nodes/:id/content` with the new size and the `fileId` you last saw, then send the parts and complete it in the same way. The item keeps its name, owner and sharing. The owner of the file pays for the space, and needs room for the new content until the old one is gone.
+To replace the content of a file, call `POST /v1/nodes/:id/content` with the new size and the `contentId` you last saw, then send the parts and complete it in the same way. The item keeps its name, owner and sharing. The owner of the file pays for the space, and needs room for the new content until the old one is gone.
 
 ## Download files
 
@@ -121,7 +114,7 @@ Every item in a list also says what the user may do with it: their `role`, their
 ## Change the owner
 
 - A user offers an item with `POST /v1/ownership-invitations`, and the other user accepts, declines or lets it wait. The offer makes the other user an editor at once, and they stay one if they decline. After they accept, the old owner stays an editor. The new owner needs enough space. A folder takes everything inside it along, but the items inside keep their owners.
-- When a user leaves your app, suspend them and call `POST /v1/users/:id/transfer` from your backend with the `toExternalId` of the new owner. It moves everything the user owns at once, without an invitation. They keep only what other people share with them. A very large drive can take a while: about 30 seconds for 100,000 items in our test, so give the request a long timeout.
+- When a user leaves your app, suspend them and call `POST /v1/users/:id/transfer` from your backend with the `toUserId` of the new owner. It moves everything the user owns at once, without an invitation. They keep only what other people share with them. A very large drive can take a while: about 30 seconds for 100,000 items in our test, so give the request a long timeout.
 
 ## See who did what
 

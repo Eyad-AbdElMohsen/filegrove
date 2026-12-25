@@ -67,7 +67,7 @@ export class TransferDriveService {
         action: AuditAction.DriveTransferred,
         actorId: null,
         nodeIds: [],
-        metadata: { fromUserId: fromUser.id, toUserId: toUser.id },
+        metadata: { fromUserId: fromExternalId, toUserId: toExternalId },
       });
     });
   }

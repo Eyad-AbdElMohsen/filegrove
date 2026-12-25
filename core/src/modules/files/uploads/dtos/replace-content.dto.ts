@@ -7,7 +7,7 @@ export class ReplaceContentDto extends PickType(StartUploadDto, [
   'mimeType',
   'requestId',
 ]) {
-  /** The `fileId` you last saw, so you cannot overwrite a newer change. */
+  /** The `contentId` you last saw, so you cannot overwrite a newer change. */
   @IsId()
-  fileId: string;
+  contentId: string;
 }

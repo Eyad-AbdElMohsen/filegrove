@@ -105,13 +105,13 @@ describe('Link access', () => {
       await ali.setLinkAccess(folder.id, 'editor').expect(200);
 
       await omar.get(`/nodes/${folder.id}/grants`).expect(403);
-      await omar.setGrant(folder.id, mona.externalId, 'viewer').expect(403);
+      await omar.setGrant(folder.id, mona.userId, 'viewer').expect(403);
       await omar.get(`/nodes/${folder.id}/link-access`).expect(403);
       await omar.setLinkAccess(folder.id, null).expect(403);
     });
 
     it('applies the higher one of the own role and the link role', async () => {
-      await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
       await mona.rename(child.id, 'Changed').expect(403);
 
       await ali.setLinkAccess(folder.id, 'editor').expect(200);
@@ -128,7 +128,7 @@ describe('Link access', () => {
       expect(renamed.body).toMatchObject({ parentId: null });
       expect(own.body).toMatchObject({ parentId: folder.id });
 
-      await ali.setGrant(child.id, mona.externalId, 'viewer').expect(200);
+      await ali.setGrant(child.id, mona.userId, 'viewer').expect(200);
       const shared = await mona.get('/nodes?section=sharedWithMe').expect(200);
 
       expect(shared.body).toMatchObject({ items: [{ parentId: null }] });
@@ -166,7 +166,7 @@ describe('Link access', () => {
     });
 
     it('does not let a viewer turn the link on', async () => {
-      await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
 
       await mona.setLinkAccess(folder.id, 'viewer').expect(403);
     });
@@ -207,13 +207,13 @@ describe('Link access', () => {
 
   describe('the person who turned it on', () => {
     beforeEach(async () => {
-      await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
       await mona.setLinkAccess(child.id, 'viewer').expect(200);
       await visit(child.id).expect(200);
     });
 
     it('turns it off by losing the editor role', async () => {
-      await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
 
       await visit(child.id).expect(404);
 
@@ -225,16 +225,16 @@ describe('Link access', () => {
     });
 
     it('turns it on again by getting the role back', async () => {
-      await ali.removeGrant(folder.id, mona.externalId).expect(200);
+      await ali.removeGrant(folder.id, mona.userId).expect(200);
       await visit(child.id).expect(404);
 
-      await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
       await visit(child.id).expect(200);
     });
 
     it('cannot keep it on through the link itself', async () => {
       await mona.setLinkAccess(child.id, 'editor').expect(200);
-      await ali.removeGrant(folder.id, mona.externalId).expect(200);
+      await ali.removeGrant(folder.id, mona.userId).expect(200);
 
       await mona.get(`/nodes/${child.id}`).expect(404);
     });

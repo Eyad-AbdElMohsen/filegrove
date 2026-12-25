@@ -9,11 +9,12 @@ The code must be simple, readable and well structured. When two solutions are bo
 ```text
 core/      the backend: a service with a REST API, released as a Docker image
 ui/        the drive as a React component, released as an npm package
+openapi/   the description of core's API, written by core and read by the others
 docs/      the integration guide that developers give to an AI assistant
 ```
 
 - Each part has its own `package.json`, lockfile, tests and version, so it can be released alone. Run npm inside its folder. There is no package at the root.
-- The parts share no code. The component knows core only through `ui/openapi/filegrove.json`. Its playground also plays the backend of an app, and calls two routes for users by hand.
+- The parts share no code. The component knows core only through `openapi/filegrove.json`. Its playground also plays the backend of an app, and calls two routes for users by hand.
 - After a change of the API, run `npm run api:describe` in `core` and `npm run api:types` in `ui`, and commit the results together. CI fails when they do not match.
 
 ## How we work

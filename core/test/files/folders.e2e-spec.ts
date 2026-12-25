@@ -8,6 +8,7 @@ import { countQueries } from '../utilities/count-queries.utility.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';
 import { createFilesClient } from '../utilities/create-files-client.utility.js';
 import type { FilesClient } from '../utilities/files-client.utility.js';
+import { getStoredUserId } from '../utilities/get-stored-user-id.utility.js';
 
 describe('Folders', () => {
   let app: INestApplication<App>;
@@ -104,7 +105,7 @@ describe('Folders', () => {
            ("treeOwnerId", "ownerId", "parentId", "containerId", "type", "name", "depth", "fileId", "mimeType", "sizeBytes")
          SELECT $1, $1, $2, $2, 'file', "name", 2, gen_random_uuid(), 'text/plain', 1
          FROM unnest(ARRAY['b', 'a']) AS "name"`,
-        [folder.ownerId, folder.id],
+        [await getStoredUserId(app, client.userId), folder.id],
       );
       const path = `/nodes/${folder.id}/children?limit=1`;
 
@@ -231,11 +232,12 @@ describe('Folders', () => {
           [folder.id],
         );
 
+      const actorId = await getStoredUserId(app, client.userId);
       expect(events).toEqual([
-        { action: 'folderCreated', actorId: folder.ownerId, metadata: {} },
+        { action: 'folderCreated', actorId, metadata: {} },
         {
           action: 'nodeRenamed',
-          actorId: folder.ownerId,
+          actorId,
           metadata: { previousName: 'Work', name: 'Home' },
         },
       ]);

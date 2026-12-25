@@ -35,7 +35,7 @@ export class SendInvitationService {
    */
   send(
     actor: User,
-    { nodeId, externalId }: SendInvitationDto,
+    { nodeId, toUserId }: SendInvitationDto,
   ): Promise<InvitationDetails> {
     return this.dataSource.transaction(async (manager) => {
       await this.driveLocksService.lockForNodes(manager, [nodeId]);
@@ -47,7 +47,7 @@ export class SendInvitationService {
         NodeRole.Owner,
       );
       const recipient = await this.usersService.getByExternalId(
-        externalId,
+        toUserId,
         manager,
       );
       assertCanReceive(recipient, actor.id);
@@ -70,7 +70,7 @@ export class SendInvitationService {
         action: AuditAction.OwnershipOffered,
         actorId: actor.id,
         nodeIds: [nodeId],
-        metadata: { toUserId: recipient.id },
+        metadata: { toUserId },
       });
 
       return { invitation, node, fromUser: actor, toUser: recipient };

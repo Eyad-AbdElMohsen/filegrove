@@ -39,7 +39,7 @@ export class ReplaceContentService {
   async start(
     userId: string,
     nodeId: string,
-    { fileId, mimeType, sizeBytes, requestId }: ReplaceContentDto,
+    { contentId: fileId, mimeType, sizeBytes, requestId }: ReplaceContentDto,
   ): Promise<UploadWithParts> {
     const node = await this.dataSource.transaction(
       'REPEATABLE READ',
@@ -111,7 +111,7 @@ export class ReplaceContentService {
         action: AuditAction.ContentReplaced,
         actorId: upload.userId,
         nodeIds: [node.id],
-        metadata: { previousFileId: replacedFileId, fileId: upload.id },
+        metadata: { previousContentId: replacedFileId, contentId: upload.id },
       });
     });
   }

@@ -7,6 +7,7 @@ import { countQueries } from '../utilities/count-queries.utility.js';
 import { createFilesClient } from '../utilities/create-files-client.utility.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';
 import type { FilesClient } from '../utilities/files-client.utility.js';
+import { getStoredUserId } from '../utilities/get-stored-user-id.utility.js';
 
 /** Ali owns the drive. Mona owns one folder inside it. */
 describe('Trash', () => {
@@ -31,7 +32,7 @@ describe('Trash', () => {
       createFilesClient(app),
     ]);
     folder = await ali.createFolder('Folder');
-    await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
     alisChild = await ali.createFolder('Ali', folder.id);
     monasChild = await mona.createFolder('Mona', folder.id);
   });
@@ -61,7 +62,7 @@ describe('Trash', () => {
     });
 
     it('hides a shared item when a folder above it is in trash', async () => {
-      await ali.setGrant(alisChild.id, mona.externalId, 'viewer').expect(200);
+      await ali.setGrant(alisChild.id, mona.userId, 'viewer').expect(200);
       await ali.trash(folder.id).expect(200);
 
       const shared = await mona.get('/nodes?section=sharedWithMe').expect(200);
@@ -85,7 +86,7 @@ describe('Trash', () => {
         ali.move([alisChild.id], target.id),
         ali.move([target.id], folder.id),
         ali.group('New', [alisChild.id]),
-        ali.setGrant(folder.id, mona.externalId, 'viewer'),
+        ali.setGrant(folder.id, mona.userId, 'viewer'),
         ali.trash(alisChild.id),
       ]);
 
@@ -206,7 +207,7 @@ describe('Trash', () => {
   describe('delete for good', () => {
     it('numbers returned items that share a name', async () => {
       const other = await ali.createFolder('Other');
-      await ali.setGrant(other.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(other.id, mona.userId, 'editor').expect(200);
       await mona.createFolder('Mona', other.id);
       await mona.createFolder('Mona (1)');
       await ali.trash(folder.id, other.id).expect(200);
@@ -248,7 +249,7 @@ describe('Trash', () => {
         `SELECT "action", "nodeIds" FROM "auditEvents"
          WHERE "actorId" = $1 AND "action" IN ('nodesReturned', 'nodesDeleted')
          ORDER BY "action"`,
-        [folder.ownerId],
+        [await getStoredUserId(app, ali.userId)],
       );
 
       expect(events).toEqual([

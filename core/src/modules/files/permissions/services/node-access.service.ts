@@ -64,6 +64,25 @@ export class NodeAccessService {
     });
   }
 
+  /** Keeps the order of the ids and leaves out what the user may not see. */
+  async findVisibleNodes(
+    manager: EntityManager,
+    userId: string,
+    nodeIds: string[],
+  ): Promise<Node[]> {
+    const accesses = await this.findAccesses(
+      manager,
+      userId,
+      nodeIds,
+      NodeRole.Viewer,
+    );
+    const visibleIds = nodeIds.filter((nodeId) => accesses.has(nodeId));
+    const nodes = await manager.findBy(Node, { id: In(visibleIds) });
+    const nodesById = new Map(nodes.map((node) => [node.id, node]));
+
+    return visibleIds.flatMap((nodeId) => nodesById.get(nodeId) ?? []);
+  }
+
   /** Returns the nodes in the order of the ids. Items in trash are refused. */
   async requireNodes(
     manager: EntityManager,

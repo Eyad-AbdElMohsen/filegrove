@@ -32,7 +32,7 @@ export class GrantsService {
   /** Gives a user a direct role, or changes the one they have. */
   set(
     actor: User,
-    { nodeId, externalId }: GrantParamsDto,
+    { nodeId, userId: externalId }: GrantParamsDto,
     role: NodeRole,
   ): Promise<RoleSource | null> {
     return this.dataSource.transaction(async (manager) => {
@@ -62,7 +62,11 @@ export class GrantsService {
         action: AuditAction.GrantSet,
         actorId: actor.id,
         nodeIds: [nodeId],
-        metadata: { userId, role, previousRole: currentAccess?.role ?? null },
+        metadata: {
+          userId: externalId,
+          role,
+          previousRole: currentAccess?.role ?? null,
+        },
       });
 
       return this.describe(
@@ -75,11 +79,12 @@ export class GrantsService {
 
   /**
    * Removes a direct role and returns the access that is left, which can come
-   * from a folder above. Users can also remove their own role.
+   * from a folder above. Users can also remove their own role. It succeeds when
+   * there was no access, so it is safe to repeat.
    */
   remove(
     actor: User,
-    { nodeId, externalId }: GrantParamsDto,
+    { nodeId, userId: externalId }: GrantParamsDto,
   ): Promise<RoleSource | null> {
     const requiredRole =
       externalId === actor.externalId ? NodeRole.Viewer : NodeRole.Editor;
@@ -102,10 +107,14 @@ export class GrantsService {
       if (!grant) {
         const access = await this.findAccess(manager, nodeId, userId);
 
-        throw this.createNoDirectRoleException(
-          access,
-          await this.describe(manager, actor, access),
-        );
+        if (access) {
+          throw this.createNoDirectRoleException(
+            access,
+            await this.describe(manager, actor, access),
+          );
+        }
+
+        return null;
       }
 
       await manager.delete(NodeGrant, { nodeId, userId });
@@ -113,7 +122,7 @@ export class GrantsService {
         action: AuditAction.GrantRemoved,
         actorId: actor.id,
         nodeIds: [nodeId],
-        metadata: { userId, previousRole: grant.role },
+        metadata: { userId: externalId, previousRole: grant.role },
       });
 
       return this.describe(
@@ -154,17 +163,9 @@ export class GrantsService {
   }
 
   private createNoDirectRoleException(
-    access: NodeAccess | null,
+    access: NodeAccess,
     source: RoleSource | null,
   ): AppException {
-    if (!access) {
-      return new AppException(
-        HttpStatus.NOT_FOUND,
-        ErrorCode.GrantNotFound,
-        'The user has no role on this item.',
-      );
-    }
-
     if (access.isFromOwnership) {
       return this.createOwnerRoleException();
     }

@@ -1,24 +1,40 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource } from 'typeorm';
-import { UsersService } from '../../../users/services/users.service.js';
-import { StorageUsageQuery } from '../queries/storage-usage.query.js';
+import { createUserNotFoundException } from '../../../users/utilities/create-user-not-found-exception.utility.js';
+import { UserDetailsQuery } from '../queries/user-details.query.js';
 import type { UserDetails } from '../types/user-details.type.js';
 
 @Injectable()
 export class UserDetailsService {
-  constructor(
-    private readonly dataSource: DataSource,
-    private readonly usersService: UsersService,
-    private readonly storageUsageQuery: StorageUsageQuery,
-  ) {}
+  constructor(private readonly userDetailsQuery: UserDetailsQuery) {}
 
-  /** Reads everything from one moment, so the limits always agree. */
-  get(externalId: string): Promise<UserDetails> {
-    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
-      const user = await this.usersService.getByExternalId(externalId, manager);
-      const usage = await this.storageUsageQuery.execute(manager, user.id);
+  async get(externalId: string): Promise<UserDetails> {
+    const [details] = await this.find([externalId]);
 
-      return { user, usage };
+    if (!details) {
+      throw createUserNotFoundException();
+    }
+
+    return details;
+  }
+
+  /** Keeps the order of the ids and leaves out users that do not exist. */
+  async find(externalIds: string[]): Promise<UserDetails[]> {
+    const rows = await this.userDetailsQuery.execute(externalIds);
+    const rowsByExternalId = new Map(rows.map((row) => [row.externalId, row]));
+
+    return externalIds.flatMap((externalId) => {
+      const row = rowsByExternalId.get(externalId);
+
+      return row
+        ? {
+            user: row,
+            usage: {
+              limitBytes: row.storageLimitBytes,
+              usedBytes: row.usedBytes,
+              reservedBytes: row.reservedBytes,
+            },
+          }
+        : [];
     });
   }
 }

@@ -17,6 +17,7 @@ import { UserStatus } from '../enums/user-status.enum.js';
   `"storageLimitBytes" BETWEEN 0 AND 9007199254740991`,
 )
 export class User {
+  /** Stays inside core. Clients only see `externalId`, as `id` or `userId`. */
   @PrimaryGeneratedColumn('uuid', { primaryKeyConstraintName: 'PK_users' })
   id: string;
 

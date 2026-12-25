@@ -1,17 +1,24 @@
-import { Controller, Param, Post } from '@nestjs/common';
+import { Body, Controller, Param, Post } from '@nestjs/common';
 import { UserParamsDto } from '../../users/dtos/user-params.dto.js';
 import { ApiKeyAccess } from '../decorators/api-key-access.decorator.js';
+import { IssueUserTokenDto } from '../dtos/issue-user-token.dto.js';
 import { UserTokenResponseDto } from '../dtos/user-token-response.dto.js';
 import { UserTokensService } from '../services/user-tokens.service.js';
 
-@Controller('users/:externalId/tokens')
+@Controller('users/:userId/tokens')
 @ApiKeyAccess()
 export class UserTokensController {
   constructor(private readonly userTokensService: UserTokensService) {}
 
-  /** Issues a short-lived token that the host app hands to its frontend. */
+  /**
+   * Issues a token that lasts 15 minutes, for your frontend. Send the name to
+   * create the user, or to rename them, in the same call.
+   */
   @Post()
-  issue(@Param() { externalId }: UserParamsDto): Promise<UserTokenResponseDto> {
-    return this.userTokensService.issue(externalId);
+  issue(
+    @Param() { userId }: UserParamsDto,
+    @Body() input: IssueUserTokenDto,
+  ): Promise<UserTokenResponseDto> {
+    return this.userTokensService.issue(userId, input);
   }
 }

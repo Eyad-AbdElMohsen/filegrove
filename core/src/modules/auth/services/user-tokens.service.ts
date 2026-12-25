@@ -6,6 +6,7 @@ import type { User } from '../../users/entities/user.entity.js';
 import { UsersService } from '../../users/services/users.service.js';
 import { assertActive } from '../../users/utilities/assert-active.utility.js';
 import { USER_TOKEN_LIFETIME_SECONDS } from '../constants/auth.constant.js';
+import type { IssueUserTokenDto } from '../dtos/issue-user-token.dto.js';
 import type { UserTokenResponseDto } from '../dtos/user-token-response.dto.js';
 import type { UserTokenPayload } from '../types/user-token-payload.type.js';
 
@@ -16,8 +17,15 @@ export class UserTokensService {
     private readonly usersService: UsersService,
   ) {}
 
-  async issue(externalId: string): Promise<UserTokenResponseDto> {
-    const user = await this.usersService.getByExternalId(externalId);
+  /** With a name, it creates or renames the user first. */
+  async issue(
+    externalId: string,
+    { name }: IssueUserTokenDto,
+  ): Promise<UserTokenResponseDto> {
+    const user =
+      name === undefined
+        ? await this.usersService.getByExternalId(externalId)
+        : await this.usersService.save(externalId, { name });
 
     assertActive(user);
 

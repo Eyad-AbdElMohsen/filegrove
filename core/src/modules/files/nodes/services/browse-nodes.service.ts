@@ -6,7 +6,11 @@ import { NodeRole } from '../../permissions/enums/node-role.enum.js';
 import { NodeAccessService } from '../../permissions/services/node-access.service.js';
 import type { VisibleNode } from '../../permissions/types/visible-node.type.js';
 import { createNodeNotFoundException } from '../../permissions/utilities/create-node-not-found-exception.utility.js';
-import type { NodeDetails, NodeViewPage } from '../types/node-view.type.js';
+import type {
+  NodeDetails,
+  NodeView,
+  NodeViewPage,
+} from '../types/node-view.type.js';
 import { BreadcrumbsService } from './breadcrumbs.service.js';
 import { FolderContentsService } from './folder-contents.service.js';
 import { NodeViewsService } from './node-views.service.js';
@@ -41,6 +45,19 @@ export class BrowseNodesService {
         view,
         ancestors: await this.breadcrumbsService.find(manager, userId, nodeId),
       };
+    });
+  }
+
+  /** Keeps the order of the ids and leaves out what the user may not see. */
+  findNodes(userId: string, nodeIds: string[]): Promise<NodeView[]> {
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      const nodes = await this.nodeAccessService.findVisibleNodes(
+        manager,
+        userId,
+        nodeIds,
+      );
+
+      return this.nodeViewsService.create(manager, userId, nodes);
     });
   }
 

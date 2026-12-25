@@ -27,7 +27,7 @@ describe('Starred and recent sections', () => {
       createFilesClient(app),
     ]);
     folder = await ali.createFolder('Folder');
-    await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
   });
 
   describe('starred', () => {
@@ -55,11 +55,11 @@ describe('Starred and recent sections', () => {
       await ali.restore(folder.id).expect(200);
       expect(await mona.listSection('starred')).toEqual(['Inside']);
 
-      await ali.removeGrant(folder.id, mona.externalId).expect(200);
+      await ali.removeGrant(folder.id, mona.userId).expect(200);
       expect(await mona.listSection('starred')).toEqual([]);
 
       await mona.deletePath(`/nodes/${inside.id}/star`).expect(204);
-      await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
       expect(await mona.listSection('starred')).toEqual([]);
     });
 
@@ -99,7 +99,7 @@ describe('Starred and recent sections', () => {
       await mona.completeUpload(id).expect(200);
       expect(await mona.listSection('recent')).toEqual(['file.txt']);
 
-      await ali.removeGrant(folder.id, mona.externalId).expect(200);
+      await ali.removeGrant(folder.id, mona.userId).expect(200);
 
       expect(await mona.listSection('recent')).toEqual([]);
     });

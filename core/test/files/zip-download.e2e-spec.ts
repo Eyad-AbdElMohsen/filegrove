@@ -51,7 +51,7 @@ describe('Zip download', () => {
     ]);
     folder = await ali.createFolder('Folder');
     file = await ali.uploadFile('Résumé (1).txt', 5, folder.id);
-    await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
   });
 
   afterEach(() => {
@@ -142,7 +142,7 @@ describe('Zip download', () => {
     const late = await start(mona, folder.id);
     await build(late.id);
 
-    await ali.removeGrant(folder.id, mona.externalId).expect(200);
+    await ali.removeGrant(folder.id, mona.userId).expect(200);
 
     await expect(build(early.id)).rejects.toThrow();
     await mona.get(`/downloads/${late.id}`).expect(404);

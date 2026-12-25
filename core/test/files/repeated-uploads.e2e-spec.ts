@@ -169,11 +169,11 @@ describe('Repeated uploads', () => {
 
   it('checks the role again', async () => {
     const folder = await ali.createFolder('Folder');
-    await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
     const body = { ...input, parentId: folder.id };
     await start(mona, body);
 
-    await ali.removeGrant(folder.id, mona.externalId).expect(200);
+    await ali.removeGrant(folder.id, mona.userId).expect(200);
 
     await mona.post('/uploads', body).expect(404);
   });
@@ -187,7 +187,7 @@ describe('Repeated uploads', () => {
       file = await ali.uploadFile('a', 5);
       path = `/nodes/${file.id}/content`;
       body = {
-        fileId: file.fileId,
+        contentId: file.contentId,
         sizeBytes: FILE_SIZE,
         requestId: input.requestId,
       };
@@ -234,7 +234,9 @@ describe('Repeated uploads', () => {
       await ali.completeUpload(id).expect(200);
 
       const old = await ali.post(path, body).expect(409);
-      const latest = await ali.post(path, { ...body, fileId: id }).expect(409);
+      const latest = await ali
+        .post(path, { ...body, contentId: id })
+        .expect(409);
 
       expect(old.body).toMatchObject({ error: { code: 'CHANGED_MEANWHILE' } });
       expect(latest.body).toMatchObject({ error: { code: 'REQUEST_ID_USED' } });

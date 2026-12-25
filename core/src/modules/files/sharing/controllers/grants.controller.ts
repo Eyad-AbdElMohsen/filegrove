@@ -40,7 +40,7 @@ export class GrantsController {
   }
 
   /** Shares the item with a user, or changes their role. */
-  @Put(':externalId')
+  @Put(':userId')
   async set(
     @CurrentUser() user: User,
     @Param() params: GrantParamsDto,
@@ -52,7 +52,7 @@ export class GrantsController {
   }
 
   /** Removes a direct role. Access from a folder above can remain. */
-  @Delete(':externalId')
+  @Delete(':userId')
   async remove(
     @CurrentUser() user: User,
     @Param() params: GrantParamsDto,

@@ -36,7 +36,7 @@ describe('Group', () => {
     client: FilesClient,
     role: string,
   ): Promise<void> {
-    await ali.setGrant(nodeId, client.externalId, role).expect(200);
+    await ali.setGrant(nodeId, client.userId, role).expect(200);
   }
 
   it('puts items into a new folder in the same place', async () => {

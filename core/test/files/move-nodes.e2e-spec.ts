@@ -8,6 +8,7 @@ import { createFolderChain } from '../utilities/create-folder-chain.utility.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';
 import { createFilesClient } from '../utilities/create-files-client.utility.js';
 import type { FilesClient } from '../utilities/files-client.utility.js';
+import { getStoredUserId } from '../utilities/get-stored-user-id.utility.js';
 
 const MAX_FOLDER_DEPTH = 31;
 
@@ -70,7 +71,7 @@ describe('Move', () => {
     const events = await dataSource.query<object[]>(
       `SELECT "nodeIds", "metadata" FROM "auditEvents"
        WHERE "action" = 'nodesMoved' AND "actorId" = $1`,
-      [first.ownerId],
+      [await getStoredUserId(app, client.userId)],
     );
     expect(events).toEqual([
       {
@@ -186,7 +187,7 @@ describe('Move', () => {
          ("treeOwnerId", "ownerId", "parentId", "containerId", "type", "name", "depth", "fileId", "mimeType", "sizeBytes")
        VALUES ($1, $1, $2, $2, 'file', 'a.txt', 2, gen_random_uuid(), 'text/plain', 1)
        RETURNING "id"`,
-      [folder.ownerId, folder.id],
+      [await getStoredUserId(app, client.userId), folder.id],
     );
 
     await client.move([folder.id], chain.deepestId).expect(200);

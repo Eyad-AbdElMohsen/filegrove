@@ -51,6 +51,7 @@ describe('What a user sees about an item', () => {
     await ali.star(file.id).expect(204);
 
     expect(await open(ali, file.id)).toMatchObject({
+      ownerId: ali.userId,
       ownerName: 'Mona',
       role: 'owner',
       ownRole: 'owner',
@@ -62,7 +63,7 @@ describe('What a user sees about an item', () => {
   });
 
   it('keeps stars private', async () => {
-    await ali.setGrant(file.id, mona.externalId, 'viewer').expect(200);
+    await ali.setGrant(file.id, mona.userId, 'viewer').expect(200);
     await ali.star(file.id).expect(204);
 
     expect(await open(mona, file.id)).toMatchObject({
@@ -81,7 +82,7 @@ describe('What a user sees about an item', () => {
       ownRole: null,
     });
 
-    await ali.setGrant(file.id, mona.externalId, 'viewer').expect(200);
+    await ali.setGrant(file.id, mona.userId, 'viewer').expect(200);
     expect(await open(mona, file.id)).toMatchObject({
       role: 'editor',
       ownRole: 'viewer',
@@ -110,11 +111,11 @@ describe('What a user sees about an item', () => {
     }
 
     beforeEach(async () => {
-      await ali.setGrant(other.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(other.id, mona.userId, 'editor').expect(200);
     });
 
     it('is true for an editor of the folder above', async () => {
-      await ali.setGrant(child.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(child.id, mona.userId, 'editor').expect(200);
 
       await expectMoveToMatch(mona, file.id, true);
     });
@@ -126,21 +127,21 @@ describe('What a user sees about an item', () => {
     });
 
     it('is false for an editor of the item alone', async () => {
-      await ali.setGrant(file.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(file.id, mona.userId, 'editor').expect(200);
 
       await expectMoveToMatch(mona, file.id, false);
     });
 
     it('is false for an item at the root of the drive of someone else', async () => {
-      await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
 
       await expectMoveToMatch(mona, folder.id, false);
     });
 
     it('is true for an own item in the folder of someone else', async () => {
-      await ali.setGrant(child.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(child.id, mona.userId, 'editor').expect(200);
       const own = await mona.createFolder('Of Mona', child.id);
-      await ali.removeGrant(child.id, mona.externalId).expect(200);
+      await ali.removeGrant(child.id, mona.userId).expect(200);
 
       await expectMoveToMatch(mona, own.id, true);
     });
@@ -159,7 +160,7 @@ describe('What a user sees about an item', () => {
       await ali.setLinkAccess(folder.id, 'viewer').expect(200);
       expect((await open(mona, file.id)).ancestors).toEqual([]);
 
-      await ali.setGrant(child.id, mona.externalId, 'viewer').expect(200);
+      await ali.setGrant(child.id, mona.userId, 'viewer').expect(200);
       expect((await open(mona, file.id)).ancestors).toEqual([
         { id: child.id, name: 'Child' },
       ]);

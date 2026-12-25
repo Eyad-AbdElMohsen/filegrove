@@ -81,7 +81,7 @@ describe('Storage page', () => {
 
     it('charges the uploader, not the owner of the folder', async () => {
       const folder = await ali.createFolder('Folder');
-      await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
 
       await mona.uploadFile('a.txt', 10, folder.id);
 
@@ -125,7 +125,7 @@ describe('Storage page', () => {
   describe('files', () => {
     it('lists own files everywhere, with their location', async () => {
       const shared = await ali.createFolder('Shared');
-      await ali.setGrant(shared.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(shared.id, mona.userId, 'editor').expect(200);
       await ali.uploadFile('of-ali.txt', 50, shared.id);
       const trash = await mona.createFolder('Trash');
       await mona.uploadFile('in-trash.txt', 30, trash.id);
@@ -158,9 +158,9 @@ describe('Storage page', () => {
 
     it('hides the name of a folder the user lost access to', async () => {
       const shared = await ali.createFolder('Secret');
-      await ali.setGrant(shared.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(shared.id, mona.userId, 'editor').expect(200);
       await mona.uploadFile('a.txt', 1, shared.id);
-      await ali.removeGrant(shared.id, mona.externalId).expect(200);
+      await ali.removeGrant(shared.id, mona.userId).expect(200);
 
       const { items } = await listFiles(mona);
 

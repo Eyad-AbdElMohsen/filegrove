@@ -5,6 +5,7 @@ import { StorageController } from './controllers/storage.controller.js';
 import { UserDetailsController } from './controllers/user-details.controller.js';
 import { StorageUsageQuery } from './queries/storage-usage.query.js';
 import { StoredFilesPageQuery } from './queries/stored-files-page.query.js';
+import { UserDetailsQuery } from './queries/user-details.query.js';
 import { QuotaService } from './services/quota.service.js';
 import { StoredFilesService } from './services/stored-files.service.js';
 import { UserDetailsService } from './services/user-details.service.js';
@@ -17,6 +18,7 @@ import { UserDetailsService } from './services/user-details.service.js';
     StorageUsageQuery,
     StoredFilesPageQuery,
     StoredFilesService,
+    UserDetailsQuery,
     UserDetailsService,
   ],
   exports: [QuotaService],

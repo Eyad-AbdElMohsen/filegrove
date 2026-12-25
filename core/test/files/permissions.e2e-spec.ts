@@ -39,7 +39,7 @@ describe('Permissions', () => {
     client: FilesClient,
     role: string,
   ): Promise<void> {
-    await ali.setGrant(nodeId, client.externalId, role).expect(200);
+    await ali.setGrant(nodeId, client.userId, role).expect(200);
   }
 
   describe('roles', () => {
@@ -54,7 +54,7 @@ describe('Permissions', () => {
         mona.post('/folders', { name: 'New', parentId: folder.id }),
         mona.move([child.id], folder.id),
         mona.group('New', [child.id]),
-        mona.setGrant(child.id, omar.externalId, 'viewer'),
+        mona.setGrant(child.id, omar.userId, 'viewer'),
         mona.get(`/nodes/${child.id}/grants`),
       ]);
 
@@ -68,7 +68,7 @@ describe('Permissions', () => {
       await share(folder.id, mona, 'editor');
 
       await mona.rename(child.id, 'New').expect(200);
-      await mona.setGrant(child.id, omar.externalId, 'viewer').expect(200);
+      await mona.setGrant(child.id, omar.userId, 'viewer').expect(200);
 
       await omar.get(`/nodes/${child.id}`).expect(200);
       await omar.get(`/nodes/${folder.id}`).expect(404);
@@ -86,9 +86,10 @@ describe('Permissions', () => {
       await share(folder.id, mona, 'editor');
       const monasFolder = await mona.createFolder('Mona', folder.id);
 
-      await mona.removeGrant(folder.id, mona.externalId).expect(200);
+      await mona.removeGrant(folder.id, mona.userId).expect(200);
 
-      expect(monasFolder.ownerId).not.toBe(folder.ownerId);
+      const opened = await mona.get(`/nodes/${monasFolder.id}`).expect(200);
+      expect(opened.body).toMatchObject({ ownerId: mona.userId });
       await mona.get(`/nodes/${folder.id}`).expect(404);
       await mona.rename(monasFolder.id, 'Still mine').expect(200);
     });
@@ -100,7 +101,7 @@ describe('Permissions', () => {
       const omarsFolder = await omar.createFolder('Omar', monasFolder.id);
 
       await ali.rename(omarsFolder.id, 'By Ali').expect(200);
-      await mona.removeGrant(folder.id, mona.externalId).expect(200);
+      await mona.removeGrant(folder.id, mona.userId).expect(200);
       await mona.rename(omarsFolder.id, 'By Mona').expect(200);
     });
   });

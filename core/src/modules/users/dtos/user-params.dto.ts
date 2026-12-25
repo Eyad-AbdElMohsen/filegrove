@@ -1,7 +1,7 @@
-import { IsDisplayText } from '../../../common/decorators/is-display-text.decorator.js';
-import { EXTERNAL_ID_MAX_LENGTH } from '../constants/user-limits.constant.js';
+import { IsUserId } from '../decorators/is-user-id.decorator.js';
 
 export class UserParamsDto {
-  @IsDisplayText(EXTERNAL_ID_MAX_LENGTH)
-  externalId: string;
+  /** The user's id in your app. */
+  @IsUserId()
+  userId: string;
 }

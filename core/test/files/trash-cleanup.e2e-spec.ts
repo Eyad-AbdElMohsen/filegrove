@@ -53,7 +53,7 @@ describe('Trash cleanup', () => {
   it('deletes after 30 days, and returns what others own', async () => {
     const old = await ali.createFolder('Old');
     const recent = await ali.createFolder('Recent');
-    await ali.setGrant(old.id, mona.externalId, 'editor').expect(200);
+    await ali.setGrant(old.id, mona.userId, 'editor').expect(200);
     const monasFolder = await mona.createFolder('Mona', old.id);
     const alisInside = await ali.createFolder('Ali', monasFolder.id);
     await trashDaysAgo(old.id, 31);
@@ -69,7 +69,7 @@ describe('Trash cleanup', () => {
 
   it('handles expired items of two owners inside each other', async () => {
     const outer = await ali.createFolder('Outer');
-    await ali.setGrant(outer.id, mona.externalId, 'editor').expect(200);
+    await ali.setGrant(outer.id, mona.userId, 'editor').expect(200);
     const middle = await mona.createFolder('Middle', outer.id);
     const inner = await ali.createFolder('Inner', middle.id);
     await trashDaysAgo(outer.id, 40);

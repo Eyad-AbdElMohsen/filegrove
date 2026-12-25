@@ -13,7 +13,7 @@ export class FilesClient {
   constructor(
     private readonly app: INestApplication<App>,
     private readonly token: string,
-    readonly externalId: string,
+    readonly userId: string,
   ) {}
 
   get(path: string): Test {
@@ -69,7 +69,7 @@ export class FilesClient {
   /** The host app does this, with its API key. */
   async setStorageLimit(storageLimitBytes: number): Promise<void> {
     await request(this.app.getHttpServer())
-      .put(`/v1/users/${this.externalId}`)
+      .put(`/v1/users/${this.userId}`)
       .set('X-API-Key', TEST_API_KEY)
       .send({ name: 'Mona', storageLimitBytes })
       .expect(200);
@@ -90,11 +90,11 @@ export class FilesClient {
   }
 
   async startReplacement(
-    { id, fileId }: NodeResponseDto,
+    { id, contentId }: NodeResponseDto,
     sizeBytes: number,
   ): Promise<UploadResponseDto> {
     const response = await this.post(`/nodes/${id}/content`, {
-      fileId,
+      contentId,
       sizeBytes,
     }).expect(201);
 
@@ -124,18 +124,18 @@ export class FilesClient {
     );
   }
 
-  setGrant(nodeId: string, externalId: string, role: string): Test {
+  setGrant(nodeId: string, userId: string, role: string): Test {
     return this.authorize(
       request(this.app.getHttpServer()).put(
-        `/v1/nodes/${nodeId}/grants/${externalId}`,
+        `/v1/nodes/${nodeId}/grants/${userId}`,
       ),
     ).send({ role });
   }
 
-  removeGrant(nodeId: string, externalId: string): Test {
+  removeGrant(nodeId: string, userId: string): Test {
     return this.authorize(
       request(this.app.getHttpServer()).delete(
-        `/v1/nodes/${nodeId}/grants/${externalId}`,
+        `/v1/nodes/${nodeId}/grants/${userId}`,
       ),
     );
   }
@@ -152,7 +152,7 @@ export class FilesClient {
   ): Promise<InvitationResponseDto> {
     const response = await this.post('/ownership-invitations', {
       nodeId,
-      externalId: recipient.externalId,
+      toUserId: recipient.userId,
     }).expect(201);
 
     return response.body as InvitationResponseDto;
@@ -181,15 +181,15 @@ export class FilesClient {
   /** The host app does this, with its API key. */
   transferTo(recipient: FilesClient): Test {
     return request(this.app.getHttpServer())
-      .post(`/v1/users/${this.externalId}/transfer`)
+      .post(`/v1/users/${this.userId}/transfer`)
       .set('X-API-Key', TEST_API_KEY)
-      .send({ toExternalId: recipient.externalId });
+      .send({ toUserId: recipient.userId });
   }
 
   /** The host app does this, with its API key. */
   async suspend(): Promise<void> {
     await request(this.app.getHttpServer())
-      .post(`/v1/users/${this.externalId}/suspend`)
+      .post(`/v1/users/${this.userId}/suspend`)
       .set('X-API-Key', TEST_API_KEY)
       .expect(200);
   }

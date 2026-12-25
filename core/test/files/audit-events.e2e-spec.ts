@@ -5,6 +5,7 @@ import type { Test } from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { AuditAction } from '../../src/modules/files/audit/enums/audit-action.enum.js';
 import type { AuditEventPageResponseDto } from '../../src/modules/files/audit/dtos/audit-event-page-response.dto.js';
 import { TEST_API_KEY } from '../constants/test-environment.constant.js';
 import { createFilesClient } from '../utilities/create-files-client.utility.js';
@@ -51,10 +52,37 @@ describe('Audit events', () => {
       'folderCreated',
     ]);
     expect(events[1]).toMatchObject({
-      actorExternalId: mona.externalId,
+      actorId: mona.userId,
       nodeIds: [folder.id],
     });
     expect(secondPage.nextCursor).toBeNull();
+  });
+
+  it('names users by their id in the app', async () => {
+    const [mona, ali] = await Promise.all([
+      createFilesClient(app),
+      createFilesClient(app),
+    ]);
+    const folder = await mona.createFolder('Folder');
+    const { id } = await mona.offer(folder.id, ali);
+    await ali.answer(id, 'accept').expect(200);
+    await ali.transferTo(mona).expect(204);
+
+    const response = await list({ limit: 100 }).expect(200);
+
+    const { items } = response.body as AuditEventPageResponseDto;
+    const findMetadata = (action: AuditAction): object | undefined =>
+      items.find((event) => event.action === action)?.metadata;
+    expect(findMetadata(AuditAction.OwnershipOffered)).toEqual({
+      toUserId: ali.userId,
+    });
+    expect(findMetadata(AuditAction.OwnershipAccepted)).toEqual({
+      fromUserId: mona.userId,
+    });
+    expect(findMetadata(AuditAction.DriveTransferred)).toMatchObject({
+      fromUserId: ali.userId,
+      toUserId: mona.userId,
+    });
   });
 
   it('keeps the history of a deleted item', async () => {

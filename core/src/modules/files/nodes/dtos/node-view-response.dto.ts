@@ -4,6 +4,9 @@ import { NodeResponseDto } from './node-response.dto.js';
 
 /** An item as you see it, with everything a menu needs to know. */
 export class NodeViewResponseDto extends NodeResponseDto {
+  /** The owner's id in your app. */
+  ownerId: string;
+
   ownerName: string;
 
   /** What you may do, link access included. */
@@ -25,7 +28,7 @@ export class NodeViewResponseDto extends NodeResponseDto {
 
   static fromView({
     node,
-    ownerName,
+    owner,
     role,
     ownRole,
     isStarred,
@@ -34,7 +37,8 @@ export class NodeViewResponseDto extends NodeResponseDto {
     isInTrash,
   }: NodeView): NodeViewResponseDto {
     return Object.assign(NodeResponseDto.fromNode(node), {
-      ownerName,
+      ownerId: owner.externalId,
+      ownerName: owner.name,
       role,
       ownRole,
       isStarred,

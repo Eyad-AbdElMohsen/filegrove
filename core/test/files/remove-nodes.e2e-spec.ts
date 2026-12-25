@@ -7,6 +7,7 @@ import { changeWhileWaiting } from '../utilities/change-while-waiting.utility.js
 import { createFilesClient } from '../utilities/create-files-client.utility.js';
 import { createTestApplication } from '../utilities/create-test-application.utility.js';
 import type { FilesClient } from '../utilities/files-client.utility.js';
+import { getStoredUserId } from '../utilities/get-stored-user-id.utility.js';
 
 /** Ali owns the drive. Mona and Omar own items inside it. */
 describe('Remove', () => {
@@ -33,8 +34,8 @@ describe('Remove', () => {
       createFilesClient(app),
     ]);
     folder = await ali.createFolder('Folder');
-    await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
-    await ali.setGrant(folder.id, omar.externalId, 'editor').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
+    await ali.setGrant(folder.id, omar.userId, 'editor').expect(200);
     monasFolder = await mona.createFolder('Mona', folder.id);
     omarsFolder = await omar.createFolder('Omar', monasFolder.id);
   });
@@ -49,12 +50,12 @@ describe('Remove', () => {
     await omar.get(`/nodes/${monasFolder.id}`).expect(404);
 
     const omarsItem = await omar.get(`/nodes/${omarsFolder.id}`).expect(200);
-    expect(omarsItem.body).toMatchObject({ ownerId: omarsFolder.ownerId });
+    expect(omarsItem.body).toMatchObject({ ownerId: omar.userId });
     await mona.rename(omarsFolder.id, 'In my drive').expect(200);
   });
 
   it('keeps direct grants', async () => {
-    await ali.setGrant(monasFolder.id, omar.externalId, 'viewer').expect(200);
+    await ali.setGrant(monasFolder.id, omar.userId, 'viewer').expect(200);
 
     await ali.remove(monasFolder.id).expect(204);
 
@@ -81,7 +82,7 @@ describe('Remove', () => {
   });
 
   it('previews how many items and people are affected', async () => {
-    await ali.setGrant(monasFolder.id, omar.externalId, 'viewer').expect(200);
+    await ali.setGrant(monasFolder.id, omar.userId, 'viewer').expect(200);
 
     const response = await ali
       .post('/nodes/remove/preview', { nodeIds: [monasFolder.id] })
@@ -93,18 +94,18 @@ describe('Remove', () => {
   });
 
   it('refuses a write when the item changed drive while it waited', async () => {
-    const mine = await mona.createFolder('Mine');
+    const monasId = await getStoredUserId(app, mona.userId);
 
     const response = await changeWhileWaiting(
       app.get(DataSource),
-      folder.ownerId,
+      await getStoredUserId(app, ali.userId),
       () => mona.rename(monasFolder.id, 'New'),
       (queryRunner) =>
         queryRunner.query(
           `UPDATE "nodes"
            SET "treeOwnerId" = $2, "parentId" = NULL, "containerId" = $2
            WHERE "id" = $1`,
-          [monasFolder.id, mine.ownerId],
+          [monasFolder.id, monasId],
         ),
     );
 
@@ -112,12 +113,12 @@ describe('Remove', () => {
     expect(response.body).toMatchObject({
       error: { code: 'CHANGED_MEANWHILE' },
     });
-    expect(await mona.listNames(null)).toEqual(['Mine', 'Mona']);
+    expect(await mona.listNames(null)).toEqual(['Mona']);
   });
 
   it('survives removals in both directions at the same time', async () => {
     const other = await mona.createFolder('Other');
-    await mona.setGrant(other.id, ali.externalId, 'editor').expect(200);
+    await mona.setGrant(other.id, ali.userId, 'editor').expect(200);
     const pairs = await Promise.all(
       Array.from({ length: 10 }, async (_item, index) => ({
         monas: await mona.createFolder(`M${index.toString()}`, folder.id),

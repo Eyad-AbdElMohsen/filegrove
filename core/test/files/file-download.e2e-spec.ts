@@ -32,7 +32,7 @@ describe('File download', () => {
     ]);
     folder = await ali.createFolder('Folder');
     file = await ali.uploadFile('Résumé (1).txt', 5, folder.id);
-    await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
   });
 
   async function uploadAs(mimeType: string): Promise<NodeResponseDto> {
@@ -120,7 +120,7 @@ describe('File download', () => {
   it('needs a file, a role and no trash', async () => {
     await ali.get(`/nodes/${folder.id}/download`).expect(400);
 
-    await ali.removeGrant(folder.id, mona.externalId).expect(200);
+    await ali.removeGrant(folder.id, mona.userId).expect(200);
     await mona.get(`/nodes/${file.id}/download`).expect(404);
 
     await ali.trash(folder.id).expect(200);

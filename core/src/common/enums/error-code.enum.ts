@@ -26,7 +26,6 @@ export enum ErrorCode {
   InsufficientRole = 'INSUFFICIENT_ROLE',
   OwnerRoleFixed = 'OWNER_ROLE_FIXED',
   InheritedRole = 'INHERITED_ROLE',
-  GrantNotFound = 'GRANT_NOT_FOUND',
   ChangedMeanwhile = 'CHANGED_MEANWHILE',
   InTrash = 'IN_TRASH',
   NotInTrash = 'NOT_IN_TRASH',

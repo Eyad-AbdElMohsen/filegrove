@@ -5,8 +5,6 @@ export class ShareLinkResponseDto {
 
   nodeId: string;
 
-  creatorId: string;
-
   /** Put it in the address of your own share page. */
   token: string;
 
@@ -29,7 +27,6 @@ export class ShareLinkResponseDto {
     return {
       id: shareLink.id,
       nodeId: shareLink.nodeId,
-      creatorId: shareLink.creatorId,
       token,
       hasPassword: shareLink.passwordHash !== null,
       expiresAt: shareLink.expiresAt,

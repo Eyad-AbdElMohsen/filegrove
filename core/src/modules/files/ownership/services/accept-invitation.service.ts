@@ -28,11 +28,12 @@ export class AcceptInvitationService {
    */
   accept(userId: string, invitationId: string): Promise<Node> {
     return this.dataSource.transaction(async (manager) => {
-      const { node, invitation } = await this.openInvitationsService.lockOpen(
-        manager,
-        { id: invitationId, toUserId: userId },
-        [userId],
-      );
+      const { node, invitation, fromUser } =
+        await this.openInvitationsService.lockOpen(
+          manager,
+          { id: invitationId, toUserId: userId },
+          [userId],
+        );
 
       await this.quotaService.requireSpace(
         manager,
@@ -57,7 +58,7 @@ export class AcceptInvitationService {
         action: AuditAction.OwnershipAccepted,
         actorId: userId,
         nodeIds: [node.id],
-        metadata: { fromUserId: invitation.fromUserId },
+        metadata: { fromUserId: fromUser.externalId },
       });
 
       const acceptedNode = await manager.findOneByOrFail(Node, { id: node.id });

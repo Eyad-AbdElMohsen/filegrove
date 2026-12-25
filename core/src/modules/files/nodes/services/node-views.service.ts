@@ -52,19 +52,20 @@ export class NodeViewsService {
       [...new Set(nodes.map(({ ownerId }) => ownerId))],
       manager,
     );
-    const ownerNames = new Map(owners.map(({ id, name }) => [id, name]));
+    const ownersById = new Map(owners.map((owner) => [owner.id, owner]));
 
     const views = nodes.map((node) => {
       const nodeRoles = roles.get(node.id);
+      const owner = ownersById.get(node.ownerId);
 
-      if (!nodeRoles) {
+      if (!nodeRoles || !owner) {
         throw new Error(`User ${userId} has no access to node ${node.id}`);
       }
 
       return {
         ...nodeRoles,
         node,
-        ownerName: ownerNames.get(node.ownerId) ?? '',
+        owner,
         isStarred: starredIds.has(node.id),
         isInOwnDrive: node.treeOwnerId === userId,
         canMove:

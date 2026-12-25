@@ -1,42 +1,59 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { ErrorCode } from '../../../common/enums/error-code.enum.js';
-import { AppException } from '../../../common/exceptions/app.exception.js';
 import { EnvironmentConfig } from '../../../config/environment/environment.config.js';
 import type { EntityManager } from 'typeorm';
-import { SaveUserDto } from '../dtos/save-user.dto.js';
+import type { SaveUserDto } from '../dtos/save-user.dto.js';
 import { User } from '../entities/user.entity.js';
 import { UserStatus } from '../enums/user-status.enum.js';
-import { SaveUserQuery } from '../queries/save-user.query.js';
+import { SaveUsersQuery } from '../queries/save-users.query.js';
+import { UpdateUserQuery } from '../queries/update-user.query.js';
+import type { UserChanges } from '../types/user-changes.type.js';
+import type { UserToSave } from '../types/user-to-save.type.js';
 import { assertActive } from '../utilities/assert-active.utility.js';
-import { SetUserStatusQuery } from '../queries/set-user-status.query.js';
+import { createUserNotFoundException } from '../utilities/create-user-not-found-exception.utility.js';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
-    private readonly saveUserQuery: SaveUserQuery,
-    private readonly setUserStatusQuery: SetUserStatusQuery,
+    private readonly saveUsersQuery: SaveUsersQuery,
+    private readonly updateUserQuery: UpdateUserQuery,
     private readonly config: ConfigService<EnvironmentConfig, true>,
   ) {}
 
-  save(externalId: string, input: SaveUserDto): Promise<User> {
-    return this.saveUserQuery.execute({
-      externalId,
-      name: input.name,
-      storageLimitBytes: input.storageLimitBytes ?? null,
-      defaultStorageLimitBytes: this.config.get('DEFAULT_STORAGE_LIMIT_BYTES', {
-        infer: true,
-      }),
-    });
-  }
-
-  async setStatus(externalId: string, status: UserStatus): Promise<User> {
-    const user = await this.setUserStatusQuery.execute(externalId, status);
+  /** Creates the user, or updates them if they already exist. */
+  async save(
+    externalId: string,
+    { name, storageLimitBytes }: SaveUserDto,
+  ): Promise<User> {
+    const [user = null] = await this.saveAll([
+      { externalId, name, storageLimitBytes },
+    ]);
 
     return this.assertFound(user);
+  }
+
+  /** Returns the users in the order of the input. */
+  async saveAll(users: UserToSave[]): Promise<User[]> {
+    const savedUsers = await this.saveUsersQuery.execute(
+      users,
+      this.config.get('DEFAULT_STORAGE_LIMIT_BYTES', { infer: true }),
+    );
+    const usersByExternalId = new Map(
+      savedUsers.map((user) => [user.externalId, user]),
+    );
+
+    return users.flatMap(
+      ({ externalId }) => usersByExternalId.get(externalId) ?? [],
+    );
+  }
+
+  async update(externalId: string, changes: UserChanges): Promise<User> {
+    return this.assertFound(
+      await this.updateUserQuery.execute(externalId, changes),
+    );
   }
 
   /** Inside a transaction, pass its manager to stay on one connection. */
@@ -81,11 +98,7 @@ export class UsersService {
 
   private assertFound(user: User | null): User {
     if (!user) {
-      throw new AppException(
-        HttpStatus.NOT_FOUND,
-        ErrorCode.UserNotFound,
-        'The user does not exist.',
-      );
+      throw createUserNotFoundException();
     }
 
     return user;

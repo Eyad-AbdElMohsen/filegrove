@@ -42,7 +42,7 @@ describe('Share links', () => {
     ]);
     folder = await ali.createFolder('Folder');
     child = await ali.createFolder('Child', folder.id);
-    await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
   });
 
   async function createLink(
@@ -183,13 +183,13 @@ describe('Share links', () => {
       const { token, id } = await createLink(mona, child.id);
       const visitorToken = await startVisit(token);
 
-      await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
 
       await expectStopped(token, visitorToken);
       const response = await ali.get(`/nodes/${child.id}/share-links`);
       expect(response.body).toMatchObject({ items: [{ id, isActive: false }] });
 
-      await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+      await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
       await open(token).expect(200);
       await read(visitorToken, child.id).expect(200);
     });
@@ -208,7 +208,7 @@ describe('Share links', () => {
       const visitorToken = await startVisit(token);
 
       await ali.setLinkAccess(folder.id, 'editor').expect(200);
-      await ali.removeGrant(folder.id, mona.externalId).expect(200);
+      await ali.removeGrant(folder.id, mona.userId).expect(200);
 
       await expectStopped(token, visitorToken);
     });
@@ -317,7 +317,7 @@ describe('Share links', () => {
       async (kind) => {
         const { id } = await createLink(ali, child.id);
         await ali.setLinkAccess(folder.id, 'editor').expect(200);
-        await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+        await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
         const client = kind === 'viewer' ? mona : await createFilesClient(app);
         const body = { allowDownload: true };
 

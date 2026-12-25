@@ -67,7 +67,7 @@ describe('Upload rules', () => {
 
     await client
       .post(`/nodes/${file.id}/content`, {
-        fileId: file.fileId,
+        contentId: file.contentId,
         sizeBytes: 1,
         mimeType: 'text/html',
       })

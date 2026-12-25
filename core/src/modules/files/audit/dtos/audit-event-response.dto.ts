@@ -10,11 +10,11 @@ export class AuditEventResponseDto {
   action: AuditAction;
 
   /** The user's id in your app. Null when a job or your backend did it. */
-  actorExternalId: string | null;
+  actorId: string | null;
 
   nodeIds: string[];
 
-  /** Extra facts, such as the previous name. */
+  /** Extra facts, such as the previous name. User ids are those of your app. */
   @ApiProperty({ type: 'object', additionalProperties: true })
   metadata: AuditMetadata;
 
@@ -24,7 +24,7 @@ export class AuditEventResponseDto {
     return {
       id: event.id,
       action: event.action,
-      actorExternalId: event.actorExternalId,
+      actorId: event.actorExternalId,
       nodeIds: event.nodeIds,
       metadata: event.metadata,
       createdAt: event.createdAt,

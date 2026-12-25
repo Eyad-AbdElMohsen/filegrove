@@ -74,15 +74,15 @@ describe('Search', () => {
   it('finds only what is shared, and what is inside it', async () => {
     expect(await mona.search('report')).toEqual([]);
 
-    await ali.setGrant(folder.id, mona.externalId, 'viewer').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'viewer').expect(200);
     expect(await mona.search('report')).toEqual(['Report inside']);
 
-    await ali.removeGrant(folder.id, mona.externalId).expect(200);
+    await ali.removeGrant(folder.id, mona.userId).expect(200);
     expect(await mona.search('report')).toEqual([]);
   });
 
   it('hides the folder above from users who cannot see it', async () => {
-    await ali.setGrant(inside.id, mona.externalId, 'viewer').expect(200);
+    await ali.setGrant(inside.id, mona.userId, 'viewer').expect(200);
 
     const response = await mona.get('/search?name=report').expect(200);
 
@@ -92,9 +92,9 @@ describe('Search', () => {
   });
 
   it('finds own items in the folders of others', async () => {
-    await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
     await mona.createFolder('Report by Mona', folder.id);
-    await ali.removeGrant(folder.id, mona.externalId).expect(200);
+    await ali.removeGrant(folder.id, mona.userId).expect(200);
 
     expect(await mona.search('report')).toEqual(['Report by Mona']);
     expect(await ali.search('by mona')).toEqual(['Report by Mona']);
@@ -108,7 +108,7 @@ describe('Search', () => {
   });
 
   it('returns pages, with the same number of queries', async () => {
-    await ali.setGrant(folder.id, mona.externalId, 'editor').expect(200);
+    await ali.setGrant(folder.id, mona.userId, 'editor').expect(200);
     await mona.createFolder('Report inside');
 
     const queriesForOne = await countQueries(() => mona.search('folder'));

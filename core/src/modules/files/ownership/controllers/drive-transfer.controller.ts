@@ -12,7 +12,7 @@ import { TransferDriveDto } from '../dtos/transfer-drive.dto.js';
 import { TransferDriveService } from '../services/transfer-drive.service.js';
 
 /** Called by the host app's backend, such as when a user leaves. */
-@Controller('users/:externalId/transfer')
+@Controller('users/:userId/transfer')
 @ApiKeyAccess()
 export class DriveTransferController {
   constructor(private readonly transferDriveService: TransferDriveService) {}
@@ -21,9 +21,9 @@ export class DriveTransferController {
   @Post()
   @HttpCode(HttpStatus.NO_CONTENT)
   async transfer(
-    @Param() { externalId }: UserParamsDto,
-    @Body() { toExternalId }: TransferDriveDto,
+    @Param() { userId }: UserParamsDto,
+    @Body() { toUserId }: TransferDriveDto,
   ): Promise<void> {
-    await this.transferDriveService.transfer(externalId, toExternalId);
+    await this.transferDriveService.transfer(userId, toUserId);
   }
 }

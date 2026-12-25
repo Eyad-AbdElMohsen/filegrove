@@ -16,7 +16,7 @@
     "migration:deploy": "npm run typeorm -- migration:run && node --env-file-if-exists=.env dist/config/queue/migrate-queue.script.js",
     "migration:revert": "npm run build && npm run typeorm -- migration:revert",
     "typeorm": "node --env-file-if-exists=.env node_modules/typeorm/cli.js -d dist/config/database/data-source.config.js",
-    "api:describe": "npm run build && node --env-file=.env.example dist/config/application/write-open-api.script.js ../ui/openapi/filegrove.json",
+    "api:describe": "npm run build && node --env-file=.env.example dist/config/application/write-open-api.script.js ../openapi/filegrove.json",
     "format": "prettier --write . ../*.md ../docs ../.github",
     "format:check": "prettier --check . ../*.md ../docs ../.github",
     "lint": "eslint .",

@@ -14,10 +14,12 @@ import { PageQueryDto } from '../../../../common/dtos/page-query.dto.js';
 import { CurrentUser } from '../../../auth/decorators/current-user.decorator.js';
 import type { User } from '../../../users/entities/user.entity.js';
 import { GroupNodesDto } from '../dtos/group-nodes.dto.js';
+import { LookupNodesDto } from '../dtos/lookup-nodes.dto.js';
 import { MoveNodesDto } from '../dtos/move-nodes.dto.js';
 import { NodeDetailsResponseDto } from '../dtos/node-details-response.dto.js';
 import { NodeListResponseDto } from '../dtos/node-list-response.dto.js';
 import { NodePageResponseDto } from '../dtos/node-page-response.dto.js';
+import { NodeViewListResponseDto } from '../dtos/node-view-list-response.dto.js';
 import { NodeParamsDto } from '../../data/dtos/node-params.dto.js';
 import { NodeResponseDto } from '../dtos/node-response.dto.js';
 import { RenameNodeDto } from '../dtos/rename-node.dto.js';
@@ -75,6 +77,18 @@ export class NodesController {
     );
 
     return NodePageResponseDto.fromPage(page);
+  }
+
+  /** Returns up to 100 items by id. Leaves out what you may not see. */
+  @Post('lookup')
+  @HttpCode(HttpStatus.OK)
+  async lookUp(
+    @CurrentUser() user: User,
+    @Body() { nodeIds }: LookupNodesDto,
+  ): Promise<NodeViewListResponseDto> {
+    const views = await this.browseNodesService.findNodes(user.id, nodeIds);
+
+    return NodeViewListResponseDto.fromViews(views);
   }
 
   /** Renames a file or folder. A taken name becomes `name (1)`. */

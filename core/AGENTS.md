@@ -80,7 +80,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 ## Validation
 
 - Check the shape of input in DTOs with `class-validator`: format, length, range, array size, uniqueness, allowed values. The global pipe rejects unknown fields.
-- Every array in a DTO has a maximum size. Every Filegrove id is validated with `@IsId()` or `@IsIdList()`. Only `externalId`, which the host app chooses, is free text.
+- Every array in a DTO has a maximum size. Every Filegrove id is validated with `@IsId()` or `@IsIdList()`. Only the id of a user, which the host app chooses, is free text and uses `@IsUserId()`.
 - Services check only what needs data: permissions, quota, conflicts, current state. Do not repeat a DTO check in a service.
 - Database constraints protect every invariant that must hold under concurrency.
 
@@ -126,7 +126,8 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Reads for signed-in users return a `NodeView`: the node with what this user may do. `NodeViewsService` builds it for a whole page at once and hides parent ids. A rule it shows and the check that enforces it share one function, such as `canTakeFromParent`. Signed-in people who only have the link see the owner's name, and public visitors do not.
 - `NodeAccessQuery` decides roles. Lists that collect items from many places use `VISIBLE_NODE_CONDITION`, which follows the same rules. Change both together.
 - An ownership invitation is a row only while it waits for an answer. Trash and a new owner delete it. A suspension or a lost role only pauses it, like links, so it is checked on every read. A new offer of the item replaces a paused one.
-- A new `fileId` means new content, so it also detects conflicts. Content is never changed in place.
+- Clients know one id for a user, the one of the host app. DTOs and audit metadata show the `externalId` of the table as `id` or `userId`. The `id` of the table never leaves core.
+- A new `fileId` means new content, so it also detects conflicts. The API calls it `contentId`, so nobody keeps it as the id of the file. Content is never changed in place.
 - Storage keys are `files/<fileId>` and `zips/<fileId>` and never change. The tree lives only in the database: S3 has no real folders, so keys that follow it would mean copying every file on a move, and signed URLs would show folder names.
 - Bytes are never deleted inside a request. The transaction that makes them useless adds a row to `storageDeletions`, and a job deletes them.
 - Used space is the sum of `nodes.sizeBytes` by owner plus open uploads. There is no counter to keep in sync. Take space only through `QuotaService`.

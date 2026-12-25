@@ -56,11 +56,11 @@ describe('Drive transfer', () => {
 
     await ali.transferTo(mona).expect(204);
 
-    const monaId = (await mona.createFolder('Any')).ownerId;
+    await mona.createFolder('Any');
     expect(await mona.listNames(null)).toEqual(['Any', 'Folder', 'Folder (1)']);
     expect(await mona.listTrash()).toEqual(['Trashed']);
     expect(await getNode(mona, file.id)).toMatchObject({
-      ownerId: monaId,
+      ownerId: mona.userId,
       parentId: folder.id,
     });
     expect(await getUsedBytes(mona)).toBe(10);
@@ -76,9 +76,9 @@ describe('Drive transfer', () => {
 
   it('leaves items in the folders of others, and others in the drive', async () => {
     const omarsFolder = await omar.createFolder('Omar');
-    await omar.setGrant(omarsFolder.id, ali.externalId, 'editor').expect(200);
+    await omar.setGrant(omarsFolder.id, ali.userId, 'editor').expect(200);
     const inside = await ali.createFolder('Inside', omarsFolder.id);
-    await ali.setGrant(folder.id, omar.externalId, 'editor').expect(200);
+    await ali.setGrant(folder.id, omar.userId, 'editor').expect(200);
     const omarsFile = await omar.uploadFile('omar.pdf', 3, folder.id);
 
     await ali.transferTo(mona).expect(204);
@@ -86,14 +86,14 @@ describe('Drive transfer', () => {
     expect(await omar.listNames(omarsFolder.id)).toEqual(['Inside']);
     await mona.trash(inside.id).expect(200);
     expect(await getNode(mona, omarsFile.id)).toMatchObject({
-      ownerId: omarsFile.ownerId,
+      ownerId: omar.userId,
       parentId: folder.id,
     });
     expect(await getUsedBytes(omar)).toBe(3);
   });
 
   it('takes items of others at the drive root along', async () => {
-    await ali.setGrant(folder.id, omar.externalId, 'editor').expect(200);
+    await ali.setGrant(folder.id, omar.userId, 'editor').expect(200);
     const omarsFile = await omar.uploadFile('omar.pdf', 3, folder.id);
     await ali.move([omarsFile.id], null).expect(200);
 
@@ -134,8 +134,8 @@ describe('Drive transfer', () => {
     await mona.suspend();
     await ali.transferTo(mona).expect(409);
     await ali
-      .post(`/users/${ali.externalId}/transfer`, {
-        toExternalId: omar.externalId,
+      .post(`/users/${ali.userId}/transfer`, {
+        toUserId: omar.userId,
       })
       .expect(401);
   });

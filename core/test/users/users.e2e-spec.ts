@@ -21,22 +21,21 @@ describe('Users API', () => {
     await app.close();
   });
 
-  function saveUser(externalId: string, body: object): Test {
+  function saveUser(userId: string, body: object): Test {
     return request(app.getHttpServer())
-      .put(`/v1/users/${encodeURIComponent(externalId)}`)
+      .put(`/v1/users/${encodeURIComponent(userId)}`)
       .set('X-API-Key', TEST_API_KEY)
       .send(body);
   }
 
   it('creates a user with the default storage limit', async () => {
-    const externalId = randomUUID();
+    const userId = randomUUID();
 
-    const response = await saveUser(externalId, { name: 'Mona' });
+    const response = await saveUser(userId, { name: 'Mona' });
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
-      id: expect.any(String) as string,
-      externalId,
+      id: userId,
       name: 'Mona',
       status: 'active',
       storageLimitBytes: DEFAULT_STORAGE_LIMIT_BYTES,
@@ -44,13 +43,13 @@ describe('Users API', () => {
   });
 
   it('updates the name and keeps the id and limit', async () => {
-    const externalId = randomUUID();
-    const created = await saveUser(externalId, {
+    const userId = randomUUID();
+    const created = await saveUser(userId, {
       name: 'Mona',
       storageLimitBytes: 500,
     });
 
-    const updated = await saveUser(externalId, { name: 'Mona Ali' });
+    const updated = await saveUser(userId, { name: 'Mona Ali' });
 
     expect(updated.body).toEqual({
       ...(created.body as object),
@@ -70,36 +69,134 @@ describe('Users API', () => {
   });
 
   it('accepts ids with slashes and spaces', async () => {
-    const externalId = `team/${randomUUID()} a@b`;
+    const userId = `team/${randomUUID()} a@b`;
 
-    const response = await saveUser(externalId, { name: 'Mona' });
+    const response = await saveUser(userId, { name: 'Mona' });
 
-    expect(response.body).toMatchObject({ externalId });
+    expect(response.body).toMatchObject({ id: userId });
   });
 
   it('creates one user when the first requests arrive together', async () => {
-    const externalId = randomUUID();
+    const userId = randomUUID();
 
     const responses = await Promise.all(
-      Array.from({ length: 10 }, () => saveUser(externalId, { name: 'Mona' })),
+      Array.from({ length: 10 }, () => saveUser(userId, { name: 'Mona' })),
     );
 
     expect(responses.map(({ status }) => status)).toEqual(
       Array.from({ length: 10 }, () => 200),
     );
-    expect(
-      new Set(responses.map(({ body }) => (body as { id: string }).id)).size,
-    ).toBe(1);
+  });
+
+  describe('several users in one request', () => {
+    function saveUsers(users: unknown): Test {
+      return request(app.getHttpServer())
+        .put('/v1/users')
+        .set('X-API-Key', TEST_API_KEY)
+        .send({ users });
+    }
+
+    it('creates and updates them, in the order of the input', async () => {
+      const [first, second] = [randomUUID(), randomUUID()].sort().reverse();
+      await saveUser(second ?? '', { name: 'Old', storageLimitBytes: 500 });
+
+      const response = await saveUsers([
+        { id: first, name: 'Mona', storageLimitBytes: 0 },
+        { id: second, name: 'New' },
+      ]);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({
+        items: [
+          { id: first, name: 'Mona', status: 'active', storageLimitBytes: 0 },
+          { id: second, name: 'New', status: 'active', storageLimitBytes: 500 },
+        ],
+      });
+    });
+
+    it('survives requests with the same users in another order', async () => {
+      const users = Array.from({ length: 50 }, () => ({
+        id: randomUUID(),
+        name: 'Mona',
+      }));
+
+      const responses = await Promise.all(
+        Array.from({ length: 10 }, (_item, index) =>
+          saveUsers(index % 2 === 0 ? users : [...users].reverse()),
+        ),
+      );
+
+      expect(new Set(responses.map(({ status }) => status))).toEqual(
+        new Set([200]),
+      );
+    });
+
+    it.each([
+      ['no users', []],
+      ['a user twice', Array(2).fill({ id: 'a', name: 'Mona' })],
+      ['a missing id', [{ name: 'Mona' }]],
+      ['a missing name', [{ id: 'a' }]],
+      ['a null user', [null]],
+      ['text instead of a user', ['a']],
+      ['something that is not a list', { id: 'a', name: 'Mona' }],
+      [
+        'more than 100',
+        Array.from({ length: 101 }, (_item, index) => ({
+          id: index.toString(),
+          name: 'Mona',
+        })),
+      ],
+    ])('refuses %s', async (_case, users) => {
+      await saveUsers(users).expect(400);
+    });
+  });
+
+  describe('changing some fields', () => {
+    function updateUser(userId: string, body: object): Test {
+      return request(app.getHttpServer())
+        .patch(`/v1/users/${userId}`)
+        .set('X-API-Key', TEST_API_KEY)
+        .send(body);
+    }
+
+    it('keeps what is left out', async () => {
+      const userId = randomUUID();
+      await saveUser(userId, { name: 'Mona', storageLimitBytes: 500 });
+
+      await updateUser(userId, { storageLimitBytes: 0 }).expect(200);
+      const response = await updateUser(userId, { name: 'Mona Ali' });
+
+      expect(response.body).toEqual({
+        id: userId,
+        name: 'Mona Ali',
+        status: 'active',
+        storageLimitBytes: 0,
+      });
+    });
+
+    it('does not create a user', async () => {
+      await updateUser(randomUUID(), { name: 'Mona' }).expect(404);
+    });
+
+    it.each([{ name: null }, { storageLimitBytes: null }, { status: 'x' }])(
+      'refuses %j',
+      async (body) => {
+        const userId = randomUUID();
+        await saveUser(userId, { name: 'Mona' });
+
+        await updateUser(userId, body).expect(400);
+      },
+    );
   });
 
   it('does not reactivate a suspended user on update', async () => {
-    const externalId = randomUUID();
-    await saveUser(externalId, { name: 'Mona' });
+    const userId = randomUUID();
+    await saveUser(userId, { name: 'Mona' });
     await request(app.getHttpServer())
-      .post(`/v1/users/${externalId}/suspend`)
+      .post(`/v1/users/${userId}/suspend`)
       .set('X-API-Key', TEST_API_KEY);
 
-    const response = await saveUser(externalId, { name: 'Mona' });
+    const response = await saveUser(userId, { name: 'Mona' });
 
     expect(response.body).toMatchObject({ status: 'suspended' });
   });
@@ -139,8 +236,8 @@ describe('Users API', () => {
   });
 
   it('returns the status each concurrent request wrote', async () => {
-    const externalId = randomUUID();
-    await saveUser(externalId, { name: 'Mona' });
+    const userId = randomUUID();
+    await saveUser(userId, { name: 'Mona' });
 
     const actions = Array.from({ length: 20 }, (_item, index) =>
       index % 2 === 0 ? 'suspend' : 'activate',
@@ -148,7 +245,7 @@ describe('Users API', () => {
     const responses = await Promise.all(
       actions.map((action) =>
         request(app.getHttpServer())
-          .post(`/v1/users/${externalId}/${action}`)
+          .post(`/v1/users/${userId}/${action}`)
           .set('X-API-Key', TEST_API_KEY),
       ),
     );
