@@ -208,8 +208,8 @@ describe('Trash', () => {
       'none',
     );
     mockCore.use(
-      http.delete(`${NODES_URL}/plan/grants/:externalId`, ({ params }) => {
-        leavers.push(params.externalId);
+      http.delete(`${NODES_URL}/plan/grants/:userId`, ({ params }) => {
+        leavers.push(params.userId);
 
         return HttpResponse.json({ role: null, sourceNodeId: null });
       }),
@@ -220,7 +220,7 @@ describe('Trash', () => {
       await screen.findByRole('button', { name: 'Remove' }),
     );
 
-    await expect.poll(() => leavers).toEqual([MONA.externalId]);
+    await expect.poll(() => leavers).toEqual([MONA.id]);
     await expect
       .poll(() => screen.queryByRole('dialog'))
       .not.toBeInTheDocument();

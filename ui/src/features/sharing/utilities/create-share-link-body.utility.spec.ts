@@ -5,7 +5,6 @@ import { createShareLinkBody } from './create-share-link-body.utility.js';
 const LINK: Schemas['ShareLinkResponseDto'] = {
   id: 'link',
   nodeId: 'plan',
-  creatorId: 'user-mona',
   token: 'token',
   hasPassword: true,
   expiresAt: new Date('2026-03-10T12:30:00').toISOString(),

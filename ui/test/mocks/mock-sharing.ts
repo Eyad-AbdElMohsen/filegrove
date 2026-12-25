@@ -9,7 +9,6 @@ export const PLAN_URL = `${API_URL}/v1/nodes/plan`;
 export const SHARE_LINK: Schemas['ShareLinkResponseDto'] = {
   id: 'link',
   nodeId: 'plan',
-  creatorId: 'user-mona',
   token: 'id.secret',
   hasPassword: true,
   expiresAt: null,
@@ -26,7 +25,7 @@ export function mockSharing(): SharingCore {
     linkAccess: { role: null, effectiveRole: null, sourceNodeId: null },
     links: [],
     members: [
-      { externalId: 'mona', name: 'Mona', role: 'owner', sourceNodeId: 'plan' },
+      { userId: 'mona', name: 'Mona', role: 'owner', sourceNodeId: 'plan' },
     ],
   };
   mockCore.use(
@@ -51,7 +50,7 @@ export function mockSharing(): SharingCore {
     http.put(`${PLAN_URL}/grants/:id`, async ({ params, request }) => {
       await record(core, request);
       core.members.push({
-        externalId: String(params.id),
+        userId: String(params.id),
         name: 'Ali',
         role: 'editor',
         sourceNodeId: 'plan',
@@ -61,9 +60,7 @@ export function mockSharing(): SharingCore {
     }),
     http.delete(`${PLAN_URL}/grants/:id`, async ({ params, request }) => {
       await record(core, request);
-      core.members = core.members.filter(
-        ({ externalId }) => externalId !== params.id,
-      );
+      core.members = core.members.filter(({ userId }) => userId !== params.id);
 
       return HttpResponse.json({ role: null, sourceNodeId: null });
     }),

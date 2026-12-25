@@ -13,7 +13,7 @@ export function NewMember({
   isPending,
   onAdd,
   onCancel,
-  person: { details, externalId, name },
+  person: { details, id, name },
 }: {
   isPending: boolean;
   onAdd: (change: MemberChange) => void;
@@ -47,7 +47,7 @@ export function NewMember({
       <Button
         isPending={isPending}
         onPress={() => {
-          onAdd({ externalId, role });
+          onAdd({ userId: id, role });
         }}
         variant="primary"
       >

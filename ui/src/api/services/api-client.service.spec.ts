@@ -13,14 +13,14 @@ describe('createApiClient', () => {
       http.get(ME_URL, ({ request }) => {
         authorization = request.headers.get('Authorization');
 
-        return HttpResponse.json({ externalId: 'mona', name: 'Mona' });
+        return HttpResponse.json({ id: 'mona', name: 'Mona' });
       }),
     );
     const api = createApiClient(API_URL, () => Promise.resolve('token'));
 
     const { data } = await api.GET('/v1/me');
 
-    expect(data).toEqual({ externalId: 'mona', name: 'Mona' });
+    expect(data).toEqual({ id: 'mona', name: 'Mona' });
     expect(authorization).toBe('Bearer token');
   });
 

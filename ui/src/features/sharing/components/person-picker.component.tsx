@@ -29,9 +29,7 @@ export function PersonPicker({
   const { messages } = useFilegrove();
   const [text, setText] = useState('');
   const { error, people } = useFoundUsers(text);
-  const newPeople = people?.filter(
-    ({ externalId }) => !excludedIds.includes(externalId),
-  );
+  const newPeople = people?.filter(({ id }) => !excludedIds.includes(id));
 
   function describeEmptyList(): string {
     if (error) {
@@ -52,10 +50,8 @@ export function PersonPicker({
       className={styles.picker}
       inputValue={text}
       items={newPeople ?? []}
-      onChange={(externalId) => {
-        const person = newPeople?.find(
-          (person) => person.externalId === externalId,
-        );
+      onChange={(id) => {
+        const person = newPeople?.find((person) => person.id === id);
 
         if (person) {
           onPick(person);
@@ -72,12 +68,8 @@ export function PersonPicker({
             <p className={styles.empty}>{describeEmptyList()}</p>
           )}
         >
-          {({ details, externalId, name }) => (
-            <ListBoxItem
-              className={styles.person}
-              id={externalId}
-              textValue={name}
-            >
+          {({ details, id, name }) => (
+            <ListBoxItem className={styles.person} id={id} textValue={name}>
               <Text slot="label">
                 <bdi>{name}</bdi>
               </Text>

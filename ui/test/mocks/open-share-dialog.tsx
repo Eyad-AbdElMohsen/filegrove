@@ -15,8 +15,8 @@ export async function openShareDialog(
       searchUsers={(query) =>
         Promise.resolve(
           [
-            { externalId: 'ali', name: 'Ali', details: 'ali@app.test' },
-            { externalId: 'sara', name: 'Sara' },
+            { id: 'ali', name: 'Ali', details: 'ali@app.test' },
+            { id: 'sara', name: 'Sara' },
           ].filter(({ name }) => name.toLowerCase().includes(query)),
         )
       }

@@ -24,11 +24,11 @@ export function planUploads(
   }));
 }
 
-/** Gives a file new content. `fileId` is the content that the user saw. */
+/** Gives a file new content. `contentId` is the content that the user saw. */
 export function planReplacement(
   api: ApiClient,
   file: File,
-  node: { fileId: string; id: string; name: string },
+  node: { contentId: string; id: string; name: string },
 ): NewUpload {
   return {
     action: 'replaceContent',
@@ -63,14 +63,14 @@ async function startUpload(
 async function startReplacement(
   api: ApiClient,
   { size, type }: File,
-  { fileId, id }: { fileId: string; id: string },
+  { contentId, id }: { contentId: string; id: string },
   requestId: string,
 ): Promise<Schemas['UploadResponseDto']> {
   return getData(
     await api.POST('/v1/nodes/{nodeId}/content', {
       params: { path: { nodeId: id } },
       body: {
-        fileId,
+        contentId,
         mimeType: type || UNKNOWN_MIME_TYPE,
         requestId,
         sizeBytes: size,

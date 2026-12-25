@@ -69,10 +69,10 @@ export class UploadQueueService {
     );
   }
 
-  /** The item keeps its name. `fileId` is the content that the user saw. */
+  /** The item keeps its name. `contentId` is the content that the user saw. */
   replaceContent(
     file: File,
-    node: { fileId: string; id: string; name: string },
+    node: { contentId: string; id: string; name: string },
   ): void {
     this.add([planReplacement(this.api, file, node)]);
   }

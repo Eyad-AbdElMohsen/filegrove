@@ -12,8 +12,8 @@ export function useLeaveNode(): UseMutationResult<unknown, Error, string> {
         throw new Error('The user is not loaded yet');
       }
 
-      return api.DELETE('/v1/nodes/{nodeId}/grants/{externalId}', {
-        params: { path: { nodeId, externalId: user.externalId } },
+      return api.DELETE('/v1/nodes/{nodeId}/grants/{userId}', {
+        params: { path: { nodeId, userId: user.id } },
       });
     },
     describe: (nodeId) => ({ action: 'leave', nodeIds: [nodeId] }),

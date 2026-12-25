@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/v1/users/{externalId}/tokens": {
+    "/v1/users/{userId}/tokens": {
         parameters: {
             query?: never;
             header?: never;
@@ -13,7 +13,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Issues a short-lived token that the host app hands to its frontend. */
+        /**
+         * Issues a token that lasts 15 minutes, for your frontend. Send the name to
+         *     create the user, or to rename them, in the same call.
+         */
         post: operations["UserTokensController_issue"];
         delete?: never;
         options?: never;
@@ -21,7 +24,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/users/{externalId}": {
+    "/v1/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Creates or updates up to 100 users, such as when you add Filegrove. */
+        put: operations["UsersController_saveAll"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/{userId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -36,10 +56,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Changes only what you send. The user must exist. */
+        patch: operations["UsersController_update"];
         trace?: never;
     };
-    "/v1/users/{externalId}/suspend": {
+    "/v1/users/{userId}/suspend": {
         parameters: {
             query?: never;
             header?: never;
@@ -56,7 +77,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/users/{externalId}/activate": {
+    "/v1/users/{userId}/activate": {
         parameters: {
             query?: never;
             header?: never;
@@ -157,7 +178,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/users/{externalId}/transfer": {
+    "/v1/users/{userId}/transfer": {
         parameters: {
             query?: never;
             header?: never;
@@ -277,6 +298,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/users/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The same for up to 100 users. Leaves out those that do not exist. */
+        post: operations["UserDetailsController_lookUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/folders": {
         parameters: {
             query?: never;
@@ -340,6 +378,23 @@ export interface paths {
         get: operations["NodesController_listChildren"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/nodes/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Returns up to 100 items by id. Leaves out what you may not see. */
+        post: operations["NodesController_lookUp"];
         delete?: never;
         options?: never;
         head?: never;
@@ -537,7 +592,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/nodes/{nodeId}/grants/{externalId}": {
+    "/v1/nodes/{nodeId}/grants/{userId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -822,7 +877,7 @@ export interface components {
              * @description Stays the same between releases, so clients can act on it.
              * @enum {string}
              */
-            code: "BAD_REQUEST" | "VALIDATION_FAILED" | "PAYLOAD_TOO_LARGE" | "TOO_MANY_REQUESTS" | "NOT_FOUND" | "SERVICE_UNAVAILABLE" | "INVALID_API_KEY" | "INVALID_USER_TOKEN" | "USER_NOT_FOUND" | "USER_SUSPENDED" | "INVALID_CURSOR" | "NODE_NOT_FOUND" | "NOT_A_FOLDER" | "PREVIEW_NOT_AVAILABLE" | "DOWNLOAD_NOT_ALLOWED" | "DOWNLOAD_NOT_FOUND" | "TOO_MANY_DOWNLOADS" | "TOO_MANY_ITEMS" | "NOT_A_FILE" | "TOO_DEEP" | "MOVE_INTO_ITSELF" | "DIFFERENT_DRIVES" | "DIFFERENT_FOLDERS" | "INSUFFICIENT_ROLE" | "OWNER_ROLE_FIXED" | "INHERITED_ROLE" | "GRANT_NOT_FOUND" | "CHANGED_MEANWHILE" | "IN_TRASH" | "NOT_IN_TRASH" | "PARENT_IN_TRASH" | "OWN_ITEM" | "UPLOAD_NOT_FOUND" | "PART_NOT_FOUND" | "UPLOAD_INCOMPLETE" | "REQUEST_ID_USED" | "FILE_TOO_LARGE" | "FILE_TYPE_NOT_ALLOWED" | "QUOTA_EXCEEDED" | "SHARE_LINK_NOT_FOUND" | "PASSWORD_REQUIRED" | "WRONG_PASSWORD" | "INVALID_VISITOR_TOKEN" | "ALREADY_OWNER" | "INVITATION_PENDING" | "INVITATION_NOT_FOUND" | "INTERNAL_ERROR";
+            code: "BAD_REQUEST" | "VALIDATION_FAILED" | "PAYLOAD_TOO_LARGE" | "TOO_MANY_REQUESTS" | "NOT_FOUND" | "SERVICE_UNAVAILABLE" | "INVALID_API_KEY" | "INVALID_USER_TOKEN" | "USER_NOT_FOUND" | "USER_SUSPENDED" | "INVALID_CURSOR" | "NODE_NOT_FOUND" | "NOT_A_FOLDER" | "PREVIEW_NOT_AVAILABLE" | "DOWNLOAD_NOT_ALLOWED" | "DOWNLOAD_NOT_FOUND" | "TOO_MANY_DOWNLOADS" | "TOO_MANY_ITEMS" | "NOT_A_FILE" | "TOO_DEEP" | "MOVE_INTO_ITSELF" | "DIFFERENT_DRIVES" | "DIFFERENT_FOLDERS" | "INSUFFICIENT_ROLE" | "OWNER_ROLE_FIXED" | "INHERITED_ROLE" | "CHANGED_MEANWHILE" | "IN_TRASH" | "NOT_IN_TRASH" | "PARENT_IN_TRASH" | "OWN_ITEM" | "UPLOAD_NOT_FOUND" | "PART_NOT_FOUND" | "UPLOAD_INCOMPLETE" | "REQUEST_ID_USED" | "FILE_TOO_LARGE" | "FILE_TYPE_NOT_ALLOWED" | "QUOTA_EXCEEDED" | "SHARE_LINK_NOT_FOUND" | "PASSWORD_REQUIRED" | "WRONG_PASSWORD" | "INVALID_VISITOR_TOKEN" | "ALREADY_OWNER" | "INVITATION_PENDING" | "INVITATION_NOT_FOUND" | "INTERNAL_ERROR";
             /** @description For developers. */
             message: string;
             /** @description Fields that are not valid, or ids, depending on the code. */
@@ -831,33 +886,54 @@ export interface components {
         ErrorResponseDto: {
             error: components["schemas"]["ErrorDto"];
         };
+        IssueUserTokenDto: {
+            name?: string;
+        };
         UserTokenResponseDto: {
             token: string;
             expiresInSeconds: number;
+        };
+        ListedUserDto: {
+            /** @description When left out, a new user gets the default limit and an existing user keeps their limit. */
+            storageLimitBytes?: number;
+            /** @description The user's id in your app. */
+            id: string;
+            name: string;
+        };
+        SaveUsersDto: {
+            users: components["schemas"]["ListedUserDto"][];
+        };
+        UserResponseDto: {
+            /** @description The user's id in your app. */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            status: "active" | "suspended";
+            storageLimitBytes: number;
+        };
+        UserListResponseDto: {
+            items: components["schemas"]["UserResponseDto"][];
         };
         SaveUserDto: {
             /** @description When left out, a new user gets the default limit and an existing user keeps their limit. */
             storageLimitBytes?: number;
             name: string;
         };
-        UserResponseDto: {
-            id: string;
-            externalId: string;
-            name: string;
-            /** @enum {string} */
-            status: "active" | "suspended";
-            storageLimitBytes: number;
+        UpdateUserDto: {
+            /** @description When left out, a new user gets the default limit and an existing user keeps their limit. */
+            storageLimitBytes?: number;
+            name?: string;
         };
         AuditEventResponseDto: {
             /** @enum {string} */
             action: "folderCreated" | "fileUploaded" | "contentReplaced" | "nodeRenamed" | "nodesMoved" | "grantSet" | "grantRemoved" | "linkAccessSet" | "shareLinkCreated" | "shareLinkUpdated" | "shareLinkDeleted" | "ownershipOffered" | "ownershipAccepted" | "ownershipDeclined" | "ownershipCancelled" | "driveTransferred" | "nodesTrashed" | "nodesRestored" | "nodesRemoved" | "nodesReturned" | "nodesDeleted";
-            /** @description Extra facts, such as the previous name. */
+            /** @description Extra facts, such as the previous name. User ids are those of your app. */
             metadata: {
                 [key: string]: unknown;
             };
             id: string;
             /** @description The user's id in your app. Null when a job or your backend did it. */
-            actorExternalId: string | null;
+            actorId: string | null;
             nodeIds: string[];
             /** Format: date-time */
             createdAt: string;
@@ -891,7 +967,7 @@ export interface components {
         };
         TransferDriveDto: {
             /** @description The user who takes over everything. */
-            toExternalId: string;
+            toUserId: string;
         };
         PublicNodeResponseDto: {
             id: string;
@@ -906,7 +982,8 @@ export interface components {
             updatedAt: string;
         };
         InvitedUserResponseDto: {
-            externalId: string;
+            /** @description The user's id in your app. */
+            id: string;
             name: string;
         };
         InvitationResponseDto: {
@@ -924,19 +1001,22 @@ export interface components {
             nextCursor: string | null;
         };
         SendInvitationDto: {
-            externalId: string;
             nodeId: string;
+            /** @description The user who should become the owner. */
+            toUserId: string;
         };
         NodeResponseDto: {
             id: string;
             /** @description Null at the drive root, and when you may not see the folder. */
             parentId: string | null;
-            ownerId: string;
             /** @enum {string} */
             type: "folder" | "file";
             name: string;
-            /** @description Names the content, so a new one means new content. Null for folders. */
-            fileId: string | null;
+            /**
+             * @description Changes when the content is replaced. Null for folders. Keep `id` to find
+             *     the file again.
+             */
+            contentId: string | null;
             /** @description Null for folders. */
             sizeBytes: number | null;
             /** @description What the uploader said, or null for folders. */
@@ -963,12 +1043,14 @@ export interface components {
             id: string;
             /** @description Null at the drive root, and when you may not see the folder. */
             parentId: string | null;
-            ownerId: string;
             /** @enum {string} */
             type: "folder" | "file";
             name: string;
-            /** @description Names the content, so a new one means new content. Null for folders. */
-            fileId: string | null;
+            /**
+             * @description Changes when the content is replaced. Null for folders. Keep `id` to find
+             *     the file again.
+             */
+            contentId: string | null;
             /** @description Null for folders. */
             sizeBytes: number | null;
             /** @description What the uploader said, or null for folders. */
@@ -982,6 +1064,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /** @description The owner's id in your app. */
+            ownerId: string;
             ownerName: string;
             /**
              * @description What you may do, link access included.
@@ -1012,13 +1096,20 @@ export interface components {
             nextCursor: string | null;
         };
         UserDetailsResponseDto: {
+            /** @description The user's id in your app. */
             id: string;
-            externalId: string;
             name: string;
             /** @enum {string} */
             status: "active" | "suspended";
             storageLimitBytes: number;
             storage: components["schemas"]["StorageUsageResponseDto"];
+        };
+        LookupUsersDto: {
+            /** @description The ids of the users in your app. */
+            userIds: string[];
+        };
+        UserDetailsListResponseDto: {
+            items: components["schemas"]["UserDetailsResponseDto"][];
         };
         CreateFolderDto: {
             name: string;
@@ -1038,12 +1129,14 @@ export interface components {
             id: string;
             /** @description Null at the drive root, and when you may not see the folder. */
             parentId: string | null;
-            ownerId: string;
             /** @enum {string} */
             type: "folder" | "file";
             name: string;
-            /** @description Names the content, so a new one means new content. Null for folders. */
-            fileId: string | null;
+            /**
+             * @description Changes when the content is replaced. Null for folders. Keep `id` to find
+             *     the file again.
+             */
+            contentId: string | null;
             /** @description Null for folders. */
             sizeBytes: number | null;
             /** @description What the uploader said, or null for folders. */
@@ -1057,6 +1150,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /** @description The owner's id in your app. */
+            ownerId: string;
             ownerName: string;
             /**
              * @description What you may do, link access included.
@@ -1078,6 +1173,12 @@ export interface components {
             /** @description The folders above that you may see, the highest first. */
             ancestors: components["schemas"]["AncestorResponseDto"][];
         };
+        LookupNodesDto: {
+            nodeIds: string[];
+        };
+        NodeViewListResponseDto: {
+            items: components["schemas"]["NodeViewResponseDto"][];
+        };
         RenameNodeDto: {
             name: string;
         };
@@ -1098,7 +1199,6 @@ export interface components {
         ShareLinkResponseDto: {
             id: string;
             nodeId: string;
-            creatorId: string;
             /** @description Put it in the address of your own share page. */
             token: string;
             hasPassword: boolean;
@@ -1153,8 +1253,8 @@ export interface components {
             nextCursor: string | null;
         };
         MemberResponseDto: {
-            /** @description The user's id in the host app. */
-            externalId: string;
+            /** @description The user's id in your app. */
+            userId: string;
             name: string;
             /** @enum {string} */
             role: "owner" | "editor" | "viewer";
@@ -1231,8 +1331,8 @@ export interface components {
              *     again: it returns the same upload and takes no space twice.
              */
             requestId?: string | null;
-            /** @description The `fileId` you last saw, so you cannot overwrite a newer change. */
-            fileId: string;
+            /** @description The `contentId` you last saw, so you cannot overwrite a newer change. */
+            contentId: string;
         };
         SignedPartResponseDto: {
             partNumber: number;
@@ -1359,11 +1459,16 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                externalId: string;
+                /** @description The user's id in your app. */
+                userId: string;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueUserTokenDto"];
+            };
+        };
         responses: {
             201: {
                 headers: {
@@ -1384,12 +1489,45 @@ export interface operations {
             };
         };
     };
+    UsersController_saveAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveUsersDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserListResponseDto"];
+                };
+            };
+            /** @description Any error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     UserDetailsController_getUser: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                externalId: string;
+                /** @description The user's id in your app. */
+                userId: string;
             };
             cookie?: never;
         };
@@ -1419,7 +1557,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                externalId: string;
+                /** @description The user's id in your app. */
+                userId: string;
             };
             cookie?: never;
         };
@@ -1448,12 +1587,48 @@ export interface operations {
             };
         };
     };
+    UsersController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The user's id in your app. */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponseDto"];
+                };
+            };
+            /** @description Any error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     UsersController_suspend: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                externalId: string;
+                /** @description The user's id in your app. */
+                userId: string;
             };
             cookie?: never;
         };
@@ -1483,7 +1658,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                externalId: string;
+                /** @description The user's id in your app. */
+                userId: string;
             };
             cookie?: never;
         };
@@ -1673,7 +1849,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                externalId: string;
+                /** @description The user's id in your app. */
+                userId: string;
             };
             cookie?: never;
         };
@@ -1913,6 +2090,38 @@ export interface operations {
             };
         };
     };
+    UserDetailsController_lookUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LookupUsersDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetailsListResponseDto"];
+                };
+            };
+            /** @description Any error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     FoldersController_create: {
         parameters: {
             query?: never;
@@ -2063,6 +2272,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodePageResponseDto"];
+                };
+            };
+            /** @description Any error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    NodesController_lookUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LookupNodesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeViewListResponseDto"];
                 };
             };
             /** @description Any error */
@@ -2528,7 +2769,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                externalId: string;
+                /** @description The user's id in your app. */
+                userId: string;
                 nodeId: string;
             };
             cookie?: never;
@@ -2563,7 +2805,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                externalId: string;
+                /** @description The user's id in your app. */
+                userId: string;
                 nodeId: string;
             };
             cookie?: never;

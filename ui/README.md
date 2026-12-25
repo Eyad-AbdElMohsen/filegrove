@@ -114,7 +114,7 @@ const [parameters, setParameters] = useSearchParams();
 
 They work with `URLSearchParams`, so every router can use them. `setLocation` returns a copy and keeps the parameters of your app. A location has a `section`, and sometimes a `folderId` and a `search`.
 
-`searchUsers` gets what the user types and a signal that ends the search, and returns people as `{ externalId, name, details }`. `details` is optional and tells people with the same name apart. Return only people whom the user may find, and whom your backend has saved in core with `PUT /v1/users/:id`. Without `searchUsers`, users can change who has access, but cannot add anyone or offer an item to a new owner.
+`searchUsers` gets what the user types and a signal that ends the search, and returns people as `{ id, name, details }`. `details` is optional and tells people with the same name apart. Return only people whom the user may find, and whom your backend has saved in core with `PUT /v1/users/:id`. Without `searchUsers`, users can change who has access, but cannot add anyone or offer an item to a new owner.
 
 `onChange` gets `{ action, nodeIds }` after core has saved a change, such as `{ action: 'upload', nodeIds: ['0198…'] }`. Use it to load your own data about files again, or to keep the id of a new file. It only tells what this user does here, so it does not replace checks in your backend. Stars are not told.
 
@@ -184,13 +184,13 @@ The drive fills its parent, so give that a height. Set any of these on an elemen
 1. In `../core`, run `docker compose up -d --build --wait api`.
 2. Here, run `npm install` and `npm run dev`, and open http://localhost:5173. Add `?user=sara&locale=ar` to start as someone else or in Arabic. `/shared.html` is the page for links.
 
-| Command                | Does                                                        |
-| ---------------------- | ----------------------------------------------------------- |
-| `npm run check`        | Format, lint, types and build                               |
-| `npm test`             | Tests with a mocked core                                    |
-| `npm run test:e2e`     | Browser tests with the playground and the running core      |
-| `npm run test:package` | The packed package inside another app                       |
-| `npm run api:types`    | Generates the API types again from `openapi/filegrove.json` |
+| Command                | Does                                                           |
+| ---------------------- | -------------------------------------------------------------- |
+| `npm run check`        | Format, lint, types and build                                  |
+| `npm test`             | Tests with a mocked core                                       |
+| `npm run test:e2e`     | Browser tests with the playground and the running core         |
+| `npm run test:package` | The packed package inside another app                          |
+| `npm run api:types`    | Generates the API types again from `../openapi/filegrove.json` |
 
 If core runs elsewhere, set `VITE_FILEGROVE_API_URL` and `FILEGROVE_API_KEY`.
 

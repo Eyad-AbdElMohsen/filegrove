@@ -46,9 +46,9 @@ export function tokenPlugin(): Plugin {
 }
 
 const PEOPLE = [
-  { externalId: 'mona', name: 'mona', details: 'mona@example.com' },
-  { externalId: 'ali', name: 'ali', details: 'ali@example.com' },
-  { externalId: 'aliaa', name: 'aliaa', details: 'aliaa@example.com' },
+  { id: 'mona', name: 'mona', details: 'mona@example.com' },
+  { id: 'ali', name: 'ali', details: 'ali@example.com' },
+  { id: 'aliaa', name: 'aliaa', details: 'aliaa@example.com' },
 ];
 
 /** Core has to know a person before anyone can share with them. */
@@ -57,8 +57,8 @@ async function findPeople(query: string): Promise<typeof PEOPLE> {
     name.includes(query.toLowerCase()),
   );
   await Promise.all(
-    people.map(({ externalId, name }) =>
-      callCore(`${API_URL}/v1/users/${externalId}`, 'PUT', { name }),
+    people.map(({ id, name }) =>
+      callCore(`${API_URL}/v1/users/${id}`, 'PUT', { name }),
     ),
   );
 

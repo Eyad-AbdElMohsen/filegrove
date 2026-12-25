@@ -44,7 +44,7 @@ describe('LocationView', () => {
   it('shows what a user needs to know about each item', async () => {
     mockMyFiles([
       createFolder({ name: 'Work' }),
-      createFile({ name: 'plan.pdf', ownerId: 'user-ali', ownerName: 'Ali' }),
+      createFile({ name: 'plan.pdf', ownerId: 'ali', ownerName: 'Ali' }),
     ]);
     renderDrive();
 

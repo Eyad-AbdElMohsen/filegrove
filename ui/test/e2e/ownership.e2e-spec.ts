@@ -18,7 +18,7 @@ for (const locale of ['en', 'ar'] as const) {
     await recipient.api.GET('/v1/me');
     const nodeId = await uploadFile(owner.api, FILE);
     await owner.api.POST('/v1/ownership-invitations', {
-      body: { externalId: recipient.userName, nodeId },
+      body: { nodeId, toUserId: recipient.userName },
     });
     await page.goto(`/?user=${recipient.userName}&locale=${locale}`);
 

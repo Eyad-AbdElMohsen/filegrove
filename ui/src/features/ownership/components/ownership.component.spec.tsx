@@ -14,8 +14,8 @@ import type { FilegroveProps } from '../../../types/filegrove-props.type.js';
 
 const OFFERS_URL = `${API_URL}/v1/ownership-invitations`;
 
-const MONA = { externalId: 'mona', name: 'Mona' };
-const ALI = { externalId: 'ali', name: 'Ali', details: 'ali@app.test' };
+const MONA = { id: 'mona', name: 'Mona' };
+const ALI = { id: 'ali', name: 'Ali', details: 'ali@app.test' };
 
 function createOffer(
   direction: 'received' | 'sent',
@@ -121,7 +121,7 @@ describe('Ownership', () => {
       await screen.findByRole('region', { name: 'Your offers' }),
     ).toHaveTextContent('plan.pdf');
     expect(dialog).not.toBeInTheDocument();
-    expect(changes).toEqual([{ externalId: 'ali', nodeId: 'plan' }]);
+    expect(changes).toEqual([{ nodeId: 'plan', toUserId: 'ali' }]);
   });
 
   it('keeps the person while the offer is on its way', async () => {

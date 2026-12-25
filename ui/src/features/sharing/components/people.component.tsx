@@ -42,8 +42,8 @@ export function People({ nodeId }: { nodeId: string }): ReactElement {
               ({ role, sourceNodeId }) =>
                 role === 'owner' || sourceNodeId === nodeId,
             )
-            .map(({ externalId }) => externalId)
-            .concat(user?.externalId ?? [])}
+            .map(({ userId }) => userId)
+            .concat(user?.id ?? [])}
           label={messages.addPerson}
           onPick={setPerson}
         />
@@ -64,7 +64,7 @@ export function People({ nodeId }: { nodeId: string }): ReactElement {
       <ul className={styles.members}>
         {members.data?.map((member) => (
           <MemberRow
-            key={member.externalId}
+            key={member.userId}
             member={member}
             nodeId={nodeId}
             onChange={change}

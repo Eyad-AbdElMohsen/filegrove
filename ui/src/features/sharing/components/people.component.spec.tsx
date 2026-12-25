@@ -53,7 +53,7 @@ describe('People', () => {
 
   it('takes access away', async () => {
     core.members.push({
-      externalId: 'ali',
+      userId: 'ali',
       name: 'Ali',
       role: 'viewer',
       sourceNodeId: 'plan',
@@ -70,8 +70,8 @@ describe('People', () => {
 
   it('does not change roles that come from elsewhere', async () => {
     core.members.push(
-      { externalId: 'ali', name: 'Ali', role: 'viewer', sourceNodeId: 'work' },
-      { externalId: 'sara', name: 'Sara', role: 'editor', sourceNodeId: null },
+      { userId: 'ali', name: 'Ali', role: 'viewer', sourceNodeId: 'work' },
+      { userId: 'sara', name: 'Sara', role: 'editor', sourceNodeId: null },
     );
     const dialog = await openShareDialog('People');
 

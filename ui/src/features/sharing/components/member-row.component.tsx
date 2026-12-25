@@ -9,7 +9,7 @@ import styles from './member-row.module.css';
 import { RoleSource } from './role-source.component.js';
 
 export function MemberRow({
-  member: { externalId, name, role, sourceNodeId },
+  member: { userId, name, role, sourceNodeId },
   nodeId,
   onChange,
 }: {
@@ -20,7 +20,7 @@ export function MemberRow({
   const { messages } = useFilegrove();
   const { data: user } = useCurrentUser();
   const { data: node } = useNodeDetails(nodeId);
-  const isMe = externalId === user?.externalId;
+  const isMe = userId === user?.id;
   // A role from above is changed there. The own access has its own action.
   const canChange = role !== 'owner' && sourceNodeId === nodeId && !isMe;
 
@@ -37,7 +37,7 @@ export function MemberRow({
           label={messages.roleOf(name)}
           onChange={(newRole) => {
             onChange({
-              externalId,
+              userId,
               role: newRole === 'none' ? null : newRole,
             });
           }}

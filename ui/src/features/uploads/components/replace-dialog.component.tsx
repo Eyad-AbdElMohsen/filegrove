@@ -20,8 +20,8 @@ export function ReplaceDialog({
   const inputRef = useRef<HTMLInputElement>(null);
 
   function replaceContent([file]: File[]): void {
-    if (file && node.fileId) {
-      queue.replaceContent(file, { ...node, fileId: node.fileId });
+    if (file && node.contentId) {
+      queue.replaceContent(file, { ...node, contentId: node.contentId });
       onClose();
     }
   }

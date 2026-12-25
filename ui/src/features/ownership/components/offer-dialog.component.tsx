@@ -27,7 +27,7 @@ export function OfferDialog({
   function send(): void {
     if (person) {
       sendOffer.mutate(
-        { externalId: person.externalId, nodeId: node.id },
+        { nodeId: node.id, toUserId: person.id },
         { onSuccess: onClose },
       );
     }
@@ -63,7 +63,7 @@ export function OfferDialog({
         </div>
       ) : (
         <PersonPicker
-          excludedIds={user ? [user.externalId] : []}
+          excludedIds={user ? [user.id] : []}
           label={messages.newOwner}
           onPick={setPerson}
         />

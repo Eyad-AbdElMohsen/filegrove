@@ -11,11 +11,11 @@ export function createFolder(
   return {
     id: `node-${String(createdCount)}`,
     parentId: null,
-    ownerId: 'user-mona',
+    ownerId: 'mona',
     ownerName: 'Mona',
     type: 'folder',
     name: `Folder ${String(createdCount)}`,
-    fileId: null,
+    contentId: null,
     sizeBytes: null,
     mimeType: null,
     trashedAt: null,
@@ -36,7 +36,7 @@ export function createFile(
 ): Schemas['NodeViewResponseDto'] {
   return createFolder({
     type: 'file',
-    fileId: 'file-1',
+    contentId: 'file-1',
     sizeBytes: 1536,
     mimeType: 'application/pdf',
     ...values,

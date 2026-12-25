@@ -6,15 +6,15 @@ export function useChangeMember(
   nodeId: string,
 ): UseMutationResult<unknown, Error, MemberChange> {
   return useNodeChange({
-    send: async (api, { externalId, role }: MemberChange) => {
-      const params = { path: { externalId, nodeId } };
+    send: async (api, { userId, role }: MemberChange) => {
+      const params = { path: { userId, nodeId } };
 
       return role
-        ? api.PUT('/v1/nodes/{nodeId}/grants/{externalId}', {
+        ? api.PUT('/v1/nodes/{nodeId}/grants/{userId}', {
             params,
             body: { role },
           })
-        : api.DELETE('/v1/nodes/{nodeId}/grants/{externalId}', { params });
+        : api.DELETE('/v1/nodes/{nodeId}/grants/{userId}', { params });
     },
     describe: () => ({ action: 'share', nodeIds: [nodeId] }),
   });

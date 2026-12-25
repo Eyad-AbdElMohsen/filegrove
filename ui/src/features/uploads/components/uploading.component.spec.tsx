@@ -165,7 +165,11 @@ describe('Uploading', () => {
       http.get(`${API_URL}/v1/nodes`, () =>
         HttpResponse.json({
           items: [
-            createFile({ id: 'plan', name: 'plan.pdf', fileId: 'old-content' }),
+            createFile({
+              id: 'plan',
+              name: 'plan.pdf',
+              contentId: 'old-content',
+            }),
           ],
           nextCursor: null,
         }),
@@ -199,7 +203,7 @@ describe('Uploading', () => {
     expect(dialog).not.toBeInTheDocument();
     expect(bodies).toEqual([
       {
-        fileId: 'old-content',
+        contentId: 'old-content',
         mimeType: 'text/plain',
         requestId: expect.any(String) as string,
         sizeBytes: 3,

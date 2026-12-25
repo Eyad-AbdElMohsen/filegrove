@@ -15,7 +15,6 @@ A frontend developer who opens the code for the first time should find nothing c
 ## Structure
 
 ```text
-openapi/filegrove.json   core's API description, written by core
 playground/              a small app that uses the component, for development and as an example
 shared-page/             the ready page for links, which core serves at `/shared`
 src/
