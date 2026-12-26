@@ -14,9 +14,13 @@ Set any of these on an element around it:
 }
 ```
 
-The whole list: `--fg-background`, `--fg-surface`, `--fg-text`, `--fg-text-muted`, `--fg-border`, `--fg-accent`, `--fg-on-accent`, `--fg-hover`, `--fg-selected`, `--fg-danger`, `--fg-radius`, `--fg-font`.
+Often `--fg-accent` is enough: the sidebar takes a deep shade of it by itself.
 
-It follows the light or dark mode of the computer. To choose one, set `theme`.
+The whole list: `--fg-background`, `--fg-surface`, `--fg-sidebar`, `--fg-text`, `--fg-text-muted`, `--fg-border`, `--fg-accent`, `--fg-on-accent`, `--fg-hover`, `--fg-selected`, `--fg-danger`, `--fg-radius`, `--fg-font`.
+
+`--fg-sidebar` is the background of the sidebar, of the top bar on narrow screens, and of the header of the page for links. The text on it turns light or dark by itself, so give it a real colour and not `transparent`. `--fg-radius` is `8px` by default.
+
+The drive follows the light or dark mode of the computer. To choose one, set `theme`.
 
 ## Change the language or the words
 
