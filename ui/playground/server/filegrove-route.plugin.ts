@@ -2,7 +2,7 @@ import { FilegroveClient } from '@filegrove/sdk/server';
 import type { Plugin } from 'vite';
 import { FILEGROVE_URL } from './filegrove-url.constant.js';
 
-const PEOPLE = ['mona', 'ali', 'aliaa'].map((name) => ({
+const PEOPLE = ['eyad', 'ali', 'aliaa'].map((name) => ({
   id: name,
   name,
   details: `${name}@example.com`,

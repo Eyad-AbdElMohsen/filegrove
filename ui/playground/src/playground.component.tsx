@@ -7,7 +7,7 @@ const parameters = new URLSearchParams(window.location.search);
 
 /** A small app with a header of its own. Change it to try things out. */
 export function Playground(): ReactElement {
-  const [userName, setUserName] = useState(parameters.get('user') ?? 'mona');
+  const [userName, setUserName] = useState(parameters.get('user') ?? 'eyad');
   const [locale, setLocale] = useState<Locale>(
     parameters.get('locale') === 'ar' ? 'ar' : 'en',
   );
@@ -32,7 +32,7 @@ export function Playground(): ReactElement {
               setUserName(target.value);
             }}
           >
-            {[...new Set([userName, 'mona', 'ali'])].map((name) => (
+            {[...new Set([userName, 'eyad', 'ali'])].map((name) => (
               <option key={name}>{name}</option>
             ))}
           </select>

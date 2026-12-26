@@ -53,7 +53,7 @@ import '@filegrove/react/styles.css';
 ```mermaid
 flowchart LR
   browser["Browser"] -- "1. Who am I?" --> backend["Your backend"]
-  backend -- "2. A token for Mona, please" --> filegrove["Filegrove"]
+  backend -- "2. A token for Eyad, please" --> filegrove["Filegrove"]
   browser -- "3. Show my folders" --> filegrove
   browser -- "4. File contents" --> storage[("Your storage")]
 ```
@@ -86,7 +86,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. You are Mona. Upload a file, share it with Ali, and then choose Ali at the top of the page to see what was shared.
+Open http://localhost:5173. You are Eyad. Upload a file, share it with Ali, and then choose Ali at the top of the page to see what was shared.
 
 ![Sharing the folder Invoices: Ali can edit, and Sara can view](docs/images/share.png)
 

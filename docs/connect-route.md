@@ -25,7 +25,7 @@ The default address is `/api/filegrove`. The route has two parts: `POST` gives t
 
 ## `POST /api/filegrove`
 
-No body. Ask Filegrove for a token with `POST /v1/users/:userId/tokens`, the header `X-API-Key` and the body `{ "name": "Mona" }`. This also creates the user. Then answer:
+No body. Ask Filegrove for a token with `POST /v1/users/:userId/tokens`, the header `X-API-Key` and the body `{ "name": "Eyad" }`. This also creates the user. Then answer:
 
 ```json
 {

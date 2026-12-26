@@ -12,7 +12,7 @@ This page explains how the calls belong together. For every route with its field
    curl -X POST http://localhost:3000/v1/users/42/tokens \
      -H 'X-API-Key: local-only-api-key-never-use-in-production' \
      -H 'Content-Type: application/json' \
-     -d '{"name": "Mona"}'
+     -d '{"name": "Eyad"}'
    ```
 
 2. Your frontend calls Filegrove with `Authorization: Bearer <token>`. Add its origin to `ALLOWED_ORIGINS` first.

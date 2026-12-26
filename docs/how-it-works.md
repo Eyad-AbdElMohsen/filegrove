@@ -4,16 +4,16 @@ You can use Filegrove without this page. It explains the four parts, and why the
 
 ## What happens when someone opens the drive
 
-Mona opens the files page of your app. This is what happens:
+Eyad opens the files page of your app. This is what happens:
 
 ```mermaid
 sequenceDiagram
-  participant B as Mona's browser
+  participant B as Eyad's browser
   participant A as Your backend
   participant F as Filegrove
   participant S as Your storage
   B->>A: Who am I?
-  A->>F: This is user 42, Mona (with the API key)
+  A->>F: This is user 42, Eyad (with the API key)
   F-->>A: A token for 15 minutes
   A-->>B: The token
   B->>F: Show my folders (with the token)
@@ -23,7 +23,7 @@ sequenceDiagram
   B->>S: The contents of the file
 ```
 
-- **Your backend** knows who Mona is. It says so to Filegrove, and gets a token for her.
+- **Your backend** knows who Eyad is. It says so to Filegrove, and gets a token for this user.
 - **Filegrove** knows the folders, the names and who may see what. It keeps them in a PostgreSQL database.
 - **Your storage** keeps the contents of the files. It is Amazon S3, or any server with the same API.
 

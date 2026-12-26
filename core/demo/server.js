@@ -25,7 +25,7 @@ const PAGE_FILES = new Map([
   ['/api.js', ['api.js', 'text/javascript']],
 ]);
 
-const DEMO_USERS = ['mona', 'ali'];
+const DEMO_USERS = ['eyad', 'ali'];
 
 /** Only your backend may do this, because it needs the API key. */
 async function createToken(userName) {

@@ -180,7 +180,7 @@ async function setStar(method, node) {
 }
 
 async function share(node) {
-  const otherUser = elements.user.value === 'mona' ? 'ali' : 'mona';
+  const otherUser = elements.user.value === 'eyad' ? 'ali' : 'eyad';
 
   await call('PUT', `/nodes/${node.id}/grants/${otherUser}`, {
     role: 'viewer',

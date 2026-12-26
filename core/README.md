@@ -6,7 +6,7 @@ The backend of [Filegrove](../README.md). It keeps the folders, the names and wh
 
 ## Look around
 
-You need Docker. This starts core with a small demo page, where Mona and Ali upload, share and download files:
+You need Docker. This starts core with a small demo page, where Eyad and Ali upload, share and download files:
 
 ```bash
 docker compose up --build
