@@ -70,6 +70,22 @@
   position: relative;
 }
 
+/*
+ * Firefox before 128 cannot take a colour apart. It cannot tell if the sidebar of
+ * an app is light or dark either, so there the sidebar always follows the accent.
+ */
+@supports not (color: oklch(from red l c h)) {
+  .root {
+    --_sidebar: light-dark(
+      color-mix(in oklab, var(--_accent) 55%, #000),
+      color-mix(in oklab, var(--_accent) 40%, #000)
+    );
+    --_on-sidebar: #fafafa;
+    --_foliage: color-mix(in oklab, var(--_accent) 60%, #fff);
+    --_folder: var(--_accent);
+  }
+}
+
 .root[data-theme='light'] {
   color-scheme: light;
 }
