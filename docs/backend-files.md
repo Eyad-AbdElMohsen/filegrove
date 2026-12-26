@@ -93,14 +93,26 @@ When you know the ids, ask once. The answer leaves out what the user may not see
 const files = await drive.nodes.getMany(fileIds);
 ```
 
-When you do not, `list` returns one page, and `iterate` goes through all of them:
+When you want what is inside a folder, there may be thousands of items, so they come in pages of 50. To go through all of them, use `iterate`. It gets the next page by itself when you need it:
+
+```ts
+for await (const node of drive.nodes.iterate({ parentId: folder.id })) {
+  console.log(node.name);
+}
+```
+
+To show one page at a time, such as with a "Show more" button, use `list`:
 
 ```ts
 const { items, nextCursor } = await drive.nodes.list({ parentId: folder.id });
 
-for await (const node of drive.nodes.iterate({ section: 'sharedWithMe' })) {
+if (nextCursor) {
+  // There is more. This gets the next page.
+  await drive.nodes.list({ parentId: folder.id, cursor: nextCursor });
 }
 ```
+
+Both also read a section of the drive instead of a folder, such as `{ section: 'sharedWithMe' }`.
 
 ---
 
