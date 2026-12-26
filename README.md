@@ -88,6 +88,8 @@ npm run dev
 
 Open http://localhost:5173. You are Mona. Upload a file, share it with Ali, and then choose Ali at the top of the page to see what was shared.
 
+![Sharing the folder Invoices: Ali can edit, and Sara can view](docs/images/share.png)
+
 ## Find your way
 
 | You want to                     | Go to                                                     |

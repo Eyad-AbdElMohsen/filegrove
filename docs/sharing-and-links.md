@@ -2,6 +2,8 @@
 
 There are two ways to let someone in. **Share with a person** who has an account in your app, or **make a link** for someone who has none, such as a client. Both are in the drive already, in the menu of every file and folder.
 
+![Sharing the folder Invoices: Ali can edit, and Sara can view](images/share.png)
+
 ## Let people find each other
 
 Without anything from you, people can share with links. To let them type a name and find a colleague, add `searchUsers` to [your route](get-started.md#3-add-one-route-to-your-backend).
