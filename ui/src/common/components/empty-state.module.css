@@ -1,0 +1,15 @@
+.empty {
+  align-items: center;
+  color: var(--_text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.picture {
+  color: var(--_accent);
+  inline-size: 12rem;
+  max-inline-size: 100%;
+}

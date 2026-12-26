@@ -1,0 +1,15 @@
+/*
+ * A deep field in the colour of the drive. What stands on it uses the same
+ * variables as everywhere, with values that can be read here.
+ */
+.band {
+  --_accent: var(--_on-sidebar);
+  --_border: color-mix(in srgb, var(--_on-sidebar) 40%, transparent);
+  --_hover: color-mix(in srgb, var(--_on-sidebar) 12%, transparent);
+  --_selected: color-mix(in srgb, var(--_on-sidebar) 20%, transparent);
+  --_surface: transparent;
+  --_text-muted: var(--_on-sidebar);
+
+  background: var(--_sidebar);
+  color: var(--_on-sidebar);
+}

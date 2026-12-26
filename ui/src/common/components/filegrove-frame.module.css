@@ -3,20 +3,45 @@
  * variables that start with an underscore are ours, so they can change.
  */
 .root {
-  --_background: var(--fg-background, light-dark(#fff, #16181c));
-  --_surface: var(--fg-surface, light-dark(#fff, #212429));
+  --_background: var(--fg-background, light-dark(#fff, #131815));
+  --_surface: var(--fg-surface, light-dark(#fff, #1d2420));
   --_text: var(--fg-text, light-dark(#1c1f23, #eceef1));
   --_text-muted: var(--fg-text-muted, light-dark(#5b636d, #a3abb6));
-  --_border: var(--fg-border, light-dark(#dfe3e8, #363b43));
+  --_border: var(--fg-border, light-dark(#dde5e0, #333d37));
   --_accent: var(--fg-accent, light-dark(#176b47, #63c79a));
   --_on-accent: var(--fg-on-accent, light-dark(#fff, #0d2318));
-  --_hover: var(--fg-hover, light-dark(#f2f4f6, #282c32));
+  --_hover: var(--fg-hover, light-dark(#f1f6f3, #252e29));
   --_selected: var(--fg-selected, light-dark(#e1f1e9, #1f3a2d));
   --_danger: var(--fg-danger, light-dark(#b3261e, #f2938c));
+
+  /* The deep side of the accent, so it follows the colour of an app. */
+  --_sidebar: var(
+    --fg-sidebar,
+    light-dark(
+      oklch(from var(--_accent) min(l, 0.33) min(c, 0.08) h),
+      oklch(from var(--_accent) min(l, 0.24) min(c, 0.05) h)
+    )
+  );
+
+  /* Light on a dark sidebar and dark on a light one, also when an app sets it. */
+  --_on-sidebar: oklch(
+    from var(--_sidebar) clamp(0.15, (0.57 - l) * 1000, 0.98) min(c, 0.01) h
+  );
+
+  /* One for each kind of file. */
+  --_image: light-dark(#7a3fb5, #c7a2ee);
+  --_video: light-dark(#b8336a, #f09abc);
+  --_audio: light-dark(#a8530b, #f0b07a);
+  --_document: light-dark(#1f62b8, #8dbdf2);
+  --_archive: light-dark(#75600f, #d9c26a);
   --_paper: #fff;
   --_backdrop: rgb(0 0 0 / 40%);
   --_shadow: 0 4px 16px rgb(0 0 0 / 16%);
-  --_radius: var(--fg-radius, 8px);
+  --_radius: var(--fg-radius, 10px);
+
+  /* The round corners of a leaf. The other two are small. */
+  --_leaf: calc(var(--_radius) * 1.4);
+  --_leaf-tip: calc(var(--_radius) * 0.3);
 
   background: var(--_background);
   block-size: 100%;

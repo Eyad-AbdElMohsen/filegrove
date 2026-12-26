@@ -4,13 +4,22 @@
 }
 
 .sidebar {
-  border-inline-end: 1px solid var(--_border);
+  composes: band from '../../../common/components/band.module.css';
+  border-inline-end: 1px solid var(--_hover);
   box-sizing: border-box;
   display: none;
   flex: none;
   inline-size: 14rem;
   overflow: auto;
   padding: 0.75rem;
+}
+
+/* It keeps to the bottom, and gives way when there is no room. */
+.picture {
+  flex: 0 1 auto;
+  margin: auto -0.75rem -0.75rem;
+  min-block-size: 0;
+  overflow: hidden;
 }
 
 .main {
@@ -20,15 +29,23 @@
   min-inline-size: 0;
 }
 
+/* Without a sidebar, the deep field is here. */
 .toolbar {
   align-items: center;
+  background: var(--_sidebar);
   display: flex;
   gap: 0.5rem;
-  padding: 0.75rem 1rem 0;
+  padding: 0.75rem 1rem;
 }
 
 @container filegrove (inline-size >= 56rem) {
   .sidebar {
-    display: block;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .toolbar {
+    background: none;
+    padding-block-end: 0;
   }
 }

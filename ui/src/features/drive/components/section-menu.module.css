@@ -1,5 +1,5 @@
 .popover {
-  background: var(--_surface);
+  composes: band from '../../../common/components/band.module.css';
   border: 1px solid var(--_border);
   border-radius: var(--_radius);
   box-shadow: var(--_shadow);
@@ -7,6 +7,10 @@
   inline-size: 15rem;
   overflow: auto;
   padding: 0.5rem;
+}
+
+.menu {
+  composes: band from '../../../common/components/band.module.css';
 }
 
 .dialog {

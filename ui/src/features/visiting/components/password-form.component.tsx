@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { Form } from 'react-aria-components';
 import { Button } from '../../../common/components/button.component.js';
 import { ErrorText } from '../../../common/components/error-text.component.js';
+import { Grove } from '../../../common/components/grove.component.js';
 import { TextField } from '../../../common/components/text-field.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useFocusKeeper } from '../../../common/hooks/use-focus-keeper.hook.js';
@@ -38,6 +39,9 @@ export function PasswordForm({
       }}
       ref={ref}
     >
+      <div className={styles.picture}>
+        <Grove />
+      </div>
       <h2 className={styles.title}>{messages.linkNeedsPassword}</h2>
       <TextField
         // The password is of the link, and not of an account to remember.

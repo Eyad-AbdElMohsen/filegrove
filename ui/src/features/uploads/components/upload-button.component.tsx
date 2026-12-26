@@ -39,7 +39,9 @@ export function UploadButton({
           },
         ]}
       >
-        <Button icon={Upload}>{messages.upload}</Button>
+        <Button icon={Upload} variant="primary">
+          {messages.upload}
+        </Button>
       </ActionMenu>
       {/* Outside the menu, which is gone before the user has chosen. */}
       <FileInput isMultiple onSelect={addFiles} ref={filesRef} />

@@ -1,6 +1,7 @@
 import type { PublicNode } from '@filegrove/sdk';
 import type { ReactElement } from 'react';
 import { isAccessLost } from '../../../common/utilities/is-access-lost.utility.js';
+import { EmptyState } from '../../../common/components/empty-state.component.js';
 import { ShowMoreButton } from '../../../common/components/show-more-button.component.js';
 import { ErrorState } from '../../../common/components/error-state.component.js';
 import { LoadingState } from '../../../common/components/loading-state.component.js';
@@ -42,9 +43,7 @@ export function SharedList({
 
   return (
     <div className={styles.area}>
-      {nodes?.length === 0 && (
-        <p className={styles.empty}>{messages.emptySharedFolder}</p>
-      )}
+      {nodes?.length === 0 && <EmptyState text={messages.emptySharedFolder} />}
       {nodes && nodes.length > 0 && (
         <ul aria-label={messages.itemsLabel} className={styles.list}>
           {nodes.map((node) => (

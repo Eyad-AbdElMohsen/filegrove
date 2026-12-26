@@ -28,7 +28,7 @@
 
 .star {
   block-size: 0.875rem;
-  color: var(--_text-muted);
+  color: var(--_accent);
   fill: currentcolor;
   flex: none;
   inline-size: 0.875rem;

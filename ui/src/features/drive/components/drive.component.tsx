@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { DragEvent, ReactElement } from 'react';
 import { VisuallyHidden } from 'react-aria';
 import { ErrorState } from '../../../common/components/error-state.component.js';
+import { Grove } from '../../../common/components/grove.component.js';
 import { LoadingState } from '../../../common/components/loading-state.component.js';
 import { Notice } from '../../../common/components/notice.component.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
@@ -82,6 +83,9 @@ export function Drive({
               currentSection={currentSection}
               onOpenSection={openSection}
             />
+            <div className={styles.picture}>
+              <Grove />
+            </div>
           </div>
           <div className={styles.main}>
             <div className={styles.toolbar}>

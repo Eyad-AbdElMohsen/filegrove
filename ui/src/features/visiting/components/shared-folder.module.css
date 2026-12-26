@@ -1,6 +1,6 @@
 .header {
+  composes: band from '../../../common/components/band.module.css';
   align-items: center;
-  border-block-end: 1px solid var(--_border);
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;

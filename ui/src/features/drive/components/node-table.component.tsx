@@ -14,6 +14,7 @@ import {
 } from 'react-aria-components';
 import type { Key, Selection } from 'react-aria-components';
 import { Checkbox } from '../../../common/components/checkbox.component.js';
+import { EmptyState } from '../../../common/components/empty-state.component.js';
 import { useElementWidth } from '../../../common/hooks/use-element-width.hook.js';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
 import { useLatestCallback } from '../../../common/hooks/use-latest-callback.hook.js';
@@ -132,9 +133,7 @@ export function NodeTable({
               <VisuallyHidden>{messages.columnOfActions}</VisuallyHidden>
             </Column>
           </TableHeader>
-          <TableBody
-            renderEmptyState={() => <p className={styles.empty}>{emptyText}</p>}
-          >
+          <TableBody renderEmptyState={() => <EmptyState text={emptyText} />}>
             <Collection
               dependencies={[columns, onAction, openRow, userId]}
               items={nodes}

@@ -11,11 +11,20 @@
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
   justify-content: space-between;
-  min-block-size: 3.5rem;
-  padding-inline: 1rem;
+  min-block-size: 2.5rem;
+  padding: 0.5rem 1rem;
 }
 
 .addButtons {
   display: flex;
   gap: 0.5rem;
+}
+
+/* On a narrow screen, the buttons need the room beside it. */
+@container filegrove (inline-size >= 56rem) {
+  .header h2 {
+    font-size: 1.25rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
 }

@@ -1,0 +1,23 @@
+.grove {
+  display: block;
+  fill: currentcolor;
+  inline-size: 100%;
+}
+
+.back {
+  opacity: 0.14;
+}
+
+.middle {
+  opacity: 0.24;
+}
+
+.front {
+  opacity: 0.4;
+}
+
+.trunk {
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}

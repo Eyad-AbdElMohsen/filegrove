@@ -8,12 +8,6 @@
   list-style: none;
 }
 
-.empty {
-  color: var(--_text-muted);
-  padding: 3rem 1rem;
-  text-align: center;
-}
-
 .more {
   display: flex;
   justify-content: center;

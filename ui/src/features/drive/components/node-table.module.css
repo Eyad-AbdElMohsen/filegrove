@@ -106,12 +106,7 @@
   outline-offset: -2px;
 }
 
-.empty,
 .loadMore {
   color: var(--_text-muted);
   text-align: center;
-}
-
-.empty {
-  padding: 3rem 1rem;
 }
