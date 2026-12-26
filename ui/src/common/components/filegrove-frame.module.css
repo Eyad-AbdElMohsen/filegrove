@@ -3,15 +3,15 @@
  * variables that start with an underscore are ours, so they can change.
  */
 .root {
-  --_background: var(--fg-background, light-dark(#fff, #131815));
-  --_surface: var(--fg-surface, light-dark(#fff, #1d2420));
+  --_background: var(--fg-background, light-dark(#fff, #1b231e));
+  --_surface: var(--fg-surface, light-dark(#fff, #252f29));
   --_text: var(--fg-text, light-dark(#1c1f23, #eceef1));
-  --_text-muted: var(--fg-text-muted, light-dark(#5b636d, #a3abb6));
-  --_border: var(--fg-border, light-dark(#dde5e0, #333d37));
-  --_accent: var(--fg-accent, light-dark(#176b47, #63c79a));
-  --_on-accent: var(--fg-on-accent, light-dark(#fff, #0d2318));
-  --_hover: var(--fg-hover, light-dark(#f1f6f3, #252e29));
-  --_selected: var(--fg-selected, light-dark(#e1f1e9, #1f3a2d));
+  --_text-muted: var(--fg-text-muted, light-dark(#59635d, #a7b2ab));
+  --_border: var(--fg-border, light-dark(#d6ddd8, #3b4840));
+  --_accent: var(--fg-accent, light-dark(#23683f, #8cc08f));
+  --_on-accent: var(--fg-on-accent, light-dark(#fff, #14241a));
+  --_hover: var(--fg-hover, light-dark(#f1f5f1, #28332c));
+  --_selected: var(--fg-selected, light-dark(#dfecdf, #33503b));
   --_danger: var(--fg-danger, light-dark(#b3261e, #f2938c));
 
   /* The deep side of the accent, so it follows the colour of an app. */
@@ -19,7 +19,7 @@
     --fg-sidebar,
     light-dark(
       oklch(from var(--_accent) min(l, 0.33) min(c, 0.08) h),
-      oklch(from var(--_accent) min(l, 0.24) min(c, 0.05) h)
+      oklch(from var(--_accent) min(l, 0.31) min(c, 0.05) h)
     )
   );
 
@@ -28,19 +28,30 @@
     from var(--_sidebar) clamp(0.15, (0.57 - l) * 1000, 0.98) min(c, 0.01) h
   );
 
-  /* One for each kind of file. */
-  --_image: light-dark(#7a3fb5, #c7a2ee);
-  --_video: light-dark(#b8336a, #f09abc);
-  --_audio: light-dark(#a8530b, #f0b07a);
-  --_document: light-dark(#1f62b8, #8dbdf2);
-  --_archive: light-dark(#75600f, #d9c26a);
+  /* The trees on the sidebar. */
+  --_foliage: oklch(
+    from var(--_sidebar) clamp(0.3, (0.57 - l) * 1000, 0.84) min(c * 1.8, 0.12)
+      h
+  );
+
+  /* One for each kind of item. The other half of a folder is darker. */
+  --_folder: oklch(from var(--_accent) clamp(0.5, l, 0.64) min(c, 0.12) h);
+  --_image: light-dark(#8a5788, #a874a5);
+  --_video: light-dark(#ad4a3c, #c4675a);
+  --_audio: light-dark(#b27a1e, #c9933a);
+  --_document: light-dark(#3d6d9c, #5b8bb9);
+  --_archive: light-dark(#7c6548, #a08663);
+  --_other: light-dark(#77827b, #87938b);
   --_paper: #fff;
   --_backdrop: rgb(0 0 0 / 40%);
   --_shadow: 0 4px 16px rgb(0 0 0 / 16%);
-  --_radius: var(--fg-radius, 10px);
+  --_radius: var(--fg-radius, 8px);
 
-  /* The round corners of a leaf. The other two are small. */
-  --_leaf: calc(var(--_radius) * 1.4);
+  /* What stands behind a picture. */
+  --_ground: var(--_background);
+
+  /* The round corners of a leaf, for the main button. The other two are small. */
+  --_leaf: calc(var(--_radius) * 1.75);
   --_leaf-tip: calc(var(--_radius) * 0.3);
 
   background: var(--_background);

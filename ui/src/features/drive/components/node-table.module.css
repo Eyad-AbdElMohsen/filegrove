@@ -1,5 +1,4 @@
 .tableArea {
-  border-block-start: 1px solid var(--_border);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -27,7 +26,6 @@
 .menuCell {
   align-content: center;
   block-size: 100%;
-  border-block-end: 1px solid var(--_border);
   box-sizing: border-box;
   outline: none;
   overflow: hidden;
@@ -68,6 +66,7 @@
 }
 
 .column {
+  border-block-end: 1px solid var(--_border);
   color: var(--_text-muted);
   font-size: 0.75rem;
   font-weight: 500;
@@ -78,6 +77,13 @@
   cursor: default;
   outline: none;
   user-select: none;
+}
+
+/* With a mouse, a box appears where it is needed. A touch screen shows all. */
+@media (hover: hover) {
+  .row:not([data-hovered], [data-selected], :focus-within) .check {
+    opacity: 0;
+  }
 }
 
 .row[data-hovered] {

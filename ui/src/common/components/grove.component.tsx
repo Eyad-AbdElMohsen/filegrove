@@ -1,35 +1,47 @@
 import type { ReactElement } from 'react';
+import { TREE_SHAPES } from '../constants/tree-shapes.constant.js';
+import type { Tree } from '../types/tree.type.js';
 import styles from './grove.module.css';
 
-const LEAF = 'M0-58C26-34 30-10 0 0C-30-10-26-34 0-58Z';
-
 /** From the back to the front. */
-const TREES: { depth: 'back' | 'middle' | 'front'; size: number; x: number }[] =
-  [
-    { depth: 'back', size: 1.25, x: 46 },
-    { depth: 'back', size: 1.45, x: 118 },
-    { depth: 'back', size: 1.2, x: 184 },
-    { depth: 'middle', size: 1.05, x: 82 },
-    { depth: 'middle', size: 1.1, x: 154 },
-    { depth: 'front', size: 0.75, x: 28 },
-    { depth: 'front', size: 0.85, x: 112 },
-    { depth: 'front', size: 0.7, x: 200 },
-  ];
+const TREES: Tree[] = [
+  { depth: 'back', shape: 'poplar', size: 0.95, x: 62, y: 106 },
+  { depth: 'back', shape: 'poplar', size: 1.12, x: 82, y: 105 },
+  { depth: 'back', shape: 'poplar', size: 0.8, x: 100, y: 106 },
+  { depth: 'back', shape: 'pine', size: 0.8, x: 196, y: 108 },
+  { depth: 'middle', shape: 'pine', size: 1.05, x: 32, y: 116 },
+  { depth: 'middle', shape: 'oak', size: 0.85, x: 124, y: 115 },
+  { depth: 'front', shape: 'oak', size: 1.15, x: 168, y: 122 },
+  { depth: 'front', shape: 'pine', size: 0.5, x: 66, y: 122 },
+];
 
 /** The trees of Filegrove, in the colour of the text around them. */
 export function Grove(): ReactElement {
   return (
-    <svg aria-hidden="true" className={styles.grove} viewBox="0 0 224 112">
-      {TREES.map(({ depth, size, x }) => (
-        <g
-          className={styles[depth]}
-          key={x}
-          transform={`translate(${String(x)} 98) scale(${String(size)})`}
-        >
-          <path d={LEAF} />
-          <path className={styles.trunk} d="M0-36V10" />
-        </g>
-      ))}
+    <svg aria-hidden="true" className={styles.grove} viewBox="0 -4 224 136">
+      <path
+        className={styles.back}
+        d="M0 114C40 100 78 98 112 104S186 108 224 102V132H0Z"
+      />
+      {TREES.map(({ depth, shape, size, x, y }) => {
+        const { crown, shade, trunk } = TREE_SHAPES[shape];
+
+        return (
+          <g
+            className={styles[depth]}
+            key={x}
+            transform={`translate(${String(x)} ${String(y)}) scale(${String(size)})`}
+          >
+            <path className={styles.shade} d={trunk} />
+            <path d={crown} />
+            <path className={styles.shade} d={shade} />
+          </g>
+        );
+      })}
+      <path
+        className={styles.front}
+        d="M0 122C34 114 70 116 104 120S178 122 224 114V132H0Z"
+      />
     </svg>
   );
 }

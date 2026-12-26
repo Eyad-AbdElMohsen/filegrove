@@ -9,7 +9,10 @@
 }
 
 .picture {
+  border-end-end-radius: 50% 20%;
+  border-end-start-radius: 50% 20%;
   color: var(--_accent);
   inline-size: 12rem;
   max-inline-size: 100%;
+  overflow: hidden;
 }

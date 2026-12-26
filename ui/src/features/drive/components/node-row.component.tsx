@@ -41,7 +41,9 @@ export function NodeRow({
       textValue={node.name}
     >
       <Cell className={styles.cell}>
-        <Checkbox slot="selection" />
+        <div className={styles.check}>
+          <Checkbox slot="selection" />
+        </div>
       </Cell>
       {columns.map((column) => (
         <Cell className={styles.cell} key={column}>

@@ -1,53 +1,39 @@
-/* A leaf. The colour says what kind of item it is. */
-.folder,
-.file {
-  align-items: center;
-  block-size: 2rem;
-  border-end-end-radius: var(--_leaf);
-  border-end-start-radius: var(--_leaf-tip);
-  border-start-end-radius: var(--_leaf-tip);
-  border-start-start-radius: var(--_leaf);
-  display: inline-flex;
+.icon {
+  block-size: 1.75rem;
+  color: var(--_other);
+  fill: currentcolor;
   flex: none;
-  inline-size: 2rem;
-  justify-content: center;
+  inline-size: 1.75rem;
 }
 
-.folder {
-  background: var(--_accent);
-  color: var(--_on-accent);
+.icon[data-kind='folder'] {
+  color: var(--_folder);
 }
 
-.file {
-  background: light-dark(
-    color-mix(in srgb, currentcolor 12%, transparent),
-    color-mix(in srgb, currentcolor 22%, transparent)
-  );
-  color: var(--_text-muted);
-}
-
-.file[data-kind='image'] {
+.icon[data-kind='image'] {
   color: var(--_image);
 }
 
-.file[data-kind='video'] {
+.icon[data-kind='video'] {
   color: var(--_video);
 }
 
-.file[data-kind='audio'] {
+.icon[data-kind='audio'] {
   color: var(--_audio);
 }
 
-.file[data-kind='document'] {
+.icon[data-kind='document'] {
   color: var(--_document);
 }
 
-.file[data-kind='archive'] {
+.icon[data-kind='archive'] {
   color: var(--_archive);
 }
 
-.icon {
-  block-size: 1.125rem;
-  inline-size: 1.125rem;
-  stroke-width: 1.75;
+.shade {
+  fill: color-mix(in oklab, currentcolor 72%, #000);
+}
+
+.detail {
+  fill: var(--_paper);
 }

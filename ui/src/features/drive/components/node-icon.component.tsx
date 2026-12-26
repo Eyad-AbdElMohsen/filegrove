@@ -1,47 +1,41 @@
 import type { NodeView } from '@filegrove/sdk';
-import {
-  File,
-  FileArchive,
-  FileAudio,
-  FileImage,
-  FileText,
-  FileVideo,
-  Folder,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { useFilegrove } from '../../../common/hooks/use-filegrove.hook.js';
+import { NODE_PICTURES } from '../constants/node-pictures.constant.js';
+import { getNodeKind } from '../utilities/get-node-kind.utility.js';
 import styles from './node-icon.module.css';
 
-const FILE_KINDS: [pattern: RegExp, icon: LucideIcon, kind: string][] = [
-  [/^image\//, FileImage, 'image'],
-  [/^video\//, FileVideo, 'video'],
-  [/^audio\//, FileAudio, 'audio'],
-  [/^text\/|\/pdf$|document|msword/, FileText, 'document'],
-  [/zip|compressed|x-tar/, FileArchive, 'archive'],
-];
-
-export function NodeIcon({
-  mimeType,
-  type,
-}: Pick<NodeView, 'mimeType' | 'type'>): ReactElement {
+/** Only a folder has a name here. The name of a file already ends in its kind. */
+export function NodeIcon(
+  node: Pick<NodeView, 'mimeType' | 'type'>,
+): ReactElement {
   const { messages } = useFilegrove();
-
-  if (type === 'folder') {
-    return (
-      <span aria-label={messages.folder} className={styles.folder} role="img">
-        <Folder className={styles.icon} />
-      </span>
-    );
-  }
-
-  const [, Icon, kind] = FILE_KINDS.find(([pattern]) =>
-    pattern.test(mimeType ?? ''),
-  ) ?? [null, File];
+  const kind = getNodeKind(node);
+  const { body, detail, shade } = NODE_PICTURES[kind];
+  const label =
+    kind === 'folder'
+      ? { 'aria-label': messages.folder, role: 'img' }
+      : { 'aria-hidden': true };
 
   return (
-    <span className={styles.file} data-kind={kind}>
-      <Icon className={styles.icon} />
-    </span>
+    <svg
+      {...label}
+      className={styles.icon}
+      data-kind={kind}
+      viewBox="0 0 24 24"
+    >
+      {kind === 'folder' || kind === 'archive' ? (
+        <>
+          <path className={styles.shade} d={shade} />
+          <path d={body} />
+        </>
+      ) : (
+        <>
+          <path d={body} fillRule="evenodd" />
+          <path className={styles.shade} d={shade} />
+        </>
+      )}
+      <path className={styles.detail} d={detail} fillRule="evenodd" />
+    </svg>
   );
 }

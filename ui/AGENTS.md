@@ -108,7 +108,8 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - `filegrove-frame.module.css` undoes what an app does to plain elements. Set margins, borders and fonts in the class of the component.
 - Use the variables of `filegrove-frame.module.css`. No fixed colours in other files.
 - An app can set the `--fg-*` variables. Their names and meaning are public. Ours start with `--_`.
-- The look comes from the name: the deep sidebar in `band.module.css`, the trees of `Grove`, and the leaf corners of `--_leaf`. All of it follows `--fg-accent`, so an app changes it with one colour.
+- The look comes from the name: the deep sidebar in `band.module.css`, the trees of `Grove`, and the leaf corners of the main button. It follows `--fg-accent`, so an app changes it with one colour.
+- Items have solid pictures of our own, in `node-pictures.constant.ts`. Line icons are for actions and sections. Leave out tinted tiles, lines between rows and outlines that say nothing.
 - Use logical properties: `margin-inline-start`, never `margin-left`. Stylelint enforces it.
 - The layout follows the width of the drive with `@container filegrove`, never the window with `@media`.
 - Style states through the `data-*` attributes of React Aria.

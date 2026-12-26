@@ -1,23 +1,31 @@
 .grove {
   display: block;
-  fill: currentcolor;
   inline-size: 100%;
 }
 
+/* What is far away is closer to the colour behind the picture. */
 .back {
-  opacity: 0.14;
+  --_tone: 16%;
 }
 
 .middle {
-  opacity: 0.24;
+  --_tone: 28%;
 }
 
 .front {
-  opacity: 0.4;
+  --_tone: 42%;
 }
 
-.trunk {
-  stroke: currentcolor;
-  stroke-linecap: round;
-  stroke-width: 2;
+.back,
+.middle,
+.front {
+  fill: color-mix(in oklab, currentcolor var(--_tone), var(--_ground));
+}
+
+.shade {
+  fill: color-mix(
+    in oklab,
+    currentcolor calc(var(--_tone) * 0.7),
+    var(--_ground)
+  );
 }

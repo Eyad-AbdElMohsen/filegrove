@@ -5,7 +5,6 @@
 
 .sidebar {
   composes: band from '../../../common/components/band.module.css';
-  border-inline-end: 1px solid var(--_hover);
   box-sizing: border-box;
   display: none;
   flex: none;
@@ -16,6 +15,7 @@
 
 /* It keeps to the bottom, and gives way when there is no room. */
 .picture {
+  color: var(--_foliage);
   flex: 0 1 auto;
   margin: auto -0.75rem -0.75rem;
   min-block-size: 0;

@@ -1,7 +1,6 @@
 .field {
   align-items: center;
-  background: var(--_surface);
-  border: 1px solid var(--_border);
+  background: var(--_hover);
   border-radius: var(--_radius);
   box-sizing: border-box;
   display: flex;

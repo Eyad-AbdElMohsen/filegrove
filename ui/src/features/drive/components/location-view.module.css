@@ -23,8 +23,8 @@
 /* On a narrow screen, the buttons need the room beside it. */
 @container filegrove (inline-size >= 56rem) {
   .header h2 {
-    font-size: 1.25rem;
-    font-weight: 650;
-    line-height: 1.4;
+    font-size: 1.5rem;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
   }
 }

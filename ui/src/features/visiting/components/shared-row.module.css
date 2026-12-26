@@ -1,6 +1,5 @@
 .row {
   align-items: center;
-  border-block-end: 1px solid var(--_border);
   display: flex;
   gap: 0.5rem;
   padding-inline-end: 0.5rem;

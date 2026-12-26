@@ -5,6 +5,7 @@
 .band {
   --_accent: var(--_on-sidebar);
   --_border: color-mix(in srgb, var(--_on-sidebar) 40%, transparent);
+  --_ground: var(--_sidebar);
   --_hover: color-mix(in srgb, var(--_on-sidebar) 12%, transparent);
   --_selected: color-mix(in srgb, var(--_on-sidebar) 20%, transparent);
   --_surface: transparent;
