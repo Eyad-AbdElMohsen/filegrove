@@ -10,6 +10,11 @@ section {
   color: rgb(0 0 255);
 }
 
+nav {
+  display: flex;
+  position: fixed;
+}
+
 #english,
 #arabic {
   block-size: 20rem;

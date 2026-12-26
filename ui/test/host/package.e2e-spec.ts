@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { ARABIC } from '../../src/i18n/constants/arabic.constant.js';
 import { createFile } from '../mocks/create-node.js';
 import { MONA_SESSION } from '../mocks/users.constant.js';
 
@@ -44,6 +45,23 @@ function getStyle(
     );
 }
 
+/** The browser names a calculated colour in its own way, so this paints it. */
+function getPaintedText(locator: Locator): Promise<string> {
+  return locator.evaluate((element) => {
+    const context = document.createElement('canvas').getContext('2d');
+
+    if (!context) {
+      throw new Error('There is no canvas');
+    }
+
+    context.fillStyle = getComputedStyle(element).color;
+    context.fillRect(0, 0, 1, 1);
+    const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+
+    return `rgb(${[red, green, blue].join(', ')})`;
+  });
+}
+
 test('keeps two drives and the app apart', async ({ page }) => {
   await page.goto('/');
 
@@ -73,6 +91,34 @@ test('takes the colours of the app and changes nothing outside', async ({
   );
   expect(await getStyle(page, 'html', 'direction')).toBe('ltr');
 });
+
+test('keeps its layout when the app styles plain elements', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  const nav = page.locator('#english nav').first();
+  await expect(nav).toHaveCSS('display', 'block');
+  await expect(nav).toHaveCSS('position', 'static');
+  await expect(page.locator('#english input[multiple]')).toBeHidden();
+});
+
+for (const [accent, text] of [
+  ['#0f766e', 'rgb(255, 255, 255)'],
+  ['#facc15', 'rgb(0, 0, 0)'],
+] as const) {
+  test(`writes readable text on the accent ${accent}, light and dark`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.addStyleTag({ content: `:root { --fg-accent: ${accent} }` });
+
+    const light = page.getByRole('button', { exact: true, name: 'Upload' });
+    const dark = page.getByRole('button', { exact: true, name: ARABIC.upload });
+    expect(await getPaintedText(light)).toBe(text);
+    expect(await getPaintedText(dark)).toBe(text);
+  });
+}
 
 test('works as one script in an app without React', async ({ page }) => {
   await page.route('**/plain.html', (route) =>

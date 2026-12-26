@@ -14,7 +14,7 @@ Set any of these on an element around it:
 }
 ```
 
-Often `--fg-accent` is enough: the sidebar takes a deep shade of it by itself.
+Often `--fg-accent` is enough: the sidebar takes a deep shade of it, and the text on it turns black or white, whichever is easier to read. A deep colour can look dull in dark mode, so you can give one for each: `--fg-accent: light-dark(#0f766e, #5eead4)`.
 
 The whole list: `--fg-background`, `--fg-surface`, `--fg-sidebar`, `--fg-text`, `--fg-text-muted`, `--fg-border`, `--fg-accent`, `--fg-on-accent`, `--fg-hover`, `--fg-selected`, `--fg-danger`, `--fg-radius`, `--fg-font`.
 

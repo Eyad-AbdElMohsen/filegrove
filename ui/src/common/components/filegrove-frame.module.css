@@ -9,7 +9,12 @@
   --_text-muted: var(--fg-text-muted, light-dark(#59635d, #a7b2ab));
   --_border: var(--fg-border, light-dark(#d6ddd8, #3b4840));
   --_accent: var(--fg-accent, light-dark(#23683f, #8cc08f));
-  --_on-accent: var(--fg-on-accent, light-dark(#fff, #14241a));
+
+  /* White or black, whichever is easier to read on the accent. */
+  --_on-accent: var(
+    --fg-on-accent,
+    lab(from var(--_accent) clamp(0, (49.44 - l) * 1000000, 100) 0 0)
+  );
   --_hover: var(--fg-hover, light-dark(#f1f5f1, #28332c));
   --_selected: var(--fg-selected, light-dark(#dfecdf, #33503b));
   --_danger: var(--fg-danger, light-dark(#b3261e, #f2938c));
@@ -76,6 +81,7 @@
  */
 @supports not (color: oklch(from red l c h)) {
   .root {
+    --_on-accent: var(--fg-on-accent, light-dark(#fff, #14241a));
     --_sidebar: light-dark(
       color-mix(in oklab, var(--_accent) 55%, #000),
       color-mix(in oklab, var(--_accent) 40%, #000)
@@ -95,7 +101,7 @@
 }
 
 /*
- * Undoes what apps do to every element, such as p { color: red }. This file
+ * Undoes what apps do to every element, such as nav { display: flex }. This file
  * comes first in the bundle, so the classes of our components win over it.
  */
 
@@ -108,5 +114,11 @@
   letter-spacing: normal;
   margin: 0;
   padding: 0;
+  position: static;
   text-transform: none;
+}
+
+/* Not on hidden elements, because Chrome would show them. */
+.root :where(:not([hidden])) {
+  display: revert;
 }
