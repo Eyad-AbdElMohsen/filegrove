@@ -18,7 +18,7 @@ Often `--fg-accent` is enough: the sidebar takes a deep shade of it by itself.
 
 The whole list: `--fg-background`, `--fg-surface`, `--fg-sidebar`, `--fg-text`, `--fg-text-muted`, `--fg-border`, `--fg-accent`, `--fg-on-accent`, `--fg-hover`, `--fg-selected`, `--fg-danger`, `--fg-radius`, `--fg-font`.
 
-`--fg-sidebar` is the background of the sidebar, of the top bar on narrow screens, and of the header of the page for links. The text on it turns light or dark by itself, so give it a real colour and not `transparent`. `--fg-radius` is `8px` by default.
+`--fg-sidebar` is the background of the sidebar, of the top bar on narrow screens, and of the header of the page for links. The text on it turns light or dark by itself, so give it a real colour and not `transparent`. Firefox before version 128 ignores it, and shows a dark shade of `--fg-accent` instead. `--fg-radius` is `8px` by default.
 
 The drive follows the light or dark mode of the computer. To choose one, set `theme`.
 
