@@ -4,22 +4,21 @@
 
 ![The drive inside an app: folders and files with their owner, date and size](docs/images/drive.png)
 
-It always starts with one upload button. Then people ask for folders. Then they want to share one with a colleague, send a link to a client, and get back the file they deleted by mistake. One day you notice that you are building a second product.
+Your users get folders, uploads, sharing and links inside your app. You add one route to your backend and one component to your frontend.
 
-Filegrove is that second product, already built. You add it to your app, and your users get:
+- **Folders and uploads**: drag files in, also very large ones
+- **Sharing**: with other users, as viewers or editors
+- **Links**: for people without an account, with a password and an end date if you like
+- **Finding things**: previews, search, stars and recent files
+- **Trash**: deleted files can come back
 
-- **Folders and uploads**, by dragging files in, also very large ones
-- **Sharing** with other people, as viewers or editors
-- **Links** for people without an account, with a password and an end date if you like
-- **Previews, search and stars**, to find things again
-- **A trash**, to get back what was deleted
-- **English and Arabic**, from left to right and from right to left
+Use it when people in your app need a place for their files: documents in a client portal, invoices in a business app, course material in a school app, or shared folders for a team.
 
 > Not released yet. The API can still change.
 
 ## What you write
 
-One route in your backend, to say who is signed in:
+**One route in your backend.** It tells Filegrove who is signed in:
 
 ```ts
 import { FilegroveClient } from '@filegrove/sdk/server';
@@ -38,7 +37,7 @@ app.use(
 );
 ```
 
-And one component in your frontend, to show the drive:
+**One component in your frontend.** It shows the drive:
 
 ```tsx
 import { Filegrove } from '@filegrove/react';
@@ -47,7 +46,7 @@ import '@filegrove/react/styles.css';
 <Filegrove key={user.id} />;
 ```
 
-**[Get started](docs/get-started.md)** takes you from here to a working files page in four steps. Would you rather let an AI assistant do it? Give it [this one file](docs/filegrove-for-ai.md).
+**[Get started](docs/get-started.md)** takes you to a working files page in four steps. To let an AI assistant do it, give it [this one file](docs/filegrove-for-ai.md).
 
 ## How it works
 
@@ -60,23 +59,17 @@ flowchart LR
 ```
 
 1. The browser asks your backend who is signed in.
-2. Your backend tells Filegrove, and gets a token for this user. The token works for 15 minutes, and goes back to the browser.
+2. Your backend tells Filegrove, and gets a token for this user, which goes back to the browser.
 3. With the token, the browser asks Filegrove for folders, sharing and search.
-4. The contents of files go straight between the browser and your storage. A large video never passes through your backend.
+4. The contents of files go straight between the browser and your storage, never through your backend.
 
 The SDK and the component do all of this for you.
 
-Your users keep the accounts they have. Filegrove has no sign-in page, and never asks for their passwords. [Read more about how it works](docs/how-it-works.md).
+**Do I need another users table?** No. Your app keeps its users as they are. Filegrove has a database of its own, and knows each user by the `id` and the name that you give it.
 
-## Is it for you?
+**Why a second token?** The sign-in of your app stays between the browser and your backend. Filegrove gets its own token, which works only for files and lasts 15 minutes. The component gets it and renews it, so you never handle it.
 
-**Yes, if** people in your app need a place for their files, and you want that place inside your app, with the files in storage that you control.
-
-**Probably not, if** you need:
-
-- only a profile picture or one attachment. An upload to a bucket is simpler
-- a separate product with accounts of its own, and not a part of your app
-- folders that sync with a computer, or documents that people write together
+[How it works](docs/how-it-works.md) says more.
 
 ## Try it
 
@@ -93,9 +86,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. You are Mona. Upload something, share it with Ali, and then choose Ali at the top of the page to see it from the other side. The button beside the names turns everything into Arabic:
-
-![The same drive in Arabic, from right to left](docs/images/drive-arabic.png)
+Open http://localhost:5173. You are Mona. Upload a file, share it with Ali, and then choose Ali at the top of the page to see what was shared.
 
 ## Find your way
 

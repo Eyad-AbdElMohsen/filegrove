@@ -18,13 +18,15 @@ The whole list: `--fg-background`, `--fg-surface`, `--fg-text`, `--fg-text-muted
 
 It follows the light or dark mode of the computer. To choose one, set `theme`.
 
-## Speak Arabic, or use your own words
+## Change the language or the words
+
+The drive is in English. It also has Arabic, from right to left:
 
 ```tsx
 <Filegrove key={userId} locale="ar" />
 ```
 
-This turns the whole drive from right to left. To change single texts, in either language, use `messages`. Your editor completes their names:
+To change single texts, in either language, use `messages`. Your editor completes their names:
 
 ```tsx
 <Filegrove key={userId} messages={{ anyoneWithLink: 'Public link' }} />

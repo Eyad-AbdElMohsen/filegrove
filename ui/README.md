@@ -1,6 +1,6 @@
 # Filegrove for React
 
-The file drive of [Filegrove](../README.md) as one component. Your users get folders, uploads, sharing, links, search and trash inside your app, in English or Arabic.
+The file drive of [Filegrove](../README.md) as one component. Your users get folders, uploads, sharing, links, search and trash inside your app.
 
 ![The drive inside an app](../docs/images/drive.png)
 

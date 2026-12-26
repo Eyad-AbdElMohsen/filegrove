@@ -29,13 +29,40 @@ sequenceDiagram
 
 The SDK and the component do all of this for you. You write only the answer to "who am I?".
 
+## What does `nodeHandler` do?
+
+It makes the route `/api/filegrove` in your backend, which the drive in the browser calls. You add it once, when you set up Filegrove, and it answers two questions:
+
+- **Who is signed in?** It calls your `getUser`, asks Filegrove for a token for this user, and sends the token to the browser.
+- **Who is called "Sara"?** When someone types a name in the share dialog, it calls your `searchUsers`.
+
+Listing, uploading and sharing do not use this route. The browser asks Filegrove directly.
+
+`nodeHandler` is for Express, NestJS and other servers that use the requests of Node.js. For Next.js, Hono and others with a web `Request`, `handler` does the same. To work with files in your own backend code, you need neither: use [`asUser`](backend-files.md).
+
+## Why does each user have two tokens?
+
+They answer two different questions, to two different servers:
+
+|               | The sign-in of your app                | The token of Filegrove          |
+| ------------- | -------------------------------------- | ------------------------------- |
+| It proves     | Who the user is in your app            | Whose files the browser may use |
+| It goes to    | Your backend                           | Filegrove                       |
+| It opens      | Everything the user can do in your app | The files they may use          |
+| It lasts      | As long as you decide                  | 15 minutes                      |
+| Who renews it | You                                    | The component or the SDK        |
+
+With one token for both, Filegrove would have to understand the sign-in of every app, and the key to your whole app would go to another server. With no token for Filegrove, every request of the drive would have to go through your backend.
+
+There is one limit to know. When a user signs out, the drive forgets its token, but a copy of it would still work until the 15 minutes end. To stop someone at once, [block them](users.md#block-someone).
+
 ## Why files do not pass through your backend
 
 If they did, a large video would travel twice, and keep your server busy all the way. Instead, Filegrove signs an address that works for one file and one hour, and the browser sends the bytes straight to storage. Large files go in parts, so a bad connection costs one part and not the whole upload.
 
-## Why your app keeps the accounts
+## Is there a second user in my database?
 
-Your users have an account already. A second one would be one more password for them, and one more list for you to keep in step. So a user in Filegrove is only your `id` and a name.
+No. Filegrove has a database of its own, and adds nothing to yours. Your users keep their account and their password in your app. In Filegrove, a user is your `id`, a name and a storage limit. Filegrove saves them when they first open the drive, and updates the name when it changes.
 
 This makes the `id` important. It must never change, and never go to someone else later, because the files belong to it.
 

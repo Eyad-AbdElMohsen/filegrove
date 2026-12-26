@@ -69,7 +69,9 @@ The API key is the master key: it can act as any of your users. Keep it in your 
 
 ## 3. Add one route to your backend
 
-Filegrove has one question for your app: who is signed in? You answer it in `getUser`. Return your user as it is, with an `id` and a `name`, or nothing when nobody is signed in.
+The drive in the browser calls this route to ask who is signed in. `nodeHandler` makes the whole route, so you write it once, and only answer the question in `getUser`. Return your user as it is, with an `id` and a `name`, or nothing when nobody is signed in.
+
+You do not need a new table or a copy of your users. Filegrove keeps the `id` and the name in its own database.
 
 ```ts
 import { FilegroveClient } from '@filegrove/sdk/server';
