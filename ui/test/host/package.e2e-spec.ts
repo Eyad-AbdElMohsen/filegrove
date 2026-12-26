@@ -106,6 +106,8 @@ test('keeps its layout when the app styles plain elements', async ({
 for (const [accent, text] of [
   ['#0f766e', 'rgb(255, 255, 255)'],
   ['#facc15', 'rgb(0, 0, 0)'],
+  // Close to the middle, where the lightness of a colour is not enough.
+  ['#4b69ff', 'rgb(0, 0, 0)'],
 ] as const) {
   test(`writes readable text on the accent ${accent}, light and dark`, async ({
     page,
