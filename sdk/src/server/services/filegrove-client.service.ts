@@ -18,6 +18,7 @@ import type {
 } from '../types/connect-options.type.js';
 import { readConfig } from '../utilities/read-config.utility.js';
 import { toUserId } from '../../api/utilities/to-user-id.utility.js';
+import { AuditRetentionService } from './audit-retention.service.js';
 import { ConnectRoute } from './connect-route.service.js';
 import { logFailure } from './log-failure.service.js';
 import { UserTokensService } from './user-tokens.service.js';
@@ -26,6 +27,8 @@ import { UsersService } from './users.service.js';
 /** Filegrove for your backend. Create one, and use it everywhere. */
 export class FilegroveClient {
   readonly users: UsersService;
+
+  readonly auditRetention: AuditRetentionService;
 
   /** Truly private, so nobody logs the key by accident. */
   readonly #options: FilegroveClientOptions;
@@ -50,6 +53,7 @@ export class FilegroveClient {
       },
     });
     this.users = new UsersService(this.api);
+    this.auditRetention = new AuditRetentionService(this.api);
     this.tokens = new UserTokensService(this.api);
   }
 

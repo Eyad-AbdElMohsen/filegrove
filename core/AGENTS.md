@@ -29,7 +29,7 @@ demo/          a small page and backend that use the API, in plain JavaScript wi
 
 Create a folder only when it has a file to hold.
 
-`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages roles and link access, `files/share-links` serves view-only links, `files/ownership` changes owners, `files/search`, `files/stars` and `files/recents` help users find items, `files/trash` covers trash, removal and deletion, `files/uploads` takes new files and deletes unused bytes, `files/downloads` hands out files and builds zips, `files/quota` limits and lists what a user stores, and `files/audit` records history and lists it for the host app.
+`files` is one feature with several parts, so it holds a module per part: `files/<part>/<part>.module.ts`. `files/data` owns the tables and queries that the other parts share, `files/permissions` decides roles, `files/nodes` browses and organizes, `files/sharing` manages roles and link access, `files/share-links` serves view-only links, `files/ownership` changes owners, `files/search`, `files/stars` and `files/recents` help users find items, `files/trash` covers trash, removal and deletion, `files/uploads` takes new files and deletes unused bytes, `files/downloads` hands out files and builds zips, `files/quota` limits and lists what a user stores, and `files/audit` records history, lists it for the host app and deletes it after the retention that the host app sets.
 
 | Layer      | Does                                                             | Never does                             |
 | ---------- | ---------------------------------------------------------------- | -------------------------------------- |
@@ -129,6 +129,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Clients know one id for a user, the one of the host app. DTOs and audit metadata show the `externalId` of the table as `id` or `userId`. The `id` of the table is never a field of the API.
 - A new `fileId` means new content, so it also detects conflicts. The API calls it `contentId`, so nobody keeps it as the id of the file. Content is never changed in place.
 - Storage keys are `files/<fileId>` and `zips/<fileId>` and never change. The tree lives only in the database: S3 has no real folders, so keys that follow it would mean copying every file on a move, and signed URLs would show folder names.
+- A trigger keeps `auditEvents` append-only. Only `DeleteExpiredEventsQuery` may delete, through a setting that lasts for its transaction. A new `AuditAction` needs a category in `AUDIT_CATEGORIES`.
 - Bytes are never deleted inside a request. The transaction that makes them useless adds a row to `storageDeletions`, and a job deletes them.
 - Used space is the sum of `nodes.sizeBytes` by owner plus open uploads. There is no counter to keep in sync. Take space only through `QuotaService`.
 - Files leave storage only through signed URLs from `FileUrlsService`, which decides what a browser may show. The API never sends file bytes itself. Neither files nor answers of the API may stay in the browser cache.

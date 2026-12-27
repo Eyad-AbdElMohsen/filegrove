@@ -128,6 +128,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/audit-retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tells how many days events stay. Null means forever. */
+        get: operations["AuditRetentionController_find"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Changes only what you send. Older events are deleted once a day. */
+        patch: operations["AuditRetentionController_update"];
+        trace?: never;
+    };
     "/v1/downloads": {
         parameters: {
             query?: never;
@@ -943,6 +961,22 @@ export interface components {
             /** @description Send it as `cursor` to get the next page. Null on the last page. */
             nextCursor: string | null;
         };
+        AuditRetentionResponseDto: {
+            /** @description For created, uploaded, replaced, renamed and moved items. */
+            contentDays: number | null;
+            /** @description For roles, links and owners. */
+            accessDays: number | null;
+            /** @description For items that were trashed, restored, removed, returned or deleted. */
+            deletionDays: number | null;
+        };
+        UpdateAuditRetentionDto: {
+            /** @description For created, uploaded, replaced, renamed and moved items. */
+            contentDays?: number | null;
+            /** @description For roles, links and owners. */
+            accessDays?: number | null;
+            /** @description For items that were trashed, restored, removed, returned or deleted. */
+            deletionDays?: number | null;
+        };
         CreateDownloadDto: {
             /** @description Files and folders. */
             nodeIds: string[];
@@ -1736,6 +1770,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditEventPageResponseDto"];
+                };
+            };
+            /** @description Any error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AuditRetentionController_find: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditRetentionResponseDto"];
+                };
+            };
+            /** @description Any error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AuditRetentionController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAuditRetentionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditRetentionResponseDto"];
                 };
             };
             /** @description Any error */

@@ -47,7 +47,25 @@ If it fails halfway, such as when the manager has no space left, the user stays 
 
 ## Who did what?
 
-`filegrove.iterateAuditEvents()` tells you, the newest first: uploads, renames, moves, sharing, trash and new owners. Nobody can change or delete these events. Downloads are not recorded.
+`filegrove.iterateAuditEvents()` tells you, the newest first: uploads, renames, moves, sharing, trash and new owners. Nobody can change these events. Downloads are not recorded.
+
+Events stay forever until you say otherwise. Run this once from your backend, for example to keep who had access for three years, and the rest for 90 days:
+
+```ts
+await filegrove.auditRetention.update({
+  contentDays: 90,
+  accessDays: 1095,
+  deletionDays: 90,
+});
+```
+
+| Setting        | Events                                                     |
+| -------------- | ---------------------------------------------------------- |
+| `contentDays`  | Created, uploaded, replaced, renamed and moved             |
+| `accessDays`   | Roles, links and owners                                    |
+| `deletionDays` | Trashed, restored, removed, returned to the owner, deleted |
+
+What you leave out stays as it is, and `null` means forever. Filegrove deletes older events for good, once a day, for all users. `filegrove.auditRetention.get()` tells what is set.
 
 ---
 

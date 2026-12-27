@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import type { DataSourceOptions } from 'typeorm';
 import { AuditEvent } from '../../modules/files/audit/entities/audit-event.entity.js';
+import { AuditRetention } from '../../modules/files/audit/entities/audit-retention.entity.js';
 import { Node } from '../../modules/files/data/entities/node.entity.js';
 import { StorageDeletion } from '../../modules/files/data/entities/storage-deletion.entity.js';
 import { NodeGrant } from '../../modules/files/permissions/entities/node-grant.entity.js';
@@ -33,6 +34,7 @@ export function createDatabaseOptions(url: string): DataSourceOptions {
       Node,
       NodeGrant,
       AuditEvent,
+      AuditRetention,
       Upload,
       StorageDeletion,
       ShareLink,

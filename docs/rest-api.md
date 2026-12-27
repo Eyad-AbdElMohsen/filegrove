@@ -82,7 +82,9 @@ Every item in a list also says what the user may do with it: their `role`, their
 
 ## See who did what
 
-`GET /v1/audit-events` with the header `X-API-Key` lists changes, newest first: uploads, renames, moves, sharing, trash and new owners. Add `?nodeId=` for the events that name one item, also after it is deleted. When a folder is moved or deleted, the event names the folder and not what is inside. Events cannot be changed or deleted. Downloads are not recorded.
+`GET /v1/audit-events` with the header `X-API-Key` lists changes, newest first: uploads, renames, moves, sharing, trash and new owners. Add `?nodeId=` for the events that name one item, also after it is deleted. When a folder is moved or deleted, the event names the folder and not what is inside. Events cannot be changed. Downloads are not recorded.
+
+Events stay forever, unless you send `PATCH /v1/audit-retention` with a number of days, such as `{ "contentDays": 90, "accessDays": 1095 }`. [Users](users.md#who-did-what) explains the groups. `GET` on the same address tells what is set.
 
 ---
 

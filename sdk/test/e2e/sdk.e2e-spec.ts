@@ -276,6 +276,23 @@ describe('The SDK with a real core', () => {
     expect(actions).toContain('fileUploaded');
   });
 
+  it('sets how long the history stays', async () => {
+    // Far more days than any event here has, so nothing is deleted.
+    await filegrove.auditRetention.update({
+      contentDays: 3650,
+      accessDays: null,
+    });
+
+    expect(await filegrove.auditRetention.get()).toMatchObject({
+      contentDays: 3650,
+      accessDays: null,
+    });
+    const changed = await filegrove.auditRetention.update({
+      contentDays: null,
+    });
+    expect(changed.contentDays).toBeNull();
+  });
+
   it('has a page for links', async () => {
     const page = await fetch(`${API_URL}/shared`);
     const [script] = /shared\/[^"]+\.js/.exec(await page.text()) ?? [];

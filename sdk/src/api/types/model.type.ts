@@ -28,6 +28,9 @@ export type UserDetails = Schemas['UserDetailsResponseDto'];
 export type UserToSave = Schemas['ListedUserDto'];
 export type UserChanges = Schemas['UpdateUserDto'];
 export type AuditEvent = Schemas['AuditEventResponseDto'];
+/** Days that audit events stay. `null` means forever. */
+export type AuditRetention = Schemas['AuditRetentionResponseDto'];
+export type AuditRetentionChanges = Schemas['UpdateAuditRetentionDto'];
 /** An upload that core has started. */
 export type StartedUpload = Schemas['UploadResponseDto'];
 /** An upload that is not complete. */

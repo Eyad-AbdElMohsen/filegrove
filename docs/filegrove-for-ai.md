@@ -149,6 +149,9 @@ await drive.nodes.share(folder.id, { userId: member.id, role: 'editor' });
 
 // Someone leaves: blocks them, then gives their files to someone else.
 await filegrove.users.offboard(leaver.id, { giveFilesTo: managerId });
+
+// How long the history stays. What is left out stays as it is, null is forever.
+await filegrove.auditRetention.update({ contentDays: 90, accessDays: 1095 });
 ```
 
 In the browser, `new DriveClient()` from `@filegrove/sdk` has the same methods, and `useDrive()` returns one inside `<FilegroveProvider key={user.id}>`. Every failure is a `FilegroveError` with a `code`, from [Errors](#errors) or from the SDK itself. Its `message` is for logs: show people a text of the app for each `code`.
@@ -168,18 +171,20 @@ For a backend without the SDK. Both parts take the user from the session of the 
 
 Header `X-API-Key`. Backend only.
 
-| Route                             | Body                                                     | Answer                                                                               |
-| --------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `PUT /v1/users/:userId`           | `name`, `storageLimitBytes?`                             | 200 `User`                                                                           |
-| `GET /v1/users/:userId`           |                                                          | 200 `User` with `storage`, the answer of `GET /v1/storage/usage`                     |
-| `PUT /v1/users`                   | `users`: up to 100 of `{ id, name, storageLimitBytes? }` | 200 `{ items: User[] }` in the same order                                            |
-| `PATCH /v1/users/:userId`         | `name?`, `storageLimitBytes?`                            | 200 `User`. Changes only what you send                                               |
-| `POST /v1/users/lookup`           | `userIds`, up to 100                                     | 200 `{ items }`, each like `GET`. Unknown ids are left out                           |
-| `POST /v1/users/:userId/tokens`   | `name?`                                                  | 201 `{ token, expiresInSeconds }`. With a name, it creates or renames the user first |
-| `POST /v1/users/:userId/suspend`  |                                                          | 200 `User`                                                                           |
-| `POST /v1/users/:userId/activate` |                                                          | 200 `User`                                                                           |
-| `POST /v1/users/:userId/transfer` | `toUserId`                                               | 204. Gives everything the user owns to the other user. Can take a while              |
-| `GET /v1/audit-events?nodeId=`    |                                                          | 200 page of `AuditEvent`, newest first                                               |
+| Route                             | Body                                                     | Answer                                                                                             |
+| --------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `PUT /v1/users/:userId`           | `name`, `storageLimitBytes?`                             | 200 `User`                                                                                         |
+| `GET /v1/users/:userId`           |                                                          | 200 `User` with `storage`, the answer of `GET /v1/storage/usage`                                   |
+| `PUT /v1/users`                   | `users`: up to 100 of `{ id, name, storageLimitBytes? }` | 200 `{ items: User[] }` in the same order                                                          |
+| `PATCH /v1/users/:userId`         | `name?`, `storageLimitBytes?`                            | 200 `User`. Changes only what you send                                                             |
+| `POST /v1/users/lookup`           | `userIds`, up to 100                                     | 200 `{ items }`, each like `GET`. Unknown ids are left out                                         |
+| `POST /v1/users/:userId/tokens`   | `name?`                                                  | 201 `{ token, expiresInSeconds }`. With a name, it creates or renames the user first               |
+| `POST /v1/users/:userId/suspend`  |                                                          | 200 `User`                                                                                         |
+| `POST /v1/users/:userId/activate` |                                                          | 200 `User`                                                                                         |
+| `POST /v1/users/:userId/transfer` | `toUserId`                                               | 204. Gives everything the user owns to the other user. Can take a while                            |
+| `GET /v1/audit-events?nodeId=`    |                                                          | 200 page of `AuditEvent`, newest first                                                             |
+| `GET /v1/audit-retention`         |                                                          | 200 `AuditRetention`                                                                               |
+| `PATCH /v1/audit-retention`       | `contentDays?`, `accessDays?`, `deletionDays?`           | 200 `AuditRetention`. 1 to 36,500 days, or `null` for forever. Older events are deleted once a day |
 
 ### With a user token
 
@@ -348,6 +353,13 @@ interface AuditEvent {
   nodeIds: string[];
   metadata: Record<string, unknown>;
   createdAt: string;
+}
+
+// Days that audit events stay, for the whole install. Null, the default, means forever.
+interface AuditRetention {
+  contentDays: number | null; // Created, uploaded, replaced, renamed, moved.
+  accessDays: number | null; // Roles, links and owners.
+  deletionDays: number | null; // Trashed, restored, removed, returned, deleted.
 }
 ```
 
