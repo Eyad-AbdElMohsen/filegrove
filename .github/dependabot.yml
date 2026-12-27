@@ -1,0 +1,31 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    # One entry, so the tools that the parts share stay on the same version.
+    directories: [/core, /sdk, /ui]
+    schedule:
+      interval: weekly
+    # Bad releases are usually found within days. Security fixes do not wait.
+    cooldown:
+      default-days: 7
+    # Keeps the ranges in package.json wide, because apps get those of the UI.
+    versioning-strategy: increase-if-necessary
+    # Small updates come together. Each major version gets its own pull request.
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Follows the version of Node.js that we run, which we change by hand.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+# Docker images are updated by hand: the tests start the same PostgreSQL and
+# SeaweedFS as compose.yaml, and Dependabot would change only one of the two.
