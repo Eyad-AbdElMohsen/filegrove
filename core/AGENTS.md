@@ -96,7 +96,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Take drive locks through `DriveLocksService`, all in one call.
 - Lock order is always: drives sorted by tree owner id, then the request id of an upload, then user quotas sorted by id, then rows. Read state again after waiting for a lock.
 - A read that checks a role and then loads data runs both in one `REPEATABLE READ` transaction.
-- Schema changes go through migrations only. `synchronize` stays off. Never edit a released migration. Name every constraint and index, and give each foreign key an index when it is queried or cascades.
+- Schema changes go through migrations only. A file in `config/database/migrations/` is found by its name, so there is no list to update. Tests run it without a build, so use only types that Node.js can strip: no enums or parameter properties. `synchronize` stays off. Never edit a released migration. Name every constraint and index, and give each foreign key an index when it is queried or cascades.
 - A large new query comes with `EXPLAIN (ANALYZE, BUFFERS)` output from a large dataset.
 
 ## Errors, security and logs
