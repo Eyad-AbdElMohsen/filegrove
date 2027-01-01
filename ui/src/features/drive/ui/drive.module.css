@@ -1,0 +1,51 @@
+.drive {
+  block-size: 100%;
+  display: flex;
+}
+
+.sidebar {
+  composes: band from '../../../shared/ui/band.module.css';
+  box-sizing: border-box;
+  display: none;
+  flex: none;
+  inline-size: 14rem;
+  overflow: auto;
+  padding: 0.75rem;
+}
+
+/* It keeps to the bottom, and gives way when there is no room. */
+.picture {
+  color: var(--_foliage);
+  flex: 0 1 auto;
+  margin: auto -0.75rem -0.75rem;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* Without a sidebar, the deep field is here. */
+.toolbar {
+  align-items: center;
+  background: var(--_sidebar);
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+@container filegrove (inline-size >= 56rem) {
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .toolbar {
+    background: none;
+    padding-block-end: 0;
+  }
+}

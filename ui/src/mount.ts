@@ -1,14 +1,20 @@
 import { createElement } from 'react';
 import type { FunctionComponent } from 'react';
 import { createRoot } from 'react-dom/client';
-import { FilegroveShared } from './filegrove-shared.component.js';
-import { Filegrove } from './filegrove.component.js';
-import type { FilegroveProps } from './types/filegrove-props.type.js';
-import type { FilegroveSharedProps } from './types/filegrove-shared-props.type.js';
-import type { MountedComponent } from './types/mounted-component.type.js';
+import { FilegroveShared } from './filegrove-shared.js';
+import { Filegrove } from './filegrove.js';
+import type { FilegroveProps, FilegroveSharedProps } from './shared/types.js';
 
-export type * from './types/public.type.js';
-export type { MountedComponent } from './types/mounted-component.type.js';
+export type * from './public-types.js';
+
+/** A component of Filegrove on a page without React. */
+export type MountedComponent<Options> = {
+  /** Replaces all options, such as after `onLocationChange`. */
+  update: (options: Options) => void;
+
+  /** Takes it off the page, and ends what it still does. */
+  unmount: () => void;
+};
 
 /** Puts the drive into an element of an app without React. */
 export function mountFilegrove(

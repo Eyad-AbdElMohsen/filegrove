@@ -20,59 +20,48 @@ shared-page/             the ready page for links, which core serves at `/shared
 src/
   public.ts              everything a React app can import, and nothing else
   mount.ts               the same for apps without React, built as one script
-  filegrove.component.tsx         the drive of a user
-  filegrove-provider.component.tsx  the connection, for apps with components of their own
-  filegrove-shared.component.tsx  what a link shows without an account
-  types/                 types of the public API
-  connection/            the client of the SDK, one for each user
-  common/                what several features share
-  i18n/                  texts in every language
+  public-types.ts        the types that both of them offer
+  filegrove.tsx          the drive of a user
+  filegrove-provider.tsx the connection, for apps with components of their own
+  filegrove-shared.tsx   what a link shows without an account
+  messages/              texts in every language
+  shared/                what two or more features use
   features/<feature>/
-    components/  hooks/  services/  utilities/  constants/  types/
+    index.ts             what other features may use
+    ui/  hooks/  services/  utils/  constants.ts  types.ts
 test/
   setups/  mocks/        for the tests beside the code
   e2e/                   browser tests with the playground and a real core
   host/                  tests of what is released: the package in another app, and the shared page
 ```
 
-Create a folder only when it has a file to hold.
+[RULES.md](RULES.md) says how code in `src/` is written: what belongs in which folder, what may import what, how files are named and how long they get. Read it before you add a file. ESLint checks most of it.
 
-| Layer     | Does                                                      | Never does                              |
-| --------- | --------------------------------------------------------- | --------------------------------------- |
-| Component | Renders and handles interaction                           | Requests, comparing roles, longer logic |
-| Hook      | Connects React to queries, changes and services           | Renders                                 |
-| Service   | Work with several steps or with a memory, such as uploads | Knows about React                       |
-| Utility   | Calculates something from its input                       | Changes or remembers anything           |
-
-- Dependencies go one way: component, hook, service, utility.
-- A feature uses the components and hooks of another feature, never its services, utilities or constants. What two features need moves to `common/`.
-- A new responsibility gets its own file. ESLint warns at 200 lines: split the file if it does more than one job.
-
-## File names
-
-Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces it in `src/`.
-
-| Content              | File                               | Folder               |
-| -------------------- | ---------------------------------- | -------------------- |
-| Component            | `folder-table.component.tsx`       | `components/`        |
-| Styles               | `folder-table.module.css`          | beside the component |
-| Hook                 | `use-folder.hook.ts`               | `hooks/`             |
-| Context              | `filegrove.context.ts`             | `contexts/`          |
-| Layout of React Aria | `node-table.layout.ts`             | `layouts/`           |
-| Service              | `upload-queue.service.ts`          | `services/`          |
-| Pure function        | `format-file-size.utility.ts`      | `utilities/`         |
-| Constant             | `page-size.constant.ts`            | `constants/`         |
-| Type                 | `node-action.type.ts`              | `types/`             |
-| Unit test            | `format-file-size.utility.spec.ts` | beside the code      |
-| Browser test         | `folder-table.e2e-spec.ts`         | `test/e2e/`          |
-
-- One component per file. No `index`, `helper`, `misc` or `utils` files.
-- Relative imports end in `.js`, so the published types work in every app.
+| Feature         | What the user does with it                                            |
+| --------------- | --------------------------------------------------------------------- |
+| `drive`         | Uses the whole drive. Puts the other features together on one page    |
+| `items`         | Nothing by itself: what an item is, how it is loaded, shown, changed  |
+| `file-list`     | Sees the items of a place, selects them and opens their menu          |
+| `folder-path`   | Sees where they are, and goes back to a folder above                  |
+| `sections`      | Goes to another section                                               |
+| `search`        | Finds items by name                                                   |
+| `drag-drop`     | Drags items into a folder, and files from the computer into the drive |
+| `create-folder` | Creates a folder, also around items that are selected                 |
+| `rename`        | Renames an item                                                       |
+| `move`          | Moves items without dragging                                          |
+| `star`          | Stars an item                                                         |
+| `trash`         | Moves items to the trash and back, deletes them, leaves them          |
+| `uploads`       | Uploads files and folders, and replaces a file                        |
+| `downloads`     | Downloads a file, or several items as a zip                           |
+| `preview`       | Looks at files without downloading them                               |
+| `sharing`       | Shares an item with people, or with everyone who has its link         |
+| `ownership`     | Gives an item to someone else                                         |
+| `storage`       | Sees how much space is used                                           |
+| `visiting`      | Opens a link without an account                                       |
 
 ## Types
 
 - No `any`, no `@ts-ignore`, no non-null `!`. Use `unknown` and narrow it. Do not cast to silence the compiler.
-- Named types live only in `.type.ts` files. The props of a component that nobody else needs can stand in its signature.
 - Every named function declares its return type.
 - Use unions of strings instead of enums.
 - Types of requests, answers and failures come from `@filegrove/sdk`. Never repeat them here.
@@ -81,7 +70,7 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 
 - Function components only, with a named export.
 - Build menus, dialogs, tables and other controls with React Aria Components. Never make a `div` clickable.
-- Wrap a React Aria component in `common/components` when a second place needs the same look.
+- Wrap a React Aria component in `shared/ui` when a second place needs the same look.
 - Derive values while rendering. An effect is only for talking to something outside React, and says in a comment what that is.
 - Do not add `useMemo` or `useCallback` without a reason you can name.
 - Every list and screen handles loading, empty, failed and full.
@@ -90,12 +79,12 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 
 - Everything that comes from core lives in TanStack Query. Never copy it into other state.
 - `useLocation` holds the place on screen. The app can own it, so change it only through `navigate`.
-- Query keys come from one constant per feature, and hooks are the only place that uses them.
+- Query keys come from the `constants.ts` of a feature, and hooks are the only place that uses them.
 - State stays in the component that needs it. Context is for what the whole drive shares. There is no store library.
 - Only stars change on screen before core answers. Everything else waits.
 - Send changes of items through `useNodeChange`, which does the next rule for you and tells the app through `onChange`. Only stars have a hook of their own.
 - What the app is told has ids and codes only. Never add names, passwords, tokens or links to `onChange` or `onError`.
-- Uploads go on without a component, so `UploadQueueService` holds them outside of React. `useUploadItems` reads them, and `useUploadQueue` changes them.
+- Uploads go on without a component, so `UploadQueue` holds them outside of React. `useUploadItems` reads them, and `useUploadQueue` changes them.
 - After a change, invalidate every list it may touch. A list too many is better than old data.
 - Every request goes through [the SDK](../sdk/README.md): `useDrive` for users, and `VisitorClient` for links. It holds the token, tries again when that makes sense, and throws `FilegroveError`. So queries here never retry. If the SDK lacks something, add it there.
 - A client belongs to one user. When someone else signs in, `ConnectedDrive` starts again with a new one, so nothing of the last user stays.
@@ -109,15 +98,15 @@ Every file is `kebab-case.<kind>.ts` inside the matching folder. ESLint enforces
 - Use the variables of `filegrove-frame.module.css`. No fixed colours in other files.
 - An app can set the `--fg-*` variables. Their names and meaning are public. Ours start with `--_`.
 - The look comes from the name: the deep sidebar in `band.module.css`, the trees of `Grove`, and the leaf corners of the main button. It follows `--fg-accent`, so an app changes it with one colour.
-- Items have solid pictures of our own, in `node-pictures.constant.ts`. Line icons are for actions and sections. Leave out tinted tiles, lines between rows and outlines that say nothing.
+- Items have solid pictures of our own, in `node-pictures.ts` of `items`. Line icons are for actions and sections. Leave out tinted tiles, lines between rows and outlines that say nothing.
 - Use logical properties: `margin-inline-start`, never `margin-left`. Stylelint enforces it.
 - The layout follows the width of the drive with `@container filegrove`, never the window with `@media`.
 - Style states through the `data-*` attributes of React Aria.
 
 ## Languages
 
-- No text outside `src/i18n`. English and Arabic are written in the same change.
-- Everything else is in English: code, comments, tests, demo data, documentation and commits. Arabic letters are only in `src/i18n/constants/arabic.constant.ts`, and tests take Arabic text from there.
+- No text outside `src/messages`. English and Arabic are written in the same change.
+- Everything else is in English: code, comments, tests, demo data, documentation and commits. Arabic letters are only in `src/messages/arabic.ts`, and tests take Arabic text from there.
 - Texts with values are functions, so each language can order and count in its own way.
 - Put names of files and people in `<bdi>`, because they can be in the other direction.
 - Format numbers, dates and sizes with `Intl` and the language of the drive.

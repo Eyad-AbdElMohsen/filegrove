@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
-import { Filegrove } from '../../src/filegrove.component.js';
-import type { FilegroveProps } from '../../src/types/filegrove-props.type.js';
+import { Filegrove } from '../../src/filegrove.js';
+import type { FilegroveProps } from '../../src/shared/types.js';
 
 export async function openShareDialog(
   tab: 'People' | 'Links',

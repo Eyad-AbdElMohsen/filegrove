@@ -2,8 +2,8 @@ import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { ARABIC } from '../../src/i18n/constants/arabic.constant.js';
-import { ENGLISH } from '../../src/i18n/constants/english.constant.js';
+import { ARABIC } from '../../src/messages/arabic.js';
+import { ENGLISH } from '../../src/messages/english.js';
 import { createLocalFiles } from './support/create-local-files.js';
 import { createUserClient } from './support/create-user-client.js';
 

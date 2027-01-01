@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { ARABIC } from '../../src/i18n/constants/arabic.constant.js';
+import { ARABIC } from '../../src/messages/arabic.js';
 import { createFile } from '../mocks/create-node.js';
 import { MONA_SESSION } from '../mocks/users.constant.js';
 

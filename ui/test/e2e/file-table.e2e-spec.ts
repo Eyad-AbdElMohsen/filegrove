@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator } from '@playwright/test';
 import type { DriveClient } from '@filegrove/sdk';
-import { ARABIC } from '../../src/i18n/constants/arabic.constant.js';
+import { ARABIC } from '../../src/messages/arabic.js';
 import { createUserClient } from './support/create-user-client.js';
 
 const FOLDER_COUNT = 500;

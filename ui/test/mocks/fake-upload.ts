@@ -1,6 +1,6 @@
 import type { Node, UploadRunOptions } from '@filegrove/sdk';
 import { vi } from 'vitest';
-import type { FileUpload } from '../../src/features/uploads/types/new-upload.type.js';
+import type { FileUpload } from '../../src/features/uploads/types.js';
 
 /** An upload of the SDK that a test moves on by hand. */
 export class FakeUpload implements FileUpload {

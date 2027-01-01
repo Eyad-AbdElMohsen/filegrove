@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { DriveClient } from '@filegrove/sdk';
-import { ARABIC } from '../../src/i18n/constants/arabic.constant.js';
-import { ENGLISH } from '../../src/i18n/constants/english.constant.js';
+import { ARABIC } from '../../src/messages/arabic.js';
+import { ENGLISH } from '../../src/messages/english.js';
 import { createUserClient } from './support/create-user-client.js';
 import { uploadFile } from './support/upload-file.js';
 
