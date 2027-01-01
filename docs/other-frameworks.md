@@ -42,31 +42,26 @@ If your variables come from `ConfigModule`, create the client in a provider with
 
 All four steps, for the App Router.
 
-**1. Run Filegrove** on another port, because Next.js uses 3000 too. You need Docker. Create the file `core/.env` in this repository:
+**1. Run Filegrove** on another port, because Next.js uses 3000 too. You need Docker. Make a folder for it outside your app, and create the file `.env` there:
 
 ```bash
 API_PORT=3010
 ALLOWED_ORIGINS=http://localhost:3000
 ```
 
-If something else uses 5432 or 8333, also add `DATABASE_PORT=5433` or `STORAGE_PORT=8334`. Then run this in the folder `core`:
+If something else uses 8333, also add `STORAGE_PORT=8334`. Then run this in the same folder:
 
 ```bash
-docker compose up --build --wait api
+curl -o compose.yaml https://raw.githubusercontent.com/Eyad-AbdElMohsen/filegrove/main/docs/compose.yaml
+docker compose up --wait
 ```
 
-**2. Install the packages.** They are not published yet, so make them yourself with Node.js 24. Run these in the folder `sdk`, and then again in the folder `ui`:
+In Windows PowerShell, write `curl.exe` instead of `curl`. When the command ends, http://localhost:3010/v1/health answers.
+
+**2. Install the packages** in your app:
 
 ```bash
-npm ci
-npm run build
-npm pack --silent
-```
-
-Install both in your app, with the path from there to this repository:
-
-```bash
-npm install ../filegrove/sdk/filegrove-sdk-0.1.0.tgz ../filegrove/ui/filegrove-react-0.1.0.tgz
+npm install @filegrove/sdk @filegrove/react
 ```
 
 And add these to `.env.local`. This key is only for your computer. It must never reach a browser, so never call it `NEXT_PUBLIC_…`.

@@ -1,8 +1,12 @@
 # Filegrove for React
 
-The file drive of [Filegrove](../README.md) as one component. Your users get folders, uploads, sharing, links, search and trash inside your app.
+A React file manager component, like Google Drive inside your app. Your users get folders, file uploads, sharing, links, previews, search and trash. It is open source and self-hosted, and the files stay in storage that you choose.
 
-![The drive inside an app](../docs/images/drive.png)
+```bash
+npm install @filegrove/sdk @filegrove/react
+```
+
+![The drive inside an app](https://raw.githubusercontent.com/Eyad-AbdElMohsen/filegrove/main/docs/images/drive.png)
 
 ```tsx
 import { Filegrove } from '@filegrove/react';
@@ -17,22 +21,26 @@ export function FilesPage({ userId }: { userId: string | number }) {
 }
 ```
 
-That is the whole page. It needs React 19, and one route in your backend that says who is signed in. [Get started](../docs/get-started.md) shows both, and how to install the packages.
+That is the whole page. It needs React 19, [the server of Filegrove](https://github.com/Eyad-AbdElMohsen/filegrove#readme), which runs in Docker, and one route in your backend that says who is signed in. **[Get started](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/get-started.md)** shows all of it in four steps.
 
 > Show it only while someone is signed in, and keep the `key`. Without it, the next person on the same page could see and change the files of the last one, for up to 15 minutes.
 
+**Do you work with an AI assistant?** Tell it to read `node_modules/@filegrove/react/filegrove-for-ai.md`. It has all the steps, the rules and the API.
+
 ## What else it can do
 
-| You want to                             | Read                                                                                |
-| --------------------------------------- | ----------------------------------------------------------------------------------- |
-| Change colours, texts or language       | [Fit the drive into your app](../docs/customize-the-drive.md)                       |
-| See every setting                       | [All settings](../docs/customize-the-drive.md#all-settings)                         |
-| Use it in Vue, Angular or a plain page  | [Without React](../docs/customize-the-drive.md#without-react)                       |
-| Use the files in components of your own | [Build your own screens](../docs/your-own-screens.md)                               |
-| Show links inside your app              | [Your own page for links](../docs/sharing-and-links.md#show-links-on-your-own-page) |
-| Find out why something does not work    | [When something goes wrong](../docs/when-something-goes-wrong.md)                   |
+| You want to                             | Read                                                                                                                                     |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Change colours, texts or language       | [Fit the drive into your app](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/customize-the-drive.md)                       |
+| See every setting                       | [All settings](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/customize-the-drive.md#all-settings)                         |
+| Use it in Vue, Angular or a plain page  | [Without React](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/customize-the-drive.md#without-react)                       |
+| Use the files in components of your own | [Build your own screens](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/your-own-screens.md)                               |
+| Show links inside your app              | [Your own page for links](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/sharing-and-links.md#show-links-on-your-own-page) |
+| Find out why something does not work    | [When something goes wrong](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/when-something-goes-wrong.md)                   |
 
 ## Develop
+
+This is for the code in [the repository](https://github.com/Eyad-AbdElMohsen/filegrove), not for an app that uses the package.
 
 1. In `../core`, run `docker compose up -d --build --wait api`.
 2. In `../sdk`, run `npm ci` and `npm run build`. Repeat the build after you change it.
@@ -48,7 +56,7 @@ That is the whole page. It needs React 19, and one route in your backend that sa
 
 If core runs elsewhere, set `FILEGROVE_URL` and `FILEGROVE_API_KEY`.
 
-The rules for the code are in [AGENTS.md](AGENTS.md) and [../AGENTS.md](../AGENTS.md).
+The rules for the code are in [AGENTS.md](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/ui/AGENTS.md) and [../AGENTS.md](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/AGENTS.md).
 
 ## License
 

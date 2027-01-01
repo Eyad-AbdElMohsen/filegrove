@@ -1,24 +1,24 @@
 # Filegrove for AI assistants
 
-Give this file to an AI assistant, together with a request such as "add a files page to my app". It is enough alone: it has the steps, the rules and the reference of the REST API. [The documentation](./README.md) for people says more.
+Give this file to an AI assistant, together with a request such as "add a files page to my app". It is enough alone: it has the steps, the rules and the reference of the REST API. [The documentation](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/README.md) for people says more.
 
 Filegrove is a self-hosted file drive: folders, uploads, sharing, links, search and trash.
 
-| Part                    | What it is                                                                   | Read more                           |
-| ----------------------- | ---------------------------------------------------------------------------- | ----------------------------------- |
-| core                    | A service with a REST API. Runs in Docker, with PostgreSQL 16 and S3 storage | [core](../core/README.md)           |
-| `@filegrove/sdk/server` | For the backend: the route for the frontend, users, and files                | [sdk](../sdk/README.md)             |
-| `@filegrove/sdk`        | For the browser: files of the signed-in user, uploads, links                 | [sdk](../sdk/README.md)             |
-| `@filegrove/react`      | The whole drive as a component, also for pages without React                 | [ui](../ui/README.md)               |
-| The connect route       | What a backend in another language answers to the browser                    | [connect-route](./connect-route.md) |
+| Part                    | What it is                                                                   | Read more                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| core                    | A service with a REST API. Runs in Docker, with PostgreSQL 16 and S3 storage | [core](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/core/README.md)                 |
+| `@filegrove/sdk/server` | For the backend: the route for the frontend, users, and files                | [sdk](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/sdk/README.md)                   |
+| `@filegrove/sdk`        | For the browser: files of the signed-in user, uploads, links                 | [sdk](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/sdk/README.md)                   |
+| `@filegrove/react`      | The whole drive as a component, also for pages without React                 | [ui](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/ui/README.md)                     |
+| The connect route       | What a backend in another language answers to the browser                    | [connect-route](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/connect-route.md) |
 
-Nothing is published yet: there is no Docker image to pull and no npm package to install. The developer needs the repository `filegrove` on their computer, so ask where it is.
+The server is the Docker image `ghcr.io/eyad-abdelmohsen/filegrove:0.1.0`. The two packages are on npm.
 
 ## Instructions for the assistant
 
 1. Look at the app first: its backend framework, how it finds the signed-in user, its frontend framework and its ports. Ask only for what the code does not tell.
 2. Follow [the four steps](#add-a-files-page) in order. Do the check at the end before you add more.
-3. Do not guess names. The types of the SDK have every method and error code, and this file has every route. If you cannot read the types, ask for the page of [the documentation](./README.md) about it.
+3. Do not guess names. The types of the SDK have every method and error code, and this file has every route. If you cannot read the types, ask for the page of [the documentation](https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/README.md) about it.
 4. Keep these rules. Breaking one is a security hole:
    - The API key stays on the backend. It never reaches a browser, a mobile app, a public environment variable (`NEXT_PUBLIC_*`, `VITE_*`) or a log.
    - `getUser` reads your session, never the body, query or path that the browser sends. A user whom the app has blocked counts as not signed in.
@@ -58,21 +58,24 @@ browser ── own session ──> app backend ── API key ──> core
 
 The examples use Express, and React with Vite. Do the same in the frameworks of the app.
 
-**1. Run Filegrove.** It needs Docker. In the folder `core` of the repository:
+**1. Run Filegrove.** It needs Docker. In a folder of its own, outside the app:
 
 ```bash
-docker compose up --build --wait api
+curl -o compose.yaml https://raw.githubusercontent.com/Eyad-AbdElMohsen/filegrove/main/docs/compose.yaml
+docker compose up --wait
 ```
 
-It uses the ports 3000, 5432 and 8333. If one is taken, set only that one in `core/.env`: `API_PORT=3010`, `DATABASE_PORT=5433` or `STORAGE_PORT=8334`. It accepts browsers from `http://localhost:5173` only. If the frontend has another address, set `ALLOWED_ORIGINS=http://localhost:4200` there too. Filegrove is ready when the command ends, and `http://localhost:3000/v1/health` answers.
+In Windows PowerShell, write `curl.exe` instead of `curl`. It uses the ports 3000 and 8333. If one is taken, set only that one in the file `.env` beside `compose.yaml`: `API_PORT=3010` or `STORAGE_PORT=8334`. It accepts browsers from `http://localhost:5173` only. If the frontend has another address, set `ALLOWED_ORIGINS=http://localhost:4200` there too. Filegrove is ready when the command ends, and `/v1/health` answers, such as `http://localhost:3000/v1/health` without another `API_PORT`.
 
-**2. Install the packages.** Building them needs Node.js 24. Run `npm ci`, `npm run build` and `npm pack` in the folder `sdk`, and then in `ui`. Then install the files that this makes, with the path to the repository:
+To use a PostgreSQL 16 server that the developer already has, create a database there whose owner is its user. Set `DATABASE_URL=postgresql://user:password@host.docker.internal:5432/filegrove` in the same `.env`. In the container, `localhost` is not this computer. On Linux, the server must also accept connections from the network of Docker. Then run `docker compose up --wait --scale database=0`.
+
+**2. Install the packages:**
 
 ```bash
 # In the backend:
-npm install ../filegrove/sdk/filegrove-sdk-0.1.0.tgz
+npm install @filegrove/sdk
 # In the frontend, or in an app that is both:
-npm install ../filegrove/sdk/filegrove-sdk-0.1.0.tgz ../filegrove/ui/filegrove-react-0.1.0.tgz
+npm install @filegrove/sdk @filegrove/react
 ```
 
 Add this to the environment of the backend:
@@ -106,7 +109,7 @@ app.use(
 ```
 
 - **NestJS with Express:** call the handler with `(request, response, next)` in a controller with `@All(['', 'users'])`. Use `@Controller('api/filegrove')`, or `@Controller('filegrove')` if the app has the global prefix `api`. A guard that refuses must throw `UnauthorizedException`. With `ConfigModule`, create the client in a provider, with `new FilegroveClient({ url, apiKey })`.
-- **Next.js, Hono and others with a web `Request`:** use `filegrove.handler({ getUser })` for `GET` and `POST`. In Next.js, the file is `app/api/filegrove/[[...path]]/route.ts`. It also uses port 3000, so set `API_PORT=3010` and `ALLOWED_ORIGINS=http://localhost:3000` in `core/.env`, and `FILEGROVE_URL=http://localhost:3010` in `.env.local` of the app. The file with `<Filegrove />` starts with `'use client'`.
+- **Next.js, Hono and others with a web `Request`:** use `filegrove.handler({ getUser })` for `GET` and `POST`. In Next.js, the file is `app/api/filegrove/[[...path]]/route.ts`. It also uses port 3000, so set `API_PORT=3010` and `ALLOWED_ORIGINS=http://localhost:3000` in the `.env` of step 1, and `FILEGROVE_URL=http://localhost:3010` in `.env.local` of the app. The file with `<Filegrove />` starts with `'use client'`.
 - **Another language:** write [the connect route](#the-connect-route) yourself.
 
 **4. Add one component to the frontend,** on a page for signed-in users:
@@ -126,7 +129,7 @@ export function FilesPage({ userId }: { userId: string | number }) {
 
 It calls `/api/filegrove` at the address of the page. If the backend has another port, forward `/api` to it, in Vite with `server: { proxy: { '/api': 'http://localhost:4000' } }`.
 
-Without React 19, import `mountFilegrove` from `@filegrove/react/mount`, and the same styles. `const drive = mountFilegrove(element)` shows the drive, and `drive.unmount()` takes it away. Call that when the user signs out.
+Without React 19, import `mountFilegrove` from `@filegrove/react/mount`, and the same styles. `const drive = mountFilegrove(element)` shows the drive, and `drive.unmount()` takes it away. Call that when the user signs out. In an app with React 18 or older, npm refuses the package because it asks for React 19. The script has its own React inside, so install it with `npm install --legacy-peer-deps @filegrove/sdk @filegrove/react`.
 
 **Check:** sign in, open the page, upload a file, reload, and download it. Then sign in as someone else without a reload, and see that the files of the first user are gone.
 
@@ -440,14 +443,15 @@ Environment variables. Core stops at startup when one is missing or not valid, a
 
 ## Go to production
 
-1. Build the image in the root of the repository with `docker build -f core/Dockerfile .` Do not deploy `compose.yaml`: its secrets are public.
+1. Use the image `ghcr.io/eyad-abdelmohsen/filegrove:0.1.0`. Do not deploy `compose.yaml`: its secrets are public.
 2. Prepare a PostgreSQL 16 database and a private bucket, and set the settings above. Make each secret with `openssl rand -hex 32`.
 3. Before each new version, run the image once with `npm run migration:deploy`, then start it. `/v1/health` tells if it is ready.
 4. Put HTTPS in front of core and set `TRUSTED_PROXY_COUNT`.
-5. Set `ALLOWED_ORIGINS` to the address of the app, and allow `PUT` from it in the CORS rules of the bucket.
-6. Delete incomplete multipart uploads after 8 days, and everything under `zips/` after 2 days, with lifecycle rules of the bucket.
-7. If the app has a Content Security Policy, add the address of core to `connect-src`, and the address of storage to `connect-src`, `frame-src`, `img-src` and `media-src`. The drive also needs `style-src-attr 'unsafe-inline'`. With a nonce for styles, repeat it in `<meta property="csp-nonce" nonce="...">`.
-8. Back up both the database and the bucket. Neither is enough alone.
+5. In the backend, set `FILEGROVE_URL` to the address that it uses for core, `FILEGROVE_PUBLIC_URL` to the one that browsers use, and `FILEGROVE_API_KEY` to the `API_KEY` of core.
+6. Set `ALLOWED_ORIGINS` to the address of the app, and allow `PUT` from it in the CORS rules of the bucket.
+7. Delete incomplete multipart uploads after 8 days, and everything under `zips/` after 2 days, with lifecycle rules of the bucket.
+8. If the app has a Content Security Policy, add the address of core to `connect-src`, and the address of storage to `connect-src`, `frame-src`, `img-src` and `media-src`. The drive also needs `style-src-attr 'unsafe-inline'`. With a nonce for styles, repeat it in `<meta property="csp-nonce" nonce="...">`.
+9. Back up both the database and the bucket. Neither is enough alone.
 
 On Amazon S3, core needs `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`, `s3:ListBucket`, `s3:AbortMultipartUpload` and `s3:ListMultipartUploadParts`.
 
@@ -465,4 +469,3 @@ On Amazon S3, core needs `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`, `s3:
 | `STORAGE_FAILED` or `NETWORK_FAILED` when a backend uploads | It cannot reach the address of storage that browsers use               |
 | The drive is not visible                                    | Its parent has no height, or `styles.css` is not imported              |
 | Browser cannot reach a signed URL                           | `STORAGE_PUBLIC_ENDPOINT` is not an address that the browser can open  |
-| `npm install @filegrove/react` says 404                     | Not published yet. Build it as step 2 says                             |

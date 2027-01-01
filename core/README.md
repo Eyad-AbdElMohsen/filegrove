@@ -2,7 +2,7 @@
 
 The backend of [Filegrove](../README.md). It keeps the folders, the names and who may see what, and offers all of it as a REST API. It is written with NestJS, and uses PostgreSQL and any S3-compatible storage.
 
-> Not released yet. The API can still change.
+It is released as the Docker image `ghcr.io/eyad-abdelmohsen/filegrove`. [Get started](../docs/get-started.md) runs it. This page is about its code.
 
 ## Look around
 

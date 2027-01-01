@@ -5,3 +5,4 @@ coverage/
 *.tgz
 *.tsbuildinfo
 test/package/app/package-lock.json
+filegrove-for-ai.md

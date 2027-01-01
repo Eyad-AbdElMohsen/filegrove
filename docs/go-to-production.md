@@ -2,11 +2,11 @@
 
 On your computer, one command started everything. On a server, you need a PostgreSQL 16 database, a storage bucket, and new secrets.
 
-> `compose.yaml` is for local use. Its password, API key and secrets are public, so do not deploy it as it is.
+> [`compose.yaml`](compose.yaml) is for local use. Its password, API key and secrets are public, so do not deploy it as it is.
 
 ## Deploy
 
-1. Build the image in the root of the repository with `docker build -f core/Dockerfile -t filegrove .`, and have the database and [the bucket](#your-storage) ready.
+1. Use the image `ghcr.io/eyad-abdelmohsen/filegrove:0.1.0`, with the version that you tested and not `latest`. Have the database and [the bucket](#your-storage) ready.
 2. Set the variables from [.env.example](../core/.env.example), with new random values for `API_KEY`, `USER_TOKEN_SECRET` and `SHARE_LINK_SECRET`. [Your storage](#your-storage) explains the ones that begin with `STORAGE_`.
 3. Before each new version, run the image once with the command `npm run migration:deploy`.
 4. Start the image. It listens on port 3000, and `/v1/health` tells if it is ready. Put HTTPS in front of it, and set `TRUSTED_PROXY_COUNT`.

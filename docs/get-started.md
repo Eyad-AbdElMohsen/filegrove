@@ -4,28 +4,30 @@ Four steps, and your app has a files page. The examples use Express, and React w
 
 **Do you use something else?** For [Next.js](other-frameworks.md#nextjs), [NestJS](other-frameworks.md#nestjs), [Python](connect-route.md), older React, Vue and others, see [other frameworks](other-frameworks.md) first.
 
-You need Docker, Node.js 24, this repository on your computer, and React 19 in your frontend. If you tried the playground or the demo of this repository, stop it first: it uses the port of Vite.
+You need Docker, Node.js 22 or newer, and React 19 in your frontend.
 
 ## 1. Run Filegrove
 
-In the folder [`core`](../core) of this repository:
+Make a folder for it, such as `filegrove`, and run this there. It downloads [one file](compose.yaml) and starts Filegrove with a database and storage:
 
 ```bash
-docker compose up --build --wait api
+curl -o compose.yaml https://raw.githubusercontent.com/Eyad-AbdElMohsen/filegrove/main/docs/compose.yaml
+docker compose up --wait
 ```
 
-When the command ends, Filegrove is running. To see for yourself, open http://localhost:3000/v1/health.
+In Windows PowerShell, write `curl.exe` instead of `curl`.
+
+When the command ends, Filegrove is running. To see for yourself, open http://localhost:3000/v1/health, or the port that you chose.
 
 If it stops with `ports are not available` or `port is already allocated`, open this:
 
 <details>
 <summary>A port is taken, or your frontend is not at http://localhost:5173</summary>
 
-Filegrove uses the ports 3000, 5432 and 8333. If one is taken, create the file `core/.env` and choose another one there. You need only the lines for the ports that are taken:
+Filegrove uses the ports 3000 and 8333. If one is taken, create the file `.env` beside `compose.yaml` and choose another one there. You need only the line for the port that is taken:
 
 ```bash
 API_PORT=3010
-DATABASE_PORT=5433
 STORAGE_PORT=8334
 ```
 
@@ -35,24 +37,42 @@ It accepts browsers from `http://localhost:5173`, where Vite runs. If your front
 ALLOWED_ORIGINS=http://localhost:4200
 ```
 
-Then run the command again.
+Then run `docker compose up --wait` again.
+
+</details>
+
+<details>
+<summary>You already have a PostgreSQL server</summary>
+
+Filegrove can use it, with a database of its own. It is tested with PostgreSQL 16:
+
+```sql
+CREATE ROLE filegrove LOGIN PASSWORD 'choose-a-password';
+CREATE DATABASE filegrove OWNER filegrove;
+```
+
+Add its address to the file `.env` beside `compose.yaml`. Filegrove runs in a container, where `localhost` is the container itself. Write `host.docker.internal` for your computer:
+
+```bash
+DATABASE_URL=postgresql://filegrove:choose-a-password@host.docker.internal:5432/filegrove
+```
+
+Then start Filegrove without the database that comes with it:
+
+```bash
+docker compose up --wait --scale database=0
+```
+
+On Linux, your PostgreSQL server must also accept connections from the network of Docker.
 
 </details>
 
 ## 2. Tell your backend where it is
 
-The packages are not on npm yet, so you make them yourself. Run these in the folder `sdk`, and then again in the folder `ui`:
+In the folder of **your backend**:
 
 ```bash
-npm ci
-npm run build
-npm pack --silent
-```
-
-Then install the SDK. Do this in the folder of **your backend**. The examples expect this repository beside it, in a folder called `filegrove`, so change the path if yours is elsewhere. From a folder such as `my-app/backend`, it starts with `../../filegrove`:
-
-```bash
-npm install ../filegrove/sdk/filegrove-sdk-0.1.0.tgz
+npm install @filegrove/sdk
 ```
 
 And add these to the environment of your backend, such as its `.env` file:
@@ -103,10 +123,10 @@ In Windows PowerShell, write `curl.exe` instead of `curl`. The answer `{"error":
 
 ## 4. Add one component to your frontend
 
-In the folder of **your frontend**, with the same path as in step 2:
+In the folder of **your frontend**:
 
 ```bash
-npm install ../filegrove/sdk/filegrove-sdk-0.1.0.tgz ../filegrove/ui/filegrove-react-0.1.0.tgz
+npm install @filegrove/sdk @filegrove/react
 ```
 
 ```tsx

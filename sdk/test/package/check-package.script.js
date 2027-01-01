@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 const APP = join(import.meta.dirname, 'app');
@@ -28,6 +28,11 @@ try {
   );
   const [{ filename }] = JSON.parse(packed);
   run(`npm install --no-save ${filename}`);
+
+  assert(
+    existsSync(join(APP, 'node_modules/@filegrove/sdk/filegrove-for-ai.md')),
+    'The package came without the guide for AI assistants',
+  );
 
   run('npx tsc -p tsconfig.json');
   run('npx tsc -p tsconfig.browser.json');
