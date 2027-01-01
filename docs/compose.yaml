@@ -1,0 +1,88 @@
+# Filegrove for your computer, from the released image. Save this file as
+# compose.yaml in a folder of its own, and run: docker compose up --wait
+#
+# The password, key and secrets here are public, so ports bind to loopback only.
+# For a server, read
+# https://github.com/Eyad-AbdElMohsen/filegrove/blob/main/docs/go-to-production.md
+name: filegrove-local
+
+services:
+  # Not needed with a PostgreSQL server of your own. Create a database for
+  # Filegrove there, owned by its user, and add to the file .env beside this one:
+  # DATABASE_URL=postgresql://user:password@host.docker.internal:5432/filegrove
+  # Then run: docker compose up --wait --scale database=0
+  # In a container, localhost is the container, so write host.docker.internal for
+  # this computer. On Linux, PostgreSQL must also accept Docker's network.
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: filegrove
+      POSTGRES_PASSWORD: filegrove
+      POSTGRES_DB: filegrove
+    volumes:
+      - database-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U filegrove']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  # Speaks the S3 API. Browsers send files straight to it.
+  storage:
+    image: chrislusf/seaweedfs:4.59
+    environment:
+      AWS_ACCESS_KEY_ID: filegrove
+      AWS_SECRET_ACCESS_KEY: local-only-storage-secret
+      S3_BUCKET: filegrove
+    ports:
+      - '127.0.0.1:${STORAGE_PORT:-8333}:8333'
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      test: ['CMD', 'curl', '-fs', 'http://127.0.0.1:8333/healthz']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Creates and updates the tables, then exits.
+  migrate:
+    image: &image ghcr.io/eyad-abdelmohsen/filegrove:0.1.0
+    command: ['npm', 'run', 'migration:deploy']
+    environment: &api-environment
+      DATABASE_URL: ${DATABASE_URL:-postgresql://filegrove:filegrove@database:5432/filegrove}
+      API_KEY: local-only-api-key-never-use-in-production
+      USER_TOKEN_SECRET: local-only-token-secret-never-use-in-production
+      SHARE_LINK_SECRET: local-only-link-secret-never-use-in-production
+      STORAGE_ENDPOINT: http://storage:8333
+      STORAGE_PUBLIC_ENDPOINT: http://localhost:${STORAGE_PORT:-8333}
+      STORAGE_BUCKET: filegrove
+      STORAGE_ACCESS_KEY_ID: filegrove
+      STORAGE_SECRET_ACCESS_KEY: local-only-storage-secret
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
+    # Lets DATABASE_URL reach a server on this computer, also on Linux.
+    extra_hosts: &hosts
+      - 'host.docker.internal:host-gateway'
+    depends_on:
+      database:
+        condition: service_healthy
+
+  api:
+    image: *image
+    environment: *api-environment
+    extra_hosts: *hosts
+    ports:
+      - '127.0.0.1:${API_PORT:-3000}:3000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      storage:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/v1/health']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  database-data:
+  storage-data:
