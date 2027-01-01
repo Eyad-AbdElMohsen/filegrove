@@ -63,6 +63,25 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:package
 
+  # The oldest Node.js that both packages support.
+  node-22:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - run: npm ci && npm run test:package
+        working-directory: sdk
+      - run: npm ci
+        working-directory: ui
+      - run: npx playwright install --with-deps chromium
+        working-directory: ui
+      - run: npm run test:package
+        working-directory: ui
+
   # The SDK, and the UI in a browser, with the real core.
   together:
     runs-on: ubuntu-latest
