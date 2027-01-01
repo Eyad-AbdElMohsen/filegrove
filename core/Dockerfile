@@ -6,8 +6,9 @@ RUN npm ci
 COPY core/ ./
 RUN npm run build && npm prune --omit=dev
 
-# The page for links, which core serves at /shared.
-FROM node:24-alpine AS shared-page
+# The page for links, which core serves at /shared. It is the same for every
+# processor, so this stage runs on the one that builds.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS shared-page
 WORKDIR /app/sdk
 COPY sdk/package.json sdk/package-lock.json ./
 RUN npm ci
