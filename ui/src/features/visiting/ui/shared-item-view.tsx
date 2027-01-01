@@ -16,6 +16,8 @@ type SharedItemViewProps = Pick<
   link: SharedLink;
 };
 
+type SharedItemStateProps = { error: Error | null; onRetry: () => void };
+
 /** What a link leads to, once the visitor may see it. */
 export function SharedItemView({
   apiUrl,
@@ -40,11 +42,7 @@ export function SharedItemView({
   }
 
   if (!item) {
-    return error ? (
-      <ErrorState error={error} onRetry={retry} />
-    ) : (
-      <LoadingState />
-    );
+    return <SharedItemState error={error} onRetry={retry} />;
   }
 
   return item.node.type === 'folder' ? (
@@ -61,5 +59,17 @@ export function SharedItemView({
       file={item.node}
       reader={reader}
     />
+  );
+}
+
+/** What is on screen before the item is. */
+function SharedItemState({
+  error,
+  onRetry,
+}: SharedItemStateProps): ReactElement {
+  return error ? (
+    <ErrorState error={error} onRetry={onRetry} />
+  ) : (
+    <LoadingState />
   );
 }

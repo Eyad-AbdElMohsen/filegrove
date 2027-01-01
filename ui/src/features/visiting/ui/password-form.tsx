@@ -9,14 +9,14 @@ import { Grove } from '../../../shared/ui/grove.js';
 import { TextField } from '../../../shared/ui/text-field.js';
 import styles from './password-form.module.css';
 
-/** What core allows. */
-const MAX_LENGTH = 128;
-
 type PasswordFormProps = {
   error: Error | null;
   isPending: boolean;
   onSubmit: (password: string) => void;
 };
+
+/** What core allows. */
+const MAX_LENGTH = 128;
 
 /** Stands in for the item until the visitor knows the password. */
 export function PasswordForm({

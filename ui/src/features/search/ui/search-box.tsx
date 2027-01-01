@@ -1,34 +1,28 @@
 import { Search, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import type { ReactElement } from 'react';
 import { Input, SearchField } from 'react-aria-components';
 import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
 import { Button } from '../../../shared/ui/button.js';
 import { IconButton } from '../../../shared/ui/icon-button.js';
+import { useSearchText } from '../hooks/use-search-text.js';
 import styles from './search-box.module.css';
-
-/** The longest name that core allows. */
-const MAX_LENGTH = 255;
 
 type SearchBoxProps = {
   onSearch: (search: string | undefined) => void;
   search: string | undefined;
 };
 
+/** The longest name that core allows. */
+const MAX_LENGTH = 255;
+
 /** Searches on Enter or with the button. An empty text goes back to where the search started. */
 export function SearchBox({ onSearch, search }: SearchBoxProps): ReactElement {
   const { messages } = useFilegrove();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [text, setText] = useState(search ?? '');
-  const [shownSearch, setShownSearch] = useState(search);
-
-  // The search also starts and ends elsewhere, such as in the sidebar.
-  if (search !== shownSearch) {
-    setShownSearch(search);
-    setText(search ?? '');
-  }
-
+  const [text, setText] = useSearchText(search);
   const newSearch = text.trim() || undefined;
+  const isNewSearch = newSearch !== undefined && newSearch !== search;
 
   function submit(): void {
     onSearch(newSearch);
@@ -52,7 +46,7 @@ export function SearchBox({ onSearch, search }: SearchBoxProps): ReactElement {
         placeholder={messages.search}
         ref={inputRef}
       />
-      {newSearch !== undefined && newSearch !== search && (
+      {isNewSearch && (
         <Button
           onPress={() => {
             // The button goes away.

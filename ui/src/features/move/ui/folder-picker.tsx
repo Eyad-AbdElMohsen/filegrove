@@ -2,10 +2,9 @@ import type { ReactElement } from 'react';
 import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
 import type { FilegroveLocation } from '../../../shared/types.js';
 import { Button } from '../../../shared/ui/button.js';
-import { ErrorState } from '../../../shared/ui/error-state.js';
-import { LoadingState } from '../../../shared/ui/loading-state.js';
-import { isAccessLost } from '../../../shared/utils/is-access-lost.js';
-import { NodeIcon, useLocationNodes } from '../../items/index.js';
+import { ListState } from '../../../shared/ui/list-state.js';
+import { NodeIcon } from '../../items/index.js';
+import { useFolders } from '../hooks/use-folders.js';
 import styles from './folder-picker.module.css';
 
 type FolderPickerProps = {
@@ -22,17 +21,7 @@ export function FolderPicker({
   onOpenFolder,
 }: FolderPickerProps): ReactElement {
   const { messages } = useFilegrove();
-  const list = useLocationNodes(location);
-  const nodes = isAccessLost(list.error) ? undefined : list.data;
-  const folders = nodes?.filter(({ type }) => type === 'folder');
-
-  // Core lists folders first, so after a file there are no more of them. Only
-  // what others share is listed by time.
-  const canHaveMore =
-    list.hasNextPage &&
-    (location.folderId === undefined && location.section === 'sharedWithMe'
-      ? true
-      : nodes?.at(-1)?.type === 'folder');
+  const { canHaveMore, folders, list } = useFolders(location);
 
   return (
     <div className={styles.picker}>
@@ -65,18 +54,7 @@ export function FolderPicker({
           {messages.showMore}
         </Button>
       )}
-      {list.error ? (
-        <ErrorState
-          error={list.error}
-          onRetry={() => {
-            void (list.isFetchNextPageError
-              ? list.fetchNextPage()
-              : list.refetch());
-          }}
-        />
-      ) : (
-        !nodes && <LoadingState />
-      )}
+      <ListState hasItems={folders !== undefined} list={list} />
     </div>
   );
 }

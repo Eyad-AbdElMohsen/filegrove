@@ -18,26 +18,22 @@ export function NodeDialog({
 }: NodeDialogProps): ReactElement | null {
   const [firstNode] = nodes;
 
+  if (!firstNode) {
+    return null;
+  }
+
   switch (action) {
     case 'rename':
-      return firstNode ? (
-        <RenameDialog node={firstNode} onClose={onClose} />
-      ) : null;
+      return <RenameDialog node={firstNode} onClose={onClose} />;
 
     case 'replace':
-      return firstNode ? (
-        <ReplaceDialog node={firstNode} onClose={onClose} />
-      ) : null;
+      return <ReplaceDialog node={firstNode} onClose={onClose} />;
 
     case 'share':
-      return firstNode ? (
-        <ShareDialog node={firstNode} onClose={onClose} />
-      ) : null;
+      return <ShareDialog node={firstNode} onClose={onClose} />;
 
     case 'offer':
-      return firstNode ? (
-        <OfferDialog node={firstNode} onClose={onClose} />
-      ) : null;
+      return <OfferDialog node={firstNode} onClose={onClose} />;
 
     case 'move':
       return <MoveDialog nodes={nodes} onClose={onClose} />;
@@ -52,8 +48,6 @@ export function NodeDialog({
       return <RemoveDialog nodes={nodes} onClose={onClose} />;
 
     case 'leave':
-      return firstNode ? (
-        <LeaveDialog node={firstNode} onClose={onClose} />
-      ) : null;
+      return <LeaveDialog node={firstNode} onClose={onClose} />;
   }
 }

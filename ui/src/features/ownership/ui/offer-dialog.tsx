@@ -3,12 +3,11 @@ import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
 import { useSession } from '../../../shared/hooks/use-session.js';
-import { Button } from '../../../shared/ui/button.js';
 import { DialogActions } from '../../../shared/ui/dialog-actions.js';
 import { Dialog } from '../../../shared/ui/dialog.js';
 import { PersonPicker } from '../../sharing/index.js';
 import { useSendOffer } from '../hooks/use-send-offer.js';
-import styles from './offer-dialog.module.css';
+import { ChosenPerson } from './chosen-person.js';
 
 type OfferDialogProps = {
   node: NodeView;
@@ -31,6 +30,14 @@ export function OfferDialog({ node, onClose }: OfferDialogProps): ReactElement {
     }
   }
 
+  function chooseAgain(): void {
+    // The offer on its way already lets this person edit.
+    if (!sendOffer.isPending) {
+      sendOffer.reset();
+      setPerson(null);
+    }
+  }
+
   return (
     <Dialog
       isPending={sendOffer.isPending}
@@ -38,27 +45,7 @@ export function OfferDialog({ node, onClose }: OfferDialogProps): ReactElement {
       title={messages.offerTitle(node.name)}
     >
       {person ? (
-        <div className={styles.person}>
-          <bdi className={styles.name}>{person.name}</bdi>
-          {person.details && (
-            <p>
-              <bdi>{person.details}</bdi>
-            </p>
-          )}
-          <Button
-            autoFocus
-            onPress={() => {
-              // The offer on its way already lets this person edit.
-              if (!sendOffer.isPending) {
-                sendOffer.reset();
-                setPerson(null);
-              }
-            }}
-            variant="quiet"
-          >
-            {messages.chooseSomeoneElse}
-          </Button>
-        </div>
+        <ChosenPerson onChooseAgain={chooseAgain} person={person} />
       ) : (
         <PersonPicker
           excludedIds={session ? [session.userId] : []}

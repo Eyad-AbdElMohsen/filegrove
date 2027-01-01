@@ -27,6 +27,12 @@ import { getNodeActions } from '../../items/index.js';
 import { useIsStarChanging } from '../../star/index.js';
 import { useIsTrashChanging } from '../../trash/index.js';
 
+type NodeMenuProps = {
+  label: string;
+  nodes: NodeView[];
+  onAction: (action: NodeAction, nodes: NodeView[]) => void;
+};
+
 const ACTION_ICONS: Record<NodeAction, LucideIcon> = {
   open: Eye,
   share: UserPlus,
@@ -43,12 +49,6 @@ const ACTION_ICONS: Record<NodeAction, LucideIcon> = {
   replace: Replace,
   move: Move,
   group: FolderPlus,
-};
-
-type NodeMenuProps = {
-  label: string;
-  nodes: NodeView[];
-  onAction: (action: NodeAction, nodes: NodeView[]) => void;
 };
 
 /** What the user can do with the items. Shows nothing when that is nothing. */

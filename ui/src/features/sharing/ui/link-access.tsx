@@ -1,15 +1,16 @@
+import type { ShareInput } from '@filegrove/sdk';
 import { useId } from 'react';
 import type { ReactElement } from 'react';
 import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
 import { CopyButton } from '../../../shared/ui/copy-button.js';
 import { ErrorText } from '../../../shared/ui/error-text.js';
-import { Select } from '../../../shared/ui/select.js';
+import { createLink, useSharePageUrl } from '../../share-links/index.js';
 import { useLinkAccess } from '../hooks/use-link-access.js';
 import { useSetLinkAccess } from '../hooks/use-set-link-access.js';
-import { useSharePageUrl } from '../hooks/use-share-page-url.js';
-import { createLink } from '../utils/create-link.js';
-import styles from './link-section.module.css';
-import { RoleSource } from './role-source.js';
+import { getAccessAbove } from '../utils/get-access-above.js';
+import { LinkAccessSelect } from './link-access-select.js';
+import { LinkOpenAbove } from './link-open-above.js';
+import styles from '../../../shared/ui/link-section.module.css';
 
 type LinkAccessProps = {
   isFolder: boolean;
@@ -21,29 +22,17 @@ export function LinkAccess({
   isFolder,
   nodeId,
 }: LinkAccessProps): ReactElement {
-  const { messages, sharePageUrl: appPageUrl } = useFilegrove();
+  const { messages } = useFilegrove();
   const sharePageUrl = useSharePageUrl();
   const headingId = useId();
   const { data: access, error } = useLinkAccess(nodeId);
   const setAccess = useSetLinkAccess(nodeId);
-  const role = access?.role === 'owner' ? 'editor' : (access?.role ?? 'off');
-  // The highest role counts, so the item can only add to a folder above.
-  const isOpenAbove = Boolean(
-    access?.effectiveRole && access.sourceNodeId !== nodeId,
-  );
-  const options = [
-    {
-      label: isOpenAbove ? messages.sameAsFolder : messages.linkOff,
-      value: 'off' as const,
-    },
-    { label: messages.roles.viewer, value: 'viewer' as const },
-    { label: messages.roles.editor, value: 'editor' as const },
-  ];
+  const accessAbove = access ? getAccessAbove(access, nodeId) : null;
 
-  function canChoose(newRole: typeof role): boolean {
-    // Only a page of the app can lead editors to their drive, and the drive
-    // only shows folders.
-    return newRole !== 'editor' || (appPageUrl !== undefined && isFolder);
+  function change(newRole: ShareInput['role'] | null): void {
+    if (!setAccess.isPending) {
+      setAccess.mutate(newRole);
+    }
   }
 
   return (
@@ -53,27 +42,16 @@ export function LinkAccess({
           {messages.anyoneWithLink}
         </h3>
         {access && (
-          <Select
-            label={messages.anyoneWithLink}
-            onChange={(newRole) => {
-              if (!setAccess.isPending) {
-                setAccess.mutate(newRole === 'off' ? null : newRole);
-              }
-            }}
-            options={options.filter(
-              (option) => option.value === role || canChoose(option.value),
-            )}
-            value={role}
+          <LinkAccessSelect
+            access={access}
+            isFolder={isFolder}
+            isOpenAbove={accessAbove !== null}
+            onChange={change}
           />
         )}
       </div>
       <p className={styles.note}>{messages.linkAccessNote}</p>
-      {access?.effectiveRole && isOpenAbove && (
-        <div>
-          <p>{messages.linkOpenAbove(messages.roles[access.effectiveRole])}</p>
-          <RoleSource nodeId={nodeId} sourceNodeId={access.sourceNodeId} />
-        </div>
-      )}
+      {accessAbove && <LinkOpenAbove {...accessAbove} nodeId={nodeId} />}
       <ErrorText error={setAccess.error ?? error} />
       {access?.effectiveRole && sharePageUrl && (
         <CopyButton link={createLink(sharePageUrl, { node: nodeId })} />

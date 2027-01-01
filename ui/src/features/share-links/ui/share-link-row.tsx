@@ -8,39 +8,25 @@ import { CopyButton } from '../../../shared/ui/copy-button.js';
 import { IconButton } from '../../../shared/ui/icon-button.js';
 import { useSharePageUrl } from '../hooks/use-share-page-url.js';
 import { createLink } from '../utils/create-link.js';
+import { describeShareLink } from '../utils/describe-share-link.js';
 import { DeleteShareLink } from './delete-share-link.js';
 import { ShareLinkForm } from './share-link-form.js';
 import styles from './share-link-row.module.css';
 
 type ShareLinkRowProps = { link: ShareLink };
 
+/** One share link, with its form or the question before it is deleted. */
 export function ShareLinkRow({ link }: ShareLinkRowProps): ReactElement {
   const { messages } = useFilegrove();
   const sharePageUrl = useSharePageUrl();
   const { locale } = useLocale();
   const [openPart, setOpenPart] = useState<'form' | 'question' | null>(null);
 
-  function formatDay(date: string): string {
-    return new Date(date).toLocaleDateString(locale, { dateStyle: 'medium' });
-  }
-
   function closePart(): void {
     setOpenPart(null);
   }
 
-  const name = messages.shareLinkFrom(
-    // The time tells links of the same day apart.
-    new Date(link.createdAt).toLocaleString(locale, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }),
-  );
-  const facts = [
-    !link.isActive && messages.linkInactive,
-    link.expiresAt && messages.linkUntil(formatDay(link.expiresAt)),
-    link.hasPassword && messages.linkHasPassword,
-    !link.allowDownload && messages.linkOnlyShows,
-  ].filter((fact) => typeof fact === 'string');
+  const { facts, name } = describeShareLink(link, messages, locale);
 
   return (
     <li className={styles.link}>

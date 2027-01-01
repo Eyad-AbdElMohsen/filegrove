@@ -6,10 +6,13 @@ import { saveUrl } from '../../../shared/services/save-url.js';
 import { useRefreshRecent } from '../../items/index.js';
 import { useBuildZip } from './use-build-zip.js';
 
-/** Returns a function that saves one file as it is, and all else as a zip. */
-export function useDownload(): (
+/** Fails when the files cannot be saved, or the drive goes away first. */
+export type DownloadNodes = (
   nodes: Pick<NodeView, 'id' | 'type'>[],
-) => Promise<void> {
+) => Promise<void>;
+
+/** Returns a function that saves one file as it is, and all else as a zip. */
+export function useDownload(): DownloadNodes {
   const drive = useDrive();
   const buildZip = useBuildZip();
   const getSignal = useUnmountSignal();

@@ -1,41 +1,30 @@
 import type { NodeView } from '@filegrove/sdk';
+import type { UseInfiniteQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { KeyboardEvent, ReactElement } from 'react';
-import { VisuallyHidden } from 'react-aria';
-import {
-  Collection,
-  Column,
-  Table,
-  TableBody,
-  TableHeader,
-  TableLoadMoreItem,
-  Virtualizer,
-  setInteractionModality,
-} from 'react-aria-components';
+import type { ReactElement } from 'react';
+import { Table, Virtualizer } from 'react-aria-components';
 import type { Key, Selection } from 'react-aria-components';
 import { useElementWidth } from '../../../shared/hooks/use-element-width.js';
 import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
 import { useLatestCallback } from '../../../shared/hooks/use-latest-callback.js';
 import type { NodeAction } from '../../../shared/types.js';
-import { Checkbox } from '../../../shared/ui/checkbox.js';
-import { EmptyState } from '../../../shared/ui/empty-state.js';
 import { remToPixels } from '../../../shared/utils/rem-to-pixels.js';
 import { DragPreview, useRowDrag } from '../../drag-drop/index.js';
 import type { NodeDrag } from '../../drag-drop/index.js';
+import { useTouchInput } from '../hooks/use-touch-input.js';
 import { getNodeColumns } from '../utils/get-node-columns.js';
 import { getTableSizes } from '../utils/get-table-sizes.js';
-import { NodeRow } from './node-row.js';
+import { NodeTableBody } from './node-table-body.js';
+import { NodeTableHeader } from './node-table-header.js';
 import { NodeTableLayout } from './node-table-layout.js';
 import styles from './node-table.module.css';
 
 type NodeTableProps = {
-  canLoadMore: boolean;
   drag: NodeDrag;
   emptyText: string;
-  isLoadingMore: boolean;
+  list: UseInfiniteQueryResult<NodeView[]>;
   nodes: NodeView[];
   onAction: (action: NodeAction, nodes: NodeView[]) => void;
-  onLoadMore: () => void;
   onSelect: (selection: Selection) => void;
   selectedIds: ReadonlySet<Key>;
   userId: string;
@@ -47,24 +36,18 @@ type NodeTableProps = {
  * and a long press starts a selection.
  */
 export function NodeTable({
-  canLoadMore,
   drag,
-  emptyText,
-  isLoadingMore,
-  nodes,
-  onAction,
-  onLoadMore,
   onSelect,
   selectedIds,
-  userId,
+  ...rows
 }: NodeTableProps): ReactElement {
   const { messages } = useFilegrove();
   const { ref, width } = useElementWidth<HTMLDivElement>();
   const columns = getNodeColumns((width ?? 0) / remToPixels(1));
   const [sizes] = useState(getTableSizes);
-  const [isTouch, setIsTouch] = useState(false);
-  // On a touch screen, a long press starts a selection and not a drag.
-  const dragAndDropHooks = useRowDrag(nodes, drag, {
+  const { inputHandlers, isTouch } = useTouchInput();
+  const dragAndDropHooks = useRowDrag(rows.nodes, drag, {
+    // On a touch screen, a long press starts a selection and not a drag.
     isDisabled: isTouch,
     renderDragPreview: (items) => <DragPreview items={items} />,
   });
@@ -78,21 +61,11 @@ export function NodeTable({
       onSelect(new Set());
     }
 
-    onAction('open', [node]);
+    rows.onAction('open', [node]);
   });
 
   return (
-    <div
-      className={styles.tableArea}
-      onKeyDownCapture={(event) => {
-        setIsTouch(false);
-        scrollToFocusedRow(event);
-      }}
-      onPointerDownCapture={({ pointerType }) => {
-        setIsTouch(pointerType === 'touch');
-      }}
-      ref={ref}
-    >
+    <div className={styles.tableArea} {...inputHandlers} ref={ref}>
       <Virtualizer
         layout={NodeTableLayout}
         layoutOptions={
@@ -111,68 +84,10 @@ export function NodeTable({
           }
           selectionMode="multiple"
         >
-          <TableHeader className={styles.header}>
-            <Column
-              className={styles.column}
-              minWidth={sizes.checkboxColumn}
-              width={sizes.checkboxColumn}
-            >
-              <Checkbox slot="selection" />
-            </Column>
-            {columns.map((column) => (
-              <Column
-                className={styles.column}
-                id={column}
-                width={sizes.columns[column]}
-                isRowHeader={column === 'name'}
-                key={column}
-              >
-                {messages.columns[column]}
-              </Column>
-            ))}
-            <Column
-              className={styles.column}
-              minWidth={sizes.menuColumn}
-              width={sizes.menuColumn}
-            >
-              <VisuallyHidden>{messages.columnOfActions}</VisuallyHidden>
-            </Column>
-          </TableHeader>
-          <TableBody renderEmptyState={() => <EmptyState text={emptyText} />}>
-            <Collection
-              dependencies={[columns, onAction, openRow, userId]}
-              items={nodes}
-            >
-              {(node) => (
-                <NodeRow
-                  columns={columns}
-                  node={node}
-                  onAction={onAction}
-                  onOpen={openRow}
-                  userId={userId}
-                />
-              )}
-            </Collection>
-            <TableLoadMoreItem
-              className={styles.loadMore}
-              isLoading={isLoadingMore}
-              onLoadMore={canLoadMore ? onLoadMore : undefined}
-            >
-              {messages.loading}
-            </TableLoadMoreItem>
-          </TableBody>
+          <NodeTableHeader columns={columns} sizes={sizes} />
+          <NodeTableBody {...rows} columns={columns} onOpen={openRow} />
         </Table>
       </Virtualizer>
     </div>
   );
-}
-
-/**
- * React Aria scrolls to the focused row only after input from a keyboard, and
- * does not count shortcuts such as Control+End as that.
- */
-function scrollToFocusedRow({ key }: KeyboardEvent): void {
-  if (key === 'End' || key === 'Home') {
-    setInteractionModality('keyboard');
-  }
 }

@@ -8,6 +8,12 @@ import type { Section } from '../../../shared/types.js';
 import { OfferMark } from '../../ownership/index.js';
 import styles from './section-nav.module.css';
 
+type SectionNavProps = {
+  /** Null during a search, which looks everywhere. */
+  currentSection: Section | null;
+  onOpenSection: (section: Section) => void;
+};
+
 const ICONS: Record<Section, LucideIcon> = {
   myFiles: Folder,
   recent: Clock,
@@ -15,12 +21,6 @@ const ICONS: Record<Section, LucideIcon> = {
   starred: Star,
   trash: Trash2,
   storage: HardDrive,
-};
-
-type SectionNavProps = {
-  /** Null during a search, which looks everywhere. */
-  currentSection: Section | null;
-  onOpenSection: (section: Section) => void;
 };
 
 export function SectionNav({

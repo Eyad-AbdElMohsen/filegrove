@@ -6,7 +6,7 @@ import { Button } from '../../../shared/ui/button.js';
 import { ErrorText } from '../../../shared/ui/error-text.js';
 import { ShowMoreButton } from '../../../shared/ui/show-more-button.js';
 import { useShareLinks } from '../hooks/use-share-links.js';
-import styles from './link-section.module.css';
+import styles from '../../../shared/ui/link-section.module.css';
 import { ShareLinkForm } from './share-link-form.js';
 import { ShareLinkRow } from './share-link-row.js';
 

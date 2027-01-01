@@ -55,6 +55,7 @@ test/
 | `downloads`     | Downloads a file, or several items as a zip                           |
 | `preview`       | Looks at files without downloading them                               |
 | `sharing`       | Shares an item with people, or with everyone who has its link         |
+| `share-links`   | Creates links with a password or a last day                           |
 | `ownership`     | Gives an item to someone else                                         |
 | `storage`       | Sees how much space is used                                           |
 | `visiting`      | Opens a link without an account                                       |

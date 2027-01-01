@@ -13,14 +13,19 @@ export function createShareLinkBody(
   const currentDay = link?.expiresAt
     ? toCalendarDay(new Date(link.expiresAt))
     : null;
-  const keepsPassword =
-    password === null ? !link?.hasPassword : password === '';
 
   return {
     ...(allowDownload !== link?.allowDownload && { allowDownload }),
-    ...(!keepsPassword && { password }),
+    ...(!isPasswordKept(password, link) && { password }),
     ...(lastDay !== currentDay && {
       expiresAt: lastDay && getEndOfDay(lastDay).toISOString(),
     }),
   };
+}
+
+function isPasswordKept(
+  password: string | null,
+  link: ShareLink | null,
+): boolean {
+  return password === null ? !link?.hasPassword : password === '';
 }

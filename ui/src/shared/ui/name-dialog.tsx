@@ -8,9 +8,6 @@ import { Dialog } from './dialog.js';
 import styles from './name-dialog.module.css';
 import { TextField } from './text-field.js';
 
-/** The longest name that core allows. */
-const MAX_LENGTH = 255;
-
 type NameDialogProps = {
   confirmLabel: string;
   error: Error | null;
@@ -20,6 +17,9 @@ type NameDialogProps = {
   onSubmit: (name: string) => void;
   title: string;
 };
+
+/** The longest name that core allows. */
+const MAX_LENGTH = 255;
 
 /** Asks for the name of a new or existing item. */
 export function NameDialog({

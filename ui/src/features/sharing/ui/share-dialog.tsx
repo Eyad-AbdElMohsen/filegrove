@@ -4,10 +4,10 @@ import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components';
 import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
 import { Button } from '../../../shared/ui/button.js';
 import { Dialog } from '../../../shared/ui/dialog.js';
+import { ShareLinks } from '../../share-links/index.js';
 import { LinkAccess } from './link-access.js';
 import { People } from './people.js';
 import styles from './share-dialog.module.css';
-import { ShareLinks } from './share-links.js';
 
 type ShareDialogProps = {
   node: NodeView;

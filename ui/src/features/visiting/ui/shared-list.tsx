@@ -2,8 +2,7 @@ import type { PublicNode } from '@filegrove/sdk';
 import type { ReactElement } from 'react';
 import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
 import { EmptyState } from '../../../shared/ui/empty-state.js';
-import { ErrorState } from '../../../shared/ui/error-state.js';
-import { LoadingState } from '../../../shared/ui/loading-state.js';
+import { ListState } from '../../../shared/ui/list-state.js';
 import { ShowMoreButton } from '../../../shared/ui/show-more-button.js';
 import { isAccessLost } from '../../../shared/utils/is-access-lost.js';
 import type { OpenPreview } from '../../preview/index.js';
@@ -58,17 +57,7 @@ export function SharedList({
           ))}
         </ul>
       )}
-      {list.error && (
-        <ErrorState
-          error={list.error}
-          onRetry={() =>
-            void (list.isFetchNextPageError
-              ? list.fetchNextPage()
-              : list.refetch())
-          }
-        />
-      )}
-      {!list.error && !nodes && <LoadingState />}
+      <ListState hasItems={nodes !== undefined} list={list} />
       {!list.error && list.hasNextPage && (
         <div className={styles.more}>
           <ShowMoreButton list={list} />

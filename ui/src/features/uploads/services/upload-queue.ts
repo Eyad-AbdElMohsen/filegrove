@@ -1,21 +1,12 @@
 import type { DriveClient } from '@filegrove/sdk';
-import { MAX_UPLOADS_AT_ONCE } from '../constants.js';
 import type { ChosenFiles, NewUpload } from '../types.js';
-import { canRetryUpload } from '../utils/can-retry-upload.js';
 import { isNetworkFailure } from '../utils/is-network-failure.js';
-import { QueuedUpload } from './queued-upload.js';
 import { FolderCreation } from './folder-creation.js';
 import { planUploads } from './plan-uploads.js';
+import { QueuedUpload } from './queued-upload.js';
 import { ReservedUploads } from './reserved-uploads.js';
 import { UploadList } from './upload-list.js';
-
-/** An upload at work. */
-export type UploadRun = {
-  controller: AbortController;
-
-  /** Never fails. */
-  ended: Promise<void>;
-};
+import { UploadRuns } from './upload-runs.js';
 
 /** Uploads files a few at a time, wherever the user goes in the drive. */
 export class UploadQueue {
@@ -23,8 +14,7 @@ export class UploadQueue {
 
   private readonly uploads: ReservedUploads;
 
-  /** The uploads at work. One that was stopped stays until it has ended. */
-  private readonly runs = new Map<string, UploadRun>();
+  private readonly runs: UploadRuns;
 
   private isOpen = false;
 
@@ -35,6 +25,7 @@ export class UploadQueue {
     private readonly onFailure: (error: Error) => void,
   ) {
     this.uploads = new ReservedUploads(onDiscard);
+    this.runs = new UploadRuns(this.list, this.uploads, onFailure);
   }
 
   /** Takes files until `close`. */
@@ -49,7 +40,7 @@ export class UploadQueue {
   async close(): Promise<void> {
     this.isOpen = false;
     this.removeAll();
-    await Promise.all(Array.from(this.runs.values(), ({ ended }) => ended));
+    await this.runs.waitForEnds();
     await this.uploads.waitForDiscards();
   }
 
@@ -106,7 +97,7 @@ export class UploadQueue {
 
     if (status === 'waiting' || status === 'sending') {
       this.list.update(id, { status: 'paused' });
-      this.runs.get(id)?.controller.abort();
+      this.runs.stop(id);
     }
   }
 
@@ -116,14 +107,14 @@ export class UploadQueue {
 
     if (status === 'paused' || status === 'failed') {
       this.list.update(id, { status: 'waiting', error: null });
-      this.runWaiting();
+      this.runs.startWaiting();
     }
   }
 
   /** Also takes an upload that is done off the list. */
   remove(id: string): void {
     this.list.remove(id);
-    this.runs.get(id)?.controller.abort();
+    this.runs.stop(id);
 
     // A run that was stopped frees the space itself when it has ended.
     if (!this.runs.has(id)) {
@@ -183,62 +174,6 @@ export class UploadQueue {
     newUploads.forEach(({ prepare }, index) => {
       this.uploads.add(ids[index] ?? '', new QueuedUpload(prepare));
     });
-    this.runWaiting();
-  }
-
-  private runWaiting(): void {
-    const freeCount = MAX_UPLOADS_AT_ONCE - this.runs.size;
-
-    this.list
-      .getItems()
-      .filter(({ id, status }) => status === 'waiting' && !this.runs.has(id))
-      .slice(0, freeCount)
-      .forEach(({ id }) => {
-        this.start(id);
-      });
-  }
-
-  private start(id: string): void {
-    const controller = new AbortController();
-    const ended = this.run(id, controller.signal).finally(() => {
-      this.runs.delete(id);
-
-      if (!this.list.get(id)) {
-        this.uploads.discard(id);
-      }
-
-      this.runWaiting();
-    });
-
-    this.runs.set(id, { controller, ended });
-  }
-
-  private async run(id: string, signal: AbortSignal): Promise<void> {
-    this.list.update(id, { status: 'sending' });
-
-    try {
-      await this.uploads.get(id)?.run({
-        signal,
-        onProgress: (progress) => {
-          this.list.showProgress(id, progress, signal.aborted);
-        },
-      });
-      this.uploads.finish(id);
-      this.list.update(id, { status: 'done' });
-    } catch (error) {
-      if (!signal.aborted) {
-        this.fail(id, error as Error);
-      }
-    }
-  }
-
-  private fail(id: string, error: Error): void {
-    this.list.update(id, { status: 'failed', error });
-
-    if (!canRetryUpload(error)) {
-      this.uploads.discard(id);
-    }
-
-    this.onFailure(error);
+    this.runs.startWaiting();
   }
 }

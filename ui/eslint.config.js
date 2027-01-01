@@ -139,9 +139,19 @@ function createLayerConfigs(name, { bannedLayers, bannedPackages, canRender }) {
 
 // RULES.md §4, §5 and §10: size, simplicity and spacing.
 const SIMPLICITY_RULES = {
+  'max-lines': [
+    'error',
+    { max: 150, skipBlankLines: true, skipComments: true },
+  ],
+  'max-lines-per-function': [
+    'error',
+    { max: 50, skipBlankLines: true, skipComments: true },
+  ],
   'max-params': ['error', 3],
   'max-depth': ['error', 3],
   'max-nested-callbacks': ['error', 3],
+  // A switch counts once, because its cases read like one list.
+  complexity: ['error', { max: 8, variant: 'modified' }],
   'no-nested-ternary': 'error',
   'no-else-return': 'error',
   'no-param-reassign': 'error',

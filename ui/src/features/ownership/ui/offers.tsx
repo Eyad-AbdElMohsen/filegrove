@@ -1,12 +1,11 @@
-import type { Invitation } from '@filegrove/sdk';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import type { ReactElement } from 'react';
 import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
 import { ErrorText } from '../../../shared/ui/error-text.js';
 import { ShowMoreButton } from '../../../shared/ui/show-more-button.js';
-import { useAnswerOffer } from '../hooks/use-answer-offer.js';
-import { useOffers } from '../hooks/use-offers.js';
-import type { OfferAnswer, OfferDirection } from '../types.js';
+import { useOfferAnswers } from '../hooks/use-offer-answers.js';
+import { useShownOffers } from '../hooks/use-shown-offers.js';
+import type { OfferDirection } from '../types.js';
 import { AcceptDialog } from './accept-dialog.js';
 import { OfferRow } from './offer-row.js';
 import styles from './offers.module.css';
@@ -19,29 +18,12 @@ type OffersProps = {
 export function Offers({ direction }: OffersProps): ReactElement | null {
   const { messages } = useFilegrove();
   const headingId = useId();
-  const list = useOffers(direction);
-  const answerOffer = useAnswerOffer();
-  const [acceptedOffer, setAcceptedOffer] = useState<Invitation>();
-  const offers = list.data ?? [];
-  // The list of items already explains a refresh that fails. Only offers that
-  // may be hidden by a failure need a word here.
-  const loadError = offers.length > 0 || !list.data ? list.error : null;
-  const error = answerOffer.error ?? loadError;
+  const { hasOffers, list, offers, ...shown } = useShownOffers(direction);
+  const { acceptedOffer, answer, closeQuestion, ...answers } =
+    useOfferAnswers(offers);
+  const error = answers.error ?? shown.error;
 
-  function answer(offerAnswer: OfferAnswer): void {
-    if (offerAnswer.answer === 'accept') {
-      setAcceptedOffer(offers.find(({ id }) => id === offerAnswer.offerId));
-
-      return;
-    }
-
-    // Disabling the buttons meanwhile would lose the focus.
-    if (!answerOffer.isPending) {
-      answerOffer.mutate(offerAnswer);
-    }
-  }
-
-  if (offers.length === 0 && !acceptedOffer && !error && !list.hasNextPage) {
+  if (!hasOffers && !acceptedOffer && !error) {
     return null;
   }
 
@@ -66,12 +48,7 @@ export function Offers({ direction }: OffersProps): ReactElement | null {
       </ul>
       {list.hasNextPage && <ShowMoreButton list={list} />}
       {acceptedOffer && (
-        <AcceptDialog
-          offer={acceptedOffer}
-          onClose={() => {
-            setAcceptedOffer(undefined);
-          }}
-        />
+        <AcceptDialog offer={acceptedOffer} onClose={closeQuestion} />
       )}
     </section>
   );

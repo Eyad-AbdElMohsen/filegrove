@@ -6,13 +6,12 @@ import {
   Input,
   Label,
   ListBox,
-  ListBoxItem,
   Popover,
-  Text,
 } from 'react-aria-components';
 import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
 import { describeError } from '../../../shared/utils/describe-error.js';
 import { useFoundUsers } from '../hooks/use-found-users.js';
+import { FoundPerson } from './found-person.js';
 import styles from './person-picker.module.css';
 
 type PersonPickerProps = {
@@ -70,18 +69,7 @@ export function PersonPicker({
             <p className={styles.empty}>{describeEmptyList()}</p>
           )}
         >
-          {({ details, id, name }) => (
-            <ListBoxItem className={styles.person} id={id} textValue={name}>
-              <Text slot="label">
-                <bdi>{name}</bdi>
-              </Text>
-              {details && (
-                <Text className={styles.details} slot="description">
-                  <bdi>{details}</bdi>
-                </Text>
-              )}
-            </ListBoxItem>
-          )}
+          {(person) => <FoundPerson person={person} />}
         </ListBox>
       </Popover>
     </ComboBox>
