@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { createUserClient } from './support/create-user-client.js';
+import { getRowName } from './support/get-row-name.js';
 
 test('opens folders and takes items in the sidebar', async ({ page }) => {
   const { drive, userName } = createUserClient();
@@ -11,9 +12,9 @@ test('opens folders and takes items in the sidebar', async ({ page }) => {
   const tree = page.getByRole('navigation', { name: 'Folders' });
 
   await tree.getByRole('button', { name: 'Folders' }).click();
-  await page
-    .getByRole('row', { name: 'Loose' })
-    .dragTo(tree.getByRole('button', { name: 'Work', exact: true }));
+  await getRowName(page.getByRole('row', { name: 'Loose' })).dragTo(
+    tree.getByRole('button', { name: 'Work', exact: true }),
+  );
   await expect(page.getByRole('row', { name: 'Loose' })).toBeHidden();
 
   await tree.getByRole('button', { name: 'Folders in Work' }).click();

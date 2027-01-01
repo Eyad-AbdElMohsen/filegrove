@@ -7,6 +7,7 @@ import { ARABIC } from '../../src/messages/arabic.js';
 import { ENGLISH } from '../../src/messages/english.js';
 import { createLocalFiles } from './support/create-local-files.js';
 import { createUserClient } from './support/create-user-client.js';
+import { getRowName } from './support/get-row-name.js';
 
 const TEXTS = { en: ENGLISH, ar: ARABIC };
 
@@ -113,7 +114,7 @@ test('downloads a file, and does not ask about unfinished uploads', async ({
 
 test('downloads a selection as one zip', async ({ page }) => {
   await openDrive(page, 'en', { 'a.txt': 'a', 'b.txt': 'b' });
-  await getRow(page, 'a.txt').click();
+  await getRowName(getRow(page, 'a.txt')).click();
   await page.keyboard.press('Control+a');
 
   await page

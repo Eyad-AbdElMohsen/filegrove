@@ -4,6 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import { ARABIC } from '../../src/messages/arabic.js';
 import { ENGLISH } from '../../src/messages/english.js';
 import { createUserClient } from './support/create-user-client.js';
+import { getRowName } from './support/get-row-name.js';
 
 const TEXTS = { en: ENGLISH, ar: ARABIC };
 
@@ -74,18 +75,17 @@ for (const locale of ['en', 'ar'] as const) {
     await page.goto(`/?user=${userName}&locale=${locale}`);
     const getRow = (name: string): Locator => page.getByRole('row', { name });
 
-    await getRow('One').click();
-    await getRow('Two').click({ modifiers: ['Shift'] });
-    await drag(page, getRow('One'), getRow('Home'));
+    await getRowName(getRow('One')).click();
+    await getRowName(getRow('Two')).click({ modifiers: ['Shift'] });
+    await drag(page, getRowName(getRow('One')), getRow('Home'));
     await expect(getRow('One')).toHaveCount(0);
     await expect(getRow('Two')).toHaveCount(0);
 
-    // The middle of a row has buttons, so a user double-clicks the name.
-    await getRow('Home').getByRole('rowheader').dblclick();
+    await getRowName(getRow('Home')).dblclick();
     await expect(getRow('Two')).toBeVisible();
     await drag(
       page,
-      getRow('One').getByRole('rowheader'),
+      getRowName(getRow('One')),
       page
         .getByRole('navigation', { name: texts.breadcrumbsLabel })
         .getByRole('button', { name: texts.myFiles }),
@@ -145,7 +145,7 @@ test('explains a refused move', async ({ page }) => {
 
   await drag(
     page,
-    page.getByRole('row', { name: 'One' }),
+    getRowName(page.getByRole('row', { name: 'One' })),
     page.getByRole('row', { name: 'Home' }),
   );
 
