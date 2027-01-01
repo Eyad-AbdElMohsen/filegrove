@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { createUserClient } from './support/create-user-client.js';
+import { getRowName } from './support/get-row-name.js';
 
 /** Opens a drive with these folders, as rows or as cards. */
 async function openFolders(
@@ -16,9 +17,9 @@ async function openFolders(
   return (name) => page.getByRole('row', { name });
 }
 
-// The middle of a row has buttons, so a user double-clicks the name.
-async function openItem(item: Locator, view: string): Promise<void> {
-  await (view === 'List' ? item.getByRole('rowheader') : item).dblclick();
+/** The part of a row or card to click. */
+function getTarget(item: Locator, view: 'List' | 'Grid'): Locator {
+  return view === 'List' ? getRowName(item) : item;
 }
 
 for (const view of ['List', 'Grid'] as const) {
@@ -26,7 +27,7 @@ for (const view of ['List', 'Grid'] as const) {
     page,
   }) => {
     const getItem = await openFolders(page, { names: ['A1', 'B2'], view });
-    await getItem('A1').click();
+    await getTarget(getItem('A1'), view).click();
 
     await getItem('B2').click({ button: 'right', position: { x: 60, y: 20 } });
 
@@ -47,14 +48,14 @@ for (const view of ['List', 'Grid'] as const) {
     page,
   }) => {
     const getItem = await openFolders(page, { names: ['A1', 'B2'], view });
-    await getItem('A1').click();
+    await getTarget(getItem('A1'), view).click();
 
     await page.keyboard.press('Delete');
     await expect(getItem('A1')).toBeHidden();
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(getItem('A1')).toBeVisible();
 
-    await openItem(getItem('A1'), view);
+    await getTarget(getItem('A1'), view).dblclick();
     await expect(page.getByRole('heading', { name: 'A1' })).toBeFocused();
     await page.getByRole('button', { name: 'My files' }).last().click();
     await expect(getItem('B2')).toBeVisible();
@@ -66,14 +67,14 @@ for (const view of ['List', 'Grid'] as const) {
     page,
   }) => {
     const getItem = await openFolders(page, { names: ['A1', 'B2'], view });
-    await getItem('A1').click();
+    await getTarget(getItem('A1'), view).click();
     await page.keyboard.press('Control+x');
     await expect(getItem('A1')).toHaveAttribute('data-cut');
     await expect(
       page.getByRole('button', { name: 'Paste here' }),
     ).toBeDisabled();
 
-    await openItem(getItem('B2'), view);
+    await getTarget(getItem('B2'), view).dblclick();
     await expect(page.getByRole('heading', { name: 'B2' })).toBeFocused();
     await page.keyboard.press('Control+v');
 

@@ -8,6 +8,7 @@ import { ENGLISH } from '../../src/messages/english.js';
 import { createLocalFiles } from './support/create-local-files.js';
 import { createUserClient } from './support/create-user-client.js';
 import { dropLocalFiles } from './support/drop-local-files.js';
+import { getRowName } from './support/get-row-name.js';
 
 const TEXTS = { en: ENGLISH, ar: ARABIC };
 
@@ -217,9 +218,9 @@ test('uploads a folder with what is inside', async ({ page }) => {
   await chooseFiles(page, ENGLISH.uploadFolder, path.join(folder, 'Photos'));
   await expect(getUploadStatus(page)).toHaveText(ENGLISH.uploadsDone(2));
 
-  await getRow(page, 'Photos').dblclick();
+  await getRowName(getRow(page, 'Photos')).dblclick();
   await expect(getRow(page, 'list.txt')).toBeVisible();
-  await getRow(page, '2025').dblclick();
+  await getRowName(getRow(page, '2025')).dblclick();
   await expect(getRow(page, 'sea.txt')).toBeVisible();
 });
 
@@ -255,11 +256,11 @@ test('takes files that are dropped on the list or on a folder', async ({
     page.getByRole('searchbox'),
   );
 
-  await getRow(page, 'Photos').dblclick();
+  await getRowName(getRow(page, 'Photos')).dblclick();
   await expect(getRow(page, 'Empty')).toBeVisible();
   await expect(getRow(page, 'sea.txt')).toBeVisible();
   await page.getByRole('button', { name: ENGLISH.myFiles }).first().click();
-  await getRow(page, 'Home').dblclick();
+  await getRowName(getRow(page, 'Home')).dblclick();
   await expect(getRow(page, 'plan.txt')).toBeVisible();
 });
 

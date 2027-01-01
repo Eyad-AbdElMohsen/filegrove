@@ -4,6 +4,7 @@ import type { Locator } from '@playwright/test';
 import type { DriveClient } from '@filegrove/sdk';
 import { ARABIC } from '../../src/messages/arabic.js';
 import { createUserClient } from './support/create-user-client.js';
+import { getRowName } from './support/get-row-name.js';
 
 const FOLDER_COUNT = 500;
 
@@ -44,7 +45,7 @@ for (const locale of ['en', 'ar'] as const) {
 
     // Only rows in view are on the page, and later pages load on the way down.
     // The header is the first row.
-    await getRow(2).click();
+    await getRowName(getRow(2)).click();
     await expect(async () => {
       await page.keyboard.press('Control+End');
       await expect(getRow(FOLDER_COUNT + 1).locator(':focus')).toBeInViewport({
@@ -75,7 +76,7 @@ for (const locale of ['en', 'ar'] as const) {
       await drive.folders.create({ name: 'Work' });
       await page.emulateMedia({ colorScheme });
       await page.goto(`/?user=${userName}&locale=${locale}`);
-      await page.getByRole('row', { name: 'Work' }).click();
+      await getRowName(page.getByRole('row', { name: 'Work' })).click();
 
       const { violations } = await new AxeBuilder({ page })
         .include('[data-theme]')
