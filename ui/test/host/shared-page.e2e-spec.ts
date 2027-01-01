@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -59,6 +60,16 @@ for (const apiUrl of ['https://files.test', 'https://company.test/files']) {
     expect(problems).toEqual([]);
   });
 }
+
+test('comes with the licences of the packages inside', async () => {
+  const licences = await readFile(
+    path.join(BUILD_FOLDER, '.vite/license.md'),
+    'utf8',
+  );
+
+  expect(licences).toContain('## react - ');
+  expect(licences).toContain('Permission is hereby granted');
+});
 
 test('speaks the language of the browser when it can', async ({ browser }) => {
   const context = await browser.newContext({ locale: 'ar-EG' });

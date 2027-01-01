@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
@@ -145,6 +146,20 @@ test('works as one script in an app without React', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('#files')).toBeEmpty();
+});
+
+test('comes with the licences of the packages inside the script', async () => {
+  const licences = await readFile(
+    path.join(
+      import.meta.dirname,
+      'node_modules/@filegrove/react/dist/filegrove-mount-licenses.md',
+    ),
+    'utf8',
+  );
+
+  expect(licences).toContain('## react - ');
+  expect(licences).toContain('## react-aria - ');
+  expect(licences).toContain('Permission is hereby granted');
 });
 
 test('opens the actions of a file without an error on the page', async ({
