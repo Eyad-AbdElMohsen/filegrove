@@ -38,7 +38,7 @@ docs/      the documentation: a page for each question, and one file for AI assi
 
 Only the owner decides to release.
 
-- The image: set the version in `core/package.json` and `docs/compose.yaml`, commit, and push the tag `core-v<version>`. The workflow tests the image with the compose file, and then pushes it for amd64 and arm64.
+- The image: set the version in `core/package.json`, `docs/compose.yaml`, `docs/go-to-production.md` and `docs/filegrove-for-ai.md`, commit, and push the tag `core-v<version>`. The workflow tests the image with the compose file, and then pushes it for amd64 and arm64.
 - After the first image, make it public once in its settings on GitHub. GitHub starts it as private.
 - The packages: `sdk` first, because `ui` uses it. `npm publish` builds them.
 

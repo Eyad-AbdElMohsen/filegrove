@@ -88,6 +88,8 @@ With a backend at another address, its CORS settings have to allow the header `A
 
 `mount` is one script with React inside, for Vue, Angular, or a page without a build. Copy `filegrove-mount.js`, `filegrove-mount-licenses.md` and `filegrove.css` from the `dist` folder of the package to your site, or import `@filegrove/react/mount` and `@filegrove/react/styles.css` if you have a build.
 
+In an app with React 18 or older, npm refuses the package because it asks for React 19. `mount` does not need yours, so add `--legacy-peer-deps` to `npm install`.
+
 ```html
 <link rel="stylesheet" href="/filegrove/filegrove.css" />
 <div id="files" style="height: 40rem"></div>

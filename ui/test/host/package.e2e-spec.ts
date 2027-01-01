@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -160,6 +161,15 @@ test('comes with the licences of the packages inside the script', async () => {
   expect(licences).toContain('## react - ');
   expect(licences).toContain('## react-aria - ');
   expect(licences).toContain('Permission is hereby granted');
+});
+
+test('comes with the guide for AI assistants', () => {
+  const guide = path.join(
+    import.meta.dirname,
+    'node_modules/@filegrove/react/filegrove-for-ai.md',
+  );
+
+  expect(existsSync(guide)).toBe(true);
 });
 
 test('opens the actions of a file without an error on the page', async ({

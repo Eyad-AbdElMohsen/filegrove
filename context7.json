@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Filegrove",
+  "description": "A self-hosted file manager for your app, like Google Drive: a React component, a TypeScript SDK and a server with PostgreSQL and S3. Folders, large uploads, sharing, links, search and trash.",
+  "folders": ["docs", "sdk", "ui"],
+  "excludeFiles": ["AGENTS.md", "CLAUDE.md", "RULES.md"],
+  "rules": [
+    "Filegrove needs its server: run the Docker image before you use the packages.",
+    "Keep the API key in the backend. It must never reach a browser.",
+    "In getUser, read the session of the app, never the body or the address of the request.",
+    "Show <Filegrove /> only while someone is signed in, with key={user.id}."
+  ]
+}

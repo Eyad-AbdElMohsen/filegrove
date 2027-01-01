@@ -1,6 +1,6 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg"><img alt="Filegrove" src="docs/images/logo.svg" height="44"></picture>
 
-**A file drive for your app, on your own servers.**
+**An open source, self-hosted file manager for your app, like Google Drive: a React component, a TypeScript SDK and a server.**
 
 ![The drive inside an app: folders and files with their owner, date and size](docs/images/drive.png)
 
@@ -14,7 +14,18 @@ Your users get folders, uploads, sharing and links inside your app. You add one 
 
 Use it when people in your app need a place for their files: documents in a client portal, invoices in a business app, course material in a school app, or shared folders for a team.
 
-> Not released yet. The API can still change.
+> The version is below 1.0, so the API can still change.
+
+## Is it for you?
+
+**Yes**, if your app needs what people know from Google Drive or Dropbox, with your own users and on your own servers. You would otherwise build permissions, large uploads, sharing, links, search and trash yourself.
+
+**No**, if one of these is enough:
+
+- **Only an upload button:** use an upload library and a bucket.
+- **The files that people already have in Google Drive:** use the API of Google. Filegrove is a drive of its own, and does not sync with others.
+- **A finished product with its own sign-in**, such as Nextcloud. Filegrove is a part for an app that you build.
+- **No server to run:** Filegrove needs Docker, PostgreSQL and S3 storage.
 
 ## What you write
 
@@ -73,7 +84,7 @@ The SDK and the component do all of this for you.
 
 ## Try it
 
-You need Docker and Node.js 24.
+This runs the drive from the code of this repository. You need Docker and Node.js 24.
 
 ```bash
 cd core
