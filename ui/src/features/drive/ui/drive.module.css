@@ -1,41 +1,52 @@
+/* The canvas: the sidebar lies on it, and the files on a page above it. */
 .drive {
+  background: var(--_sidebar);
   block-size: 100%;
   display: flex;
 }
 
 .sidebar {
-  composes: band from '../../../shared/ui/band.module.css';
   box-sizing: border-box;
+  color: var(--_on-sidebar);
   display: none;
   flex: none;
-  inline-size: 14rem;
+  gap: 1rem;
+  inline-size: 15rem;
   overflow: auto;
-  padding: 0.75rem;
+  padding: 1rem 0.75rem;
 }
 
-/* It keeps to the bottom, and gives way when there is no room. */
-.picture {
-  color: var(--_foliage);
-  flex: 0 1 auto;
-  margin: auto -0.75rem -0.75rem;
-  min-block-size: 0;
-  overflow: hidden;
+/* A narrow drive has no room for it, and mostly no keyboard. */
+.help {
+  display: none;
+}
+
+/* It keeps to the bottom. */
+.usage {
+  margin-block-start: auto;
 }
 
 .main {
+  background: var(--_background);
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-block-size: 0;
   min-inline-size: 0;
 }
 
-/* Without a sidebar, the deep field is here. */
 .toolbar {
   align-items: center;
-  background: var(--_sidebar);
   display: flex;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
+}
+
+.end {
+  align-items: center;
+  display: flex;
+  gap: 0.25rem;
+  margin-inline-start: auto;
 }
 
 @container filegrove (inline-size >= 56rem) {
@@ -44,8 +55,19 @@
     flex-direction: column;
   }
 
+  .help {
+    display: flex;
+  }
+
+  .main {
+    border: 1px solid var(--_border);
+    border-radius: calc(var(--_radius) * 2);
+    margin-block: 0.5rem;
+    margin-inline-end: 0.5rem;
+    overflow: hidden;
+  }
+
   .toolbar {
-    background: none;
-    padding-block-end: 0;
+    border-block-end: 1px solid var(--_border);
   }
 }

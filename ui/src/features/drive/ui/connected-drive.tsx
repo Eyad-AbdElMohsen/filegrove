@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { useConnection } from '../../../shared/hooks/use-connection.js';
 import type { FilegroveProps } from '../../../shared/types.js';
 import { FilegroveFrame } from '../../../shared/ui/filegrove-frame.js';
+import { ClipboardProvider } from '../../clipboard/index.js';
 import { UploadQueueProvider } from '../../uploads/index.js';
 import { Drive } from './drive.js';
 
@@ -20,11 +21,13 @@ export function ConnectedDrive({
   return (
     <FilegroveFrame {...frameProps} key={useConnection().id}>
       <UploadQueueProvider>
-        <Drive
-          location={location}
-          onChange={onChange}
-          onLocationChange={onLocationChange}
-        />
+        <ClipboardProvider>
+          <Drive
+            location={location}
+            onChange={onChange}
+            onLocationChange={onLocationChange}
+          />
+        </ClipboardProvider>
       </UploadQueueProvider>
     </FilegroveFrame>
   );

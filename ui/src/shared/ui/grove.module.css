@@ -3,29 +3,14 @@
   inline-size: 100%;
 }
 
-/* What is far away is closer to the colour behind the picture. */
-.back {
-  --_tone: 16%;
+.block {
+  fill: color-mix(in oklab, currentcolor 22%, var(--_ground));
 }
 
-.middle {
-  --_tone: 28%;
+.strong {
+  fill: color-mix(in oklab, currentcolor 44%, var(--_ground));
 }
 
-.front {
-  --_tone: 42%;
-}
-
-.back,
-.middle,
-.front {
-  fill: color-mix(in oklab, currentcolor var(--_tone), var(--_ground));
-}
-
-.shade {
-  fill: color-mix(
-    in oklab,
-    currentcolor calc(var(--_tone) * 0.7),
-    var(--_ground)
-  );
+.leaf {
+  fill: var(--_shoot);
 }

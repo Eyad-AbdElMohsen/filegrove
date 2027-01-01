@@ -6,11 +6,13 @@ import { Table, Virtualizer } from 'react-aria-components';
 import type { Key, Selection } from 'react-aria-components';
 import { useElementWidth } from '../../../shared/hooks/use-element-width.js';
 import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
-import { useLatestCallback } from '../../../shared/hooks/use-latest-callback.js';
 import type { NodeAction } from '../../../shared/types.js';
 import { remToPixels } from '../../../shared/utils/rem-to-pixels.js';
+import type { Arrangement } from '../../arranging/index.js';
 import { DragPreview, useRowDrag } from '../../drag-drop/index.js';
 import type { NodeDrag } from '../../drag-drop/index.js';
+import { useOpenItem } from '../hooks/use-open-item.js';
+import { useTableSort } from '../hooks/use-table-sort.js';
 import { useTouchInput } from '../hooks/use-touch-input.js';
 import { getNodeColumns } from '../utils/get-node-columns.js';
 import { getTableSizes } from '../utils/get-table-sizes.js';
@@ -20,6 +22,7 @@ import { NodeTableLayout } from './node-table-layout.js';
 import styles from './node-table.module.css';
 
 type NodeTableProps = {
+  arrangement: Arrangement;
   drag: NodeDrag;
   emptyText: string;
   list: UseInfiniteQueryResult<NodeView[]>;
@@ -36,6 +39,7 @@ type NodeTableProps = {
  * and a long press starts a selection.
  */
 export function NodeTable({
+  arrangement,
   drag,
   onSelect,
   selectedIds,
@@ -44,6 +48,7 @@ export function NodeTable({
   const { messages } = useFilegrove();
   const { ref, width } = useElementWidth<HTMLDivElement>();
   const columns = getNodeColumns((width ?? 0) / remToPixels(1));
+  const tableSort = useTableSort(arrangement);
   const [sizes] = useState(getTableSizes);
   const { inputHandlers, isTouch } = useTouchInput();
   const dragAndDropHooks = useRowDrag(rows.nodes, drag, {
@@ -52,16 +57,10 @@ export function NodeTable({
     renderDragPreview: (items) => <DragPreview items={items} />,
   });
 
-  /**
-   * A double click also selects. After the preview, that would still hide the
-   * buttons that add new items.
-   */
-  const openRow = useLatestCallback((node: NodeView): void => {
-    if (node.type === 'file' && selectedIds.size === 1) {
-      onSelect(new Set());
-    }
-
-    rows.onAction('open', [node]);
+  const openRow = useOpenItem({
+    onAction: rows.onAction,
+    onSelect,
+    selectedIds,
   });
 
   return (
@@ -73,6 +72,7 @@ export function NodeTable({
         }
       >
         <Table
+          {...tableSort}
           aria-label={messages.itemsLabel}
           className={styles.table}
           dragAndDropHooks={dragAndDropHooks}

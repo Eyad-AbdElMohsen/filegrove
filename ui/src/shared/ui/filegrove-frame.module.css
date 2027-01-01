@@ -3,12 +3,12 @@
  * variables that start with an underscore are ours, so they can change.
  */
 .root {
-  --_background: var(--fg-background, light-dark(#fff, #1b231e));
-  --_surface: var(--fg-surface, light-dark(#fff, #252f29));
-  --_text: var(--fg-text, light-dark(#1c1f23, #eceef1));
-  --_text-muted: var(--fg-text-muted, light-dark(#59635d, #a7b2ab));
-  --_border: var(--fg-border, light-dark(#d6ddd8, #3b4840));
-  --_accent: var(--fg-accent, light-dark(#23683f, #8cc08f));
+  --_background: var(--fg-background, light-dark(#fff, #151a21));
+  --_surface: var(--fg-surface, light-dark(#fff, #1b212a));
+  --_text: var(--fg-text, light-dark(#0e1116, #e6e9ef));
+  --_text-muted: var(--fg-text-muted, light-dark(#5b6472, #949dab));
+  --_border: var(--fg-border, light-dark(#e3e7ed, #272e39));
+  --_accent: var(--fg-accent, light-dark(#1d4ed8, #8aabff));
 
   /*
    * White or black, whichever is easier to read on the accent. Here y is the
@@ -22,49 +22,58 @@
         clamp(0, (0.1791 - y) * 1000000, 1.0891)
     )
   );
-  --_hover: var(--fg-hover, light-dark(#f1f5f1, #28332c));
-  --_selected: var(--fg-selected, light-dark(#dfecdf, #33503b));
+  --_hover: var(--fg-hover, light-dark(#f3f5f7, #1d242e));
+  --_selected: var(--fg-selected, light-dark(#e8eefd, #1f2a47));
   --_danger: var(--fg-danger, light-dark(#b3261e, #f2938c));
 
-  /* The deep side of the accent, so it follows the colour of an app. */
-  --_sidebar: var(
-    --fg-sidebar,
-    light-dark(
-      oklch(from var(--_accent) min(l, 0.33) min(c, 0.08) h),
-      oklch(from var(--_accent) min(l, 0.31) min(c, 0.05) h)
-    )
+  /*
+   * The canvas that the sidebar and the page of the files stand on: fog in
+   * light mode, and soil, the dark of the brand, in dark mode.
+   */
+  --_sidebar: var(--fg-sidebar, light-dark(#f3f5f7, #0e1116));
+
+  /*
+   * Light on a dark sidebar and dark on a light one, also when an app sets it.
+   * Mixed in oklab: soil is so close to grey that oklch loses its hue and turns
+   * it red.
+   */
+  --_on-sidebar: oklab(
+    from var(--_sidebar) clamp(0.18, (0.57 - l) * 1000, 0.93) calc(a * 0.5)
+      calc(b * 0.5)
   );
 
-  /* Light on a dark sidebar and dark on a light one, also when an app sets it. */
-  --_on-sidebar: oklch(
-    from var(--_sidebar) clamp(0.15, (0.57 - l) * 1000, 0.98) min(c, 0.01) h
-  );
+  /* The leaves that grow from the blocks of the brand. */
+  --_shoot: oklch(from var(--fg-accent, #a3e635) clamp(0.6, l, 0.85) c h);
 
-  /* The trees on the sidebar. */
-  --_foliage: oklch(
-    from var(--_sidebar) clamp(0.3, (0.57 - l) * 1000, 0.84) min(c * 1.8, 0.12)
-      h
-  );
-
-  /* One for each kind of item. The other half of a folder is darker. */
-  --_folder: oklch(from var(--_accent) clamp(0.5, l, 0.64) min(c, 0.12) h);
-  --_image: light-dark(#8a5788, #a874a5);
-  --_video: light-dark(#ad4a3c, #c4675a);
-  --_audio: light-dark(#b27a1e, #c9933a);
-  --_document: light-dark(#3d6d9c, #5b8bb9);
-  --_archive: light-dark(#7c6548, #a08663);
-  --_other: light-dark(#77827b, #87938b);
+  /* One for each kind of item. A folder follows the accent. */
+  --_folder: oklch(from var(--_accent) clamp(0.48, l, 0.72) c h);
+  --_text-file: #475569;
+  --_pdf: #be2d22;
+  --_document: #1d4ed8;
+  --_spreadsheet: #15703a;
+  --_presentation: #c2410c;
+  --_image: #7e22ce;
+  --_design: #6d28d9;
+  --_video: #be185d;
+  --_audio: #a94f07;
+  --_archive: #7c5c3b;
+  --_code: light-dark(#0e1116, #3f4a5c);
+  --_data: #0f6e66;
+  --_font: #334155;
+  --_app: #3f4a5c;
+  --_ebook: #9d174d;
+  --_email: #0369a1;
+  --_calendar: #a21caf;
+  --_model: #4d6b0f;
+  --_other: #5b6472;
+  --_lime: #a3e635;
   --_paper: #fff;
   --_backdrop: rgb(0 0 0 / 40%);
   --_shadow: 0 4px 16px rgb(0 0 0 / 16%);
-  --_radius: var(--fg-radius, 8px);
+  --_radius: var(--fg-radius, 6px);
 
   /* What stands behind a picture. */
   --_ground: var(--_background);
-
-  /* The round corners of a leaf, for the main button. The other two are small. */
-  --_leaf: calc(var(--_radius) * 1.75);
-  --_leaf-tip: calc(var(--_radius) * 0.3);
 
   background: var(--_background);
   block-size: 100%;
@@ -72,7 +81,15 @@
   color: var(--_text);
   color-scheme: light dark;
   container: filegrove / inline-size;
-  font-family: var(--fg-font, system-ui, sans-serif);
+
+  /* IBM Plex where the page has loaded it. The drive brings no font of its own. */
+  font-family: var(
+    --fg-font,
+    'IBM Plex Sans',
+    'IBM Plex Sans Arabic',
+    system-ui,
+    sans-serif
+  );
   font-size: 0.875rem;
   line-height: 1.5;
   min-inline-size: 0;
@@ -84,18 +101,15 @@
 
 /*
  * Firefox before 128 cannot take a colour apart. It cannot tell if the sidebar of
- * an app is light or dark either, so there the sidebar always follows the accent.
+ * an app is light or dark either, so there the sidebar keeps our colours.
  */
 @supports not (color: oklch(from red l c h)) {
   .root {
     --_on-accent: var(--fg-on-accent, light-dark(#fff, #14241a));
-    --_sidebar: light-dark(
-      color-mix(in oklab, var(--_accent) 55%, #000),
-      color-mix(in oklab, var(--_accent) 40%, #000)
-    );
-    --_on-sidebar: #fafafa;
-    --_foliage: color-mix(in oklab, var(--_accent) 60%, #fff);
+    --_sidebar: light-dark(#f3f5f7, #0e1116);
+    --_on-sidebar: light-dark(#0e1116, #e6e9ef);
     --_folder: var(--_accent);
+    --_shoot: var(--fg-accent, #a3e635);
   }
 }
 

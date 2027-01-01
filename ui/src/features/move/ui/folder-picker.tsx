@@ -3,8 +3,7 @@ import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
 import type { FilegroveLocation } from '../../../shared/types.js';
 import { Button } from '../../../shared/ui/button.js';
 import { ListState } from '../../../shared/ui/list-state.js';
-import { NodeIcon } from '../../items/index.js';
-import { useFolders } from '../hooks/use-folders.js';
+import { NodeIcon, useFolders } from '../../items/index.js';
 import styles from './folder-picker.module.css';
 
 type FolderPickerProps = {
@@ -39,7 +38,7 @@ export function FolderPicker({
               }}
             >
               <span className={styles.folder}>
-                <NodeIcon mimeType={mimeType} type={type} />
+                <NodeIcon mimeType={mimeType} name={name} type={type} />
                 <bdi className={styles.name}>{name}</bdi>
               </span>
             </Button>

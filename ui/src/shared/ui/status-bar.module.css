@@ -1,0 +1,11 @@
+.bar {
+  align-items: center;
+  border-block-start: 1px solid var(--_border);
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.25rem 1rem;
+}
+
+.text {
+  flex: 1;
+}

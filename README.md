@@ -1,4 +1,4 @@
-# Filegrove
+# <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg"><img alt="Filegrove" src="docs/images/logo.svg" height="44"></picture>
 
 **A file drive for your app, on your own servers.**
 

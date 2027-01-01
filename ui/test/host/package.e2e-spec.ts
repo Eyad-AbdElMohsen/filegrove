@@ -85,7 +85,7 @@ test('takes the colours of the app and changes nothing outside', async ({
   expect(await getStyle(page, `#english ${drive}`, 'background-color')).toBe(
     'rgb(255, 255, 255)',
   );
-  expect(await getStyle(page, '#english h2', 'color')).toBe('rgb(28, 31, 35)');
+  expect(await getStyle(page, '#english h2', 'color')).toBe('rgb(14, 17, 22)');
   expect(await getStyle(page, '#host-button', 'background-color')).toBe(
     'rgb(255, 0, 0)',
   );
@@ -100,7 +100,7 @@ test('keeps its layout when the app styles plain elements', async ({
   const nav = page.locator('#english nav').first();
   await expect(nav).toHaveCSS('display', 'block');
   await expect(nav).toHaveCSS('position', 'static');
-  await expect(page.locator('#english input[multiple]')).toBeHidden();
+  await expect(page.locator('#english input[multiple]').first()).toBeHidden();
 });
 
 for (const [accent, text] of [
@@ -138,7 +138,7 @@ test('works as one script in an app without React', async ({ page }) => {
 
   await expect(page.locator('#files')).toContainText('mona.pdf');
   expect(await getStyle(page, '[data-theme] h2', 'color')).toBe(
-    'rgb(28, 31, 35)',
+    'rgb(14, 17, 22)',
   );
   await page.getByRole('button', { name: 'Starred' }).click();
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('Starred');

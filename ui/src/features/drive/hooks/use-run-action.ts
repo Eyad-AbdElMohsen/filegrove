@@ -1,26 +1,27 @@
 import type { NodeView } from '@filegrove/sdk';
 import type { NodeAction } from '../../../shared/types.js';
+import { useClipboard } from '../../clipboard/index.js';
 import type { DownloadNodes } from '../../downloads/index.js';
 import { useStarChange } from '../../star/index.js';
-import { useRestoreNodes, useTrashNodes } from '../../trash/index.js';
+import { useRestoreNodes } from '../../trash/index.js';
 import type { OpenDialog } from '../types.js';
 
 type RunActionOptions = {
   onAsk: (dialog: OpenDialog) => void;
   onChange: (change: Promise<unknown>) => void;
+  onCopyLink: (node: NodeView) => void;
+  onDetails: (node: NodeView) => void;
   onDownload: DownloadNodes;
   onOpen: (node: NodeView) => void;
+  onTrash: (nodeIds: string[]) => void;
 };
 
 /** Returns a function that does what the user chose, or asks for more first. */
-export function useRunAction({
-  onAsk,
-  onChange,
-  onDownload,
-  onOpen,
-}: RunActionOptions): (action: NodeAction, nodes: NodeView[]) => void {
+export function useRunAction(
+  options: RunActionOptions,
+): (action: NodeAction, nodes: NodeView[]) => void {
   const changeStar = useStarChange();
-  const trashNodes = useTrashNodes();
+  const { cut } = useClipboard();
   const restoreNodes = useRestoreNodes();
 
   return (action, nodes) => {
@@ -33,30 +34,42 @@ export function useRunAction({
 
     switch (action) {
       case 'open':
-        onOpen(firstNode);
+        options.onOpen(firstNode);
+        break;
+
+      case 'details':
+        options.onDetails(firstNode);
         break;
 
       case 'download':
-        onChange(onDownload(nodes));
+        options.onChange(options.onDownload(nodes));
         break;
 
       case 'star':
       case 'unstar':
-        onChange(
+        options.onChange(
           changeStar({ isStarred: action === 'star', nodeId: firstNode.id }),
         );
         break;
 
+      case 'copyLink':
+        options.onCopyLink(firstNode);
+        break;
+
+      case 'cut':
+        cut(nodes);
+        break;
+
       case 'trash':
-        onChange(trashNodes.mutateAsync(nodeIds));
+        options.onTrash(nodeIds);
         break;
 
       case 'restore':
-        onChange(restoreNodes.mutateAsync(nodeIds));
+        options.onChange(restoreNodes.mutateAsync(nodeIds));
         break;
 
       default:
-        onAsk({ action, nodes });
+        options.onAsk({ action, nodes });
         break;
     }
   };

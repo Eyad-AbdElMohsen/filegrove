@@ -21,6 +21,7 @@ if (!API_KEY) {
 const PAGE_FILES = new Map([
   ['/', ['index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']],
+  ['/favicon.svg', ['favicon.svg', 'image/svg+xml']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/api.js', ['api.js', 'text/javascript']],
 ]);

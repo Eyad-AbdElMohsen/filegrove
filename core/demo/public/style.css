@@ -1,7 +1,7 @@
 :root {
   color-scheme: light dark;
   --line: color-mix(in srgb, currentColor 18%, transparent);
-  --accent: #2f7d4f;
+  --accent: light-dark(#1d4ed8, #8aabff);
 }
 
 * {
@@ -11,7 +11,9 @@
 body {
   margin: 0;
   font:
-    16px/1.5 system-ui,
+    16px/1.5 'IBM Plex Sans',
+    'IBM Plex Sans Arabic',
+    system-ui,
     sans-serif;
 }
 

@@ -30,7 +30,15 @@ export function NodeDialog({
       return <ReplaceDialog node={firstNode} onClose={onClose} />;
 
     case 'share':
-      return <ShareDialog node={firstNode} onClose={onClose} />;
+      return (
+        <ShareDialog firstTab="people" node={firstNode} onClose={onClose} />
+      );
+
+    case 'copyLink':
+      // The link opens nothing yet, or the browser does not allow copying.
+      return (
+        <ShareDialog firstTab="links" node={firstNode} onClose={onClose} />
+      );
 
     case 'offer':
       return <OfferDialog node={firstNode} onClose={onClose} />;

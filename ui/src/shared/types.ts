@@ -14,14 +14,17 @@ export type ConnectionOptions = Pick<
 /** What a user can do with one or more items. */
 export type NodeAction =
   | 'open'
+  | 'details'
   | 'download'
   | 'share'
+  | 'copyLink'
   | 'offer'
   | 'star'
   | 'unstar'
   | 'rename'
   | 'replace'
   | 'move'
+  | 'cut'
   | 'group'
   | 'trash'
   | 'restore'
@@ -31,6 +34,34 @@ export type NodeAction =
 
 /** What the list shows of an item. */
 export type NodeColumn = 'name' | 'owner' | 'updatedAt' | 'size';
+
+/** What the keyboard can do with the items. */
+export type ShortcutName =
+  | 'open'
+  | 'rename'
+  | 'trash'
+  | 'selectAll'
+  | 'cut'
+  | 'paste'
+  | 'clearSelection'
+  | 'help';
+
+/** What the list can be in order of, and the types it can show. */
+export type SortField = NodeColumn | 'kind';
+
+/** One choice can stand for several kinds of files. */
+export type KindFilter =
+  | 'all'
+  | 'folders'
+  | 'images'
+  | 'documents'
+  | 'pdfs'
+  | 'spreadsheets'
+  | 'presentations'
+  | 'videos'
+  | 'audio'
+  | 'archives'
+  | 'others';
 
 /** Where an upload is, from the queue to the drive. */
 export type UploadStatus =
@@ -73,6 +104,12 @@ export type FilegroveProps = {
   theme?: Theme;
 
   /**
+   * Called when the user switches between light and dark in the drive. Keep it
+   * and give it back as `theme`, so the choice is there the next time.
+   */
+  onThemeChange?: (theme: 'light' | 'dark') => void;
+
+  /**
    * The place to show, for apps that keep it in their address. Change it when
    * `onLocationChange` is called. Without it, the drive navigates by itself.
    */
@@ -107,3 +144,6 @@ export type FilegroveSharedProps = {
    */
   onOpenFolder?: (folderId: string) => void;
 } & Pick<FilegroveProps, 'locale' | 'messages' | 'onError' | 'theme'>;
+
+/** A place in the window, in pixels from its top left corner. */
+export type Point = { x: number; y: number };

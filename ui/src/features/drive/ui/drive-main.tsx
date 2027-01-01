@@ -1,15 +1,15 @@
 import type { ReactElement } from 'react';
 import { VisuallyHidden } from 'react-aria';
+import { useKeptChoice } from '../../../shared/hooks/use-kept-choice.js';
 import type { Section } from '../../../shared/types.js';
 import { Notice } from '../../../shared/ui/notice.js';
 import { ZipStatus } from '../../downloads/index.js';
 import type { DownloadNodes } from '../../downloads/index.js';
-import { SearchBox, SearchStatus } from '../../search/index.js';
-import { SectionMenu } from '../../sections/index.js';
+import { SearchStatus } from '../../search/index.js';
 import { UploadPanel } from '../../uploads/index.js';
 import type { DriveNavigation } from '../hooks/use-drive-navigation.js';
 import type { FollowedChanges } from '../hooks/use-followed-changes.js';
-import { getCurrentSection } from '../utils/get-current-section.js';
+import { DriveToolbar } from './drive-toolbar.js';
 import styles from './drive.module.css';
 import { LocationView } from './location-view.js';
 
@@ -18,6 +18,7 @@ type DriveMainProps = {
   navigation: DriveNavigation;
   onDownload: DownloadNodes;
   onOpenSection: (section: Section) => void;
+  onShowShortcuts: () => void;
   userId: string;
 };
 
@@ -27,24 +28,22 @@ export function DriveMain({
   navigation,
   onDownload,
   onOpenSection,
+  onShowShortcuts,
   userId,
 }: DriveMainProps): ReactElement {
-  const { location, navigateFromOutside } = navigation;
+  const { location } = navigation;
+  // Every place is shown the way the user picked last.
+  const [viewMode, setViewMode] = useKeptChoice('view', (kept) =>
+    kept === 'grid' ? 'grid' : 'list',
+  );
 
   return (
     <div className={styles.main}>
-      <div className={styles.toolbar}>
-        <SectionMenu
-          currentSection={getCurrentSection(location)}
-          onOpenSection={onOpenSection}
-        />
-        <SearchBox
-          onSearch={(search) => {
-            navigateFromOutside({ ...location, search });
-          }}
-          search={location.search}
-        />
-      </div>
+      <DriveToolbar
+        navigation={navigation}
+        onOpenSection={onOpenSection}
+        onShowShortcuts={onShowShortcuts}
+      />
       <VisuallyHidden role="status">
         {location.search && <SearchStatus location={location} />}
       </VisuallyHidden>
@@ -59,6 +58,8 @@ export function DriveMain({
         onFocusTaken={navigation.forgetFocus}
         onNavigate={navigation.navigateFromInside}
         userId={userId}
+        viewMode={viewMode}
+        onViewChange={setViewMode}
       />
       <ZipStatus />
       <UploadPanel />

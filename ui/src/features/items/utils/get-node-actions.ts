@@ -10,6 +10,15 @@ export type NodeActionRule = {
   isAllowed: (node: NodeView, nodes: NodeView[]) => boolean;
 };
 
+const canShare: NodeActionRule['isAllowed'] = ({ isInTrash, ownRole }) =>
+  !isInTrash && (ownRole === 'owner' || ownRole === 'editor');
+
+/** Items cannot leave their drive, so two drives have no place in common. */
+const canMoveTogether: NodeActionRule['isAllowed'] = (
+  { canMove, isInOwnDrive },
+  [firstNode],
+) => canMove && isInOwnDrive === firstNode?.isInOwnDrive;
+
 /** In the order of the menu. They leave out what core would always refuse. */
 const RULES: NodeActionRule[] = [
   {
@@ -17,6 +26,11 @@ const RULES: NodeActionRule[] = [
     isForMany: false,
     isAllowed: ({ isInTrash, role, type }) =>
       !isInTrash || (type === 'folder' && role === 'owner'),
+  },
+  {
+    action: 'details',
+    isForMany: false,
+    isAllowed: ({ isInTrash }) => !isInTrash,
   },
   {
     action: 'download',
@@ -27,8 +41,13 @@ const RULES: NodeActionRule[] = [
     // Whoever has only the link cannot share.
     action: 'share',
     isForMany: false,
-    isAllowed: ({ isInTrash, ownRole }) =>
-      !isInTrash && (ownRole === 'owner' || ownRole === 'editor'),
+    isAllowed: canShare,
+  },
+  {
+    // A link that opens nothing yet has to be opened first.
+    action: 'copyLink',
+    isForMany: false,
+    isAllowed: canShare,
   },
   {
     // The next owner has to agree.
@@ -62,9 +81,12 @@ const RULES: NodeActionRule[] = [
   {
     action: 'move',
     isForMany: true,
-    // Items cannot leave their drive, so two drives have no place in common.
-    isAllowed: ({ canMove, isInOwnDrive }, [firstNode]) =>
-      canMove && isInOwnDrive === firstNode?.isInOwnDrive,
+    isAllowed: canMoveTogether,
+  },
+  {
+    action: 'cut',
+    isForMany: true,
+    isAllowed: canMoveTogether,
   },
   {
     // The new folder goes where the items are, so that must be one known place.

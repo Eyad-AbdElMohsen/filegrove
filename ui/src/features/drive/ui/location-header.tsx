@@ -1,7 +1,9 @@
 import type { ReactElement } from 'react';
 import type { FilegroveLocation } from '../../../shared/types.js';
+import { ArrangeMenus } from '../../arranging/index.js';
 import { NewFolderButton } from '../../create-folder/index.js';
-import { SelectionBar } from '../../file-list/index.js';
+import { SelectionBar, ViewToggle } from '../../file-list/index.js';
+import type { ViewMode } from '../../file-list/index.js';
 import { Breadcrumbs } from '../../folder-path/index.js';
 import { UploadButton } from '../../uploads/index.js';
 import type { LocationViewState } from '../hooks/use-location-view.js';
@@ -11,10 +13,12 @@ type LocationHeaderProps = {
   location: FilegroveLocation;
   onFocusTaken: () => void;
   onNavigate: (location: FilegroveLocation) => void;
+  onViewChange: (mode: ViewMode) => void;
+  viewMode: ViewMode;
   takesFocus: boolean;
   view: Pick<
     LocationViewState,
-    'canAddItems' | 'drag' | 'runAction' | 'selection'
+    'arrangement' | 'canAddItems' | 'drag' | 'runAction' | 'selection'
   >;
 };
 
@@ -23,8 +27,10 @@ export function LocationHeader({
   location,
   onFocusTaken,
   onNavigate,
+  onViewChange,
+  viewMode,
   takesFocus,
-  view: { canAddItems, drag, runAction, selection },
+  view: { arrangement, canAddItems, drag, runAction, selection },
 }: LocationHeaderProps): ReactElement {
   const { select, selectedNodes } = selection;
   const folderId = location.folderId ?? null;
@@ -38,21 +44,27 @@ export function LocationHeader({
         onNavigate={onNavigate}
         takesFocus={takesFocus}
       />
-      {canAddItems && selectedNodes.length === 0 && (
-        <div className={styles.addButtons}>
-          <NewFolderButton parentId={folderId} />
-          <UploadButton folderId={folderId} />
+      <div className={styles.tools}>
+        {canAddItems && selectedNodes.length === 0 && (
+          <div className={styles.addButtons}>
+            <NewFolderButton parentId={folderId} />
+            <UploadButton folderId={folderId} />
+          </div>
+        )}
+        {selectedNodes.length > 0 && (
+          <SelectionBar
+            nodes={selectedNodes}
+            onAction={runAction}
+            onClear={() => {
+              select(new Set());
+            }}
+          />
+        )}
+        <div className={styles.viewOptions}>
+          <ArrangeMenus arrangement={arrangement} />
+          <ViewToggle mode={viewMode} onChange={onViewChange} />
         </div>
-      )}
-      {selectedNodes.length > 0 && (
-        <SelectionBar
-          nodes={selectedNodes}
-          onAction={runAction}
-          onClear={() => {
-            select(new Set());
-          }}
-        />
-      )}
+      </div>
     </div>
   );
 }

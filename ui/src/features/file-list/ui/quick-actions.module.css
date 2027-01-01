@@ -1,0 +1,16 @@
+.actions {
+  display: flex;
+  justify-content: end;
+  min-inline-size: 0;
+
+  /* The row or card around them hides them until the pointer is on it. */
+  opacity: var(--_quick-opacity, 1);
+  pointer-events: var(--_quick-events, auto);
+}
+
+/* A touch screen has no pointer to show them, and has the menu. */
+@media (hover: none) {
+  .actions {
+    display: none;
+  }
+}

@@ -10,8 +10,32 @@
   color: var(--_folder);
 }
 
+.icon[data-kind='text'] {
+  color: var(--_text-file);
+}
+
+.icon[data-kind='pdf'] {
+  color: var(--_pdf);
+}
+
+.icon[data-kind='document'] {
+  color: var(--_document);
+}
+
+.icon[data-kind='spreadsheet'] {
+  color: var(--_spreadsheet);
+}
+
+.icon[data-kind='presentation'] {
+  color: var(--_presentation);
+}
+
 .icon[data-kind='image'] {
   color: var(--_image);
+}
+
+.icon[data-kind='design'] {
+  color: var(--_design);
 }
 
 .icon[data-kind='video'] {
@@ -22,18 +46,73 @@
   color: var(--_audio);
 }
 
-.icon[data-kind='document'] {
-  color: var(--_document);
-}
-
 .icon[data-kind='archive'] {
   color: var(--_archive);
 }
 
-.shade {
-  fill: color-mix(in oklab, currentcolor 72%, #000);
+.icon[data-kind='code'] {
+  color: var(--_code);
 }
 
-.detail {
+.icon[data-kind='data'] {
+  color: var(--_data);
+}
+
+.icon[data-kind='font'] {
+  color: var(--_font);
+}
+
+.icon[data-kind='app'] {
+  color: var(--_app);
+}
+
+.icon[data-kind='ebook'] {
+  color: var(--_ebook);
+}
+
+.icon[data-kind='email'] {
+  color: var(--_email);
+}
+
+.icon[data-kind='calendar'] {
+  color: var(--_calendar);
+}
+
+.icon[data-kind='model'] {
+  color: var(--_model);
+}
+
+.back {
+  fill: color-mix(in oklab, currentcolor 62%, #000);
+}
+
+.paper,
+.fill {
   fill: var(--_paper);
+}
+
+.leaf {
+  fill: var(--_paper);
+  opacity: 0.5;
+}
+
+.line,
+.accentLine {
+  fill: none;
+  stroke: var(--_paper);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+}
+
+.accentLine {
+  stroke: var(--_lime);
+}
+
+.accentFill {
+  fill: var(--_lime);
+}
+
+.sheet {
+  fill: color-mix(in oklab, currentcolor 25%, var(--_paper));
 }

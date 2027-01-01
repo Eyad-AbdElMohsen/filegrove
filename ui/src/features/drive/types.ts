@@ -5,7 +5,14 @@ import type { NodeAction } from '../../shared/types.js';
 export type OpenDialog = {
   action: Exclude<
     NodeAction,
-    'open' | 'download' | 'star' | 'unstar' | 'trash' | 'restore'
+    | 'open'
+    | 'details'
+    | 'download'
+    | 'star'
+    | 'unstar'
+    | 'cut'
+    | 'trash'
+    | 'restore'
   >;
   nodes: NodeView[];
 };

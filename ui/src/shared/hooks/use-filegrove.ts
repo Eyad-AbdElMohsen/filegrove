@@ -8,6 +8,12 @@ export type FilegroveContextValue = {
 
   messages: Messages;
 
+  /** Whether the drive is dark now, by choice or by the system. */
+  isDark: boolean;
+
+  /** Switches the drive between light and dark. */
+  toggleTheme: () => void;
+
   /** For failures outside of queries and mutations, which report by themselves. */
   reportFailure: (error: Error) => void;
 

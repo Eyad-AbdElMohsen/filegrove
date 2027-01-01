@@ -80,11 +80,12 @@ for (const locale of ['en', 'ar'] as const) {
     await expect(getRow('One')).toHaveCount(0);
     await expect(getRow('Two')).toHaveCount(0);
 
-    await getRow('Home').dblclick();
+    // The middle of a row has buttons, so a user double-clicks the name.
+    await getRow('Home').getByRole('rowheader').dblclick();
     await expect(getRow('Two')).toBeVisible();
     await drag(
       page,
-      getRow('One'),
+      getRow('One').getByRole('rowheader'),
       page
         .getByRole('navigation', { name: texts.breadcrumbsLabel })
         .getByRole('button', { name: texts.myFiles }),

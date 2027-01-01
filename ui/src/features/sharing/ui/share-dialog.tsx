@@ -10,21 +10,27 @@ import { People } from './people.js';
 import styles from './share-dialog.module.css';
 
 type ShareDialogProps = {
+  firstTab: 'people' | 'links';
   node: NodeView;
   onClose: () => void;
 };
 
 /** Who can open an item. Every change counts at once. */
-export function ShareDialog({ node, onClose }: ShareDialogProps): ReactElement {
+export function ShareDialog({
+  firstTab,
+  node,
+  onClose,
+}: ShareDialogProps): ReactElement {
   const { messages } = useFilegrove();
 
   return (
     <Dialog
+      isDrawer
       isPending={false}
       onClose={onClose}
       title={messages.shareTitle(node.name)}
     >
-      <Tabs className={styles.tabs} defaultSelectedKey="people">
+      <Tabs className={styles.tabs} defaultSelectedKey={firstTab}>
         <TabList aria-label={messages.actions.share} className={styles.list}>
           <Tab className={styles.tab} id="people">
             {messages.people}
@@ -43,7 +49,7 @@ export function ShareDialog({ node, onClose }: ShareDialogProps): ReactElement {
         </TabPanel>
       </Tabs>
       <div className={styles.actions}>
-        <Button onPress={onClose}>{messages.done}</Button>
+        <Button slot="close">{messages.done}</Button>
       </div>
     </Dialog>
   );

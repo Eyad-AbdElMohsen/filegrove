@@ -25,6 +25,9 @@ export const mockCore = setupServer(
   http.get(`${API_URL}/v1/nodes`, () =>
     HttpResponse.json({ items: [], nextCursor: null }),
   ),
+  http.get(`${API_URL}/v1/storage/usage`, () =>
+    HttpResponse.json({ limitBytes: 1000, usedBytes: 0, reservedBytes: 0 }),
+  ),
   http.get(`${API_URL}/v1/ownership-invitations`, () =>
     HttpResponse.json({ items: [], nextCursor: null }),
   ),

@@ -1,0 +1,26 @@
+.shortcut {
+  align-items: center;
+  display: flex;
+  gap: 1.5rem;
+  justify-content: space-between;
+  padding-block: 0.375rem;
+}
+
+.shortcut + .shortcut {
+  border-block-start: 1px solid var(--_border);
+}
+
+.keys {
+  background: var(--_hover);
+  border: 1px solid var(--_border);
+  border-radius: calc(var(--_radius) / 2);
+  font-size: 0.75rem;
+  padding: 0.125rem 0.5rem;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  justify-content: end;
+  margin-block-start: 1rem;
+}

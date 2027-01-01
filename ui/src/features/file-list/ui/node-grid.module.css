@@ -1,0 +1,177 @@
+.area {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.grid {
+  box-sizing: border-box;
+  flex: 1;
+  min-block-size: 0;
+  outline: none;
+  overflow: auto;
+}
+
+.grid[data-drop-target] {
+  outline: 2px solid var(--_accent);
+  outline-offset: -2px;
+}
+
+.card {
+  background: var(--_surface);
+  block-size: 100%;
+  border: 1px solid var(--_border);
+  border-radius: calc(var(--_radius) * 2);
+  box-sizing: border-box;
+  cursor: default;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  outline: none;
+  padding: 0.375rem;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+  user-select: none;
+}
+
+.card[data-hovered] {
+  border-color: color-mix(in srgb, var(--_accent) 50%, var(--_border));
+  box-shadow: var(--_shadow);
+}
+
+.card[data-selected],
+.card[data-drop-target] {
+  background: var(--_selected);
+  border-color: var(--_accent);
+}
+
+.card[data-dragging] {
+  opacity: 0.5;
+}
+
+.card[data-focus-visible] {
+  outline: 2px solid var(--_accent);
+  outline-offset: 2px;
+}
+
+/* The picture stands on a soft ground of the brand. */
+.preview {
+  align-items: center;
+  background-color: color-mix(in srgb, var(--_accent) 8%, transparent);
+  border-radius: var(--_radius);
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-block-size: 8.5rem;
+  position: relative;
+}
+
+.preview > svg {
+  block-size: 4.5rem;
+  inline-size: 4.5rem;
+}
+
+.check {
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  position: absolute;
+}
+
+/* A bar over the foot of the picture, under the pointer. */
+.quick {
+  background: var(--_surface);
+  border-radius: 999px;
+  box-shadow: var(--_shadow);
+  inset-block-end: 0.375rem;
+  opacity: var(--_quick-opacity, 1);
+  padding-inline: 0.25rem;
+  position: absolute;
+}
+
+@media (hover: hover) {
+  .card:not([data-hovered], [data-selected], :focus-within) .check {
+    opacity: 0;
+  }
+}
+
+@media (hover: none) {
+  .quick {
+    display: none;
+  }
+}
+
+.footer {
+  align-items: center;
+  display: flex;
+  gap: 0.25rem;
+  padding-inline-start: 0.375rem;
+}
+
+.lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* Only the keyboard needs it, so it takes no room. */
+.dragHandle {
+  inset-inline-start: 50%;
+  opacity: 0;
+  outline: none;
+  pointer-events: none;
+  position: absolute;
+}
+
+.dragHandle > svg {
+  block-size: 1rem;
+  display: block;
+  inline-size: 0.75rem;
+}
+
+.dragHandle[data-focus-visible] {
+  opacity: 1;
+  outline: 2px solid var(--_accent);
+}
+
+.name {
+  align-self: start;
+  font-weight: 500;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.details {
+  align-items: center;
+  color: var(--_text-muted);
+  display: flex;
+  font-size: 0.75rem;
+  gap: 0.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.star {
+  block-size: 0.75rem;
+  color: var(--_accent);
+  fill: currentcolor;
+  flex: none;
+  inline-size: 0.75rem;
+}
+
+/* It waits for its new folder. */
+.card[data-cut] {
+  opacity: 0.5;
+}
+
+@media (hover: hover) {
+  .card:not([data-hovered], :focus-within) {
+    --_quick-events: none;
+    --_quick-opacity: 0;
+  }
+}

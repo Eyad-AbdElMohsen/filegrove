@@ -3,13 +3,15 @@ import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
 import type { FilegroveLocation } from '../../../shared/types.js';
 import { ListState } from '../../../shared/ui/list-state.js';
 import type { DownloadNodes } from '../../downloads/index.js';
-import { NodeTable } from '../../file-list/index.js';
-import { PreviewDialog, useUserPreviewUrl } from '../../preview/index.js';
+import { useNodeShortcuts } from '../../file-list/index.js';
+import type { ViewMode } from '../../file-list/index.js';
 import { useLocationView } from '../hooks/use-location-view.js';
 import { getEmptyText } from '../utils/get-empty-text.js';
 import { LocationHeader } from './location-header.js';
+import { LocationItems } from './location-items.js';
+import { LocationNotices } from './location-notices.js';
+import { LocationOverlays } from './location-overlays.js';
 import styles from './location-view.module.css';
-import { NodeDialog } from './node-dialog.js';
 import { SectionDetails } from './section-details.js';
 
 type LocationViewProps = {
@@ -21,6 +23,8 @@ type LocationViewProps = {
   onNavigate: (location: FilegroveLocation) => void;
   takesFocus: boolean;
   userId: string;
+  onViewChange: (mode: ViewMode) => void;
+  viewMode: ViewMode;
 };
 
 /** The items of a section or folder, or the results of a search. */
@@ -28,47 +32,42 @@ export function LocationView({
   onFocusTaken,
   takesFocus,
   userId,
+  onViewChange,
+  viewMode,
   ...options
 }: LocationViewProps): ReactElement {
   const { location, onDownload } = options;
   const { messages } = useFilegrove();
   const view = useLocationView(options);
-  const { dialog, list, nodes, preview, selection } = view;
-  const getPreviewUrl = useUserPreviewUrl();
+  const { list, nodes } = view;
+  const shortcuts = useNodeShortcuts({ ...view, onAction: view.runAction });
 
   return (
-    <div className={styles.view}>
+    <div className={styles.view} {...shortcuts} tabIndex={-1}>
       <LocationHeader
         location={location}
         onFocusTaken={onFocusTaken}
         onNavigate={options.onNavigate}
         takesFocus={takesFocus}
         view={view}
+        viewMode={viewMode}
+        onViewChange={onViewChange}
       />
       {!location.search && !location.folderId && (
         <SectionDetails section={location.section} />
       )}
       {nodes && (
-        <NodeTable
-          drag={view.drag}
+        <LocationItems
           emptyText={getEmptyText(location, messages)}
-          list={list}
+          folderId={location.folderId ?? null}
           nodes={nodes}
-          onAction={view.runAction}
-          onSelect={selection.select}
-          selectedIds={selection.selectedIds}
           userId={userId}
+          view={view}
+          viewMode={viewMode}
         />
       )}
-      {dialog && <NodeDialog {...dialog} onClose={view.closeDialog} />}
-      {preview && (
-        <PreviewDialog
-          {...preview}
-          onClose={view.closePreview}
-          getUrl={getPreviewUrl}
-          onDownload={(fileId) => onDownload([{ id: fileId, type: 'file' }])}
-        />
-      )}
+      <LocationNotices view={view} />
+      <LocationOverlays onDownload={onDownload} userId={userId} view={view} />
       <ListState hasItems={nodes !== undefined} list={list} />
     </div>
   );

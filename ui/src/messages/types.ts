@@ -1,7 +1,9 @@
 import type {
+  KindFilter,
   NodeAction,
   NodeColumn,
   Section,
+  ShortcutName,
   UploadStatus,
 } from '../shared/types.js';
 
@@ -18,6 +20,37 @@ export type Messages = {
   create: string;
   save: string;
   showMore: string;
+  useDarkMode: string;
+  useLightMode: string;
+  showShortcuts: string;
+  shortcutsTitle: string;
+  shortcuts: Record<ShortcutName, string>;
+  sortLabel: string;
+
+  /** Core orders each section in a way that fits it. */
+  usualOrder: string;
+  sortDirection: string;
+  ascending: string;
+  descending: string;
+  filterLabel: string;
+  filters: Record<KindFilter, string>;
+  emptyFilter: string;
+  folders: string;
+
+  /** For the button that opens a folder of the tree. */
+  foldersIn: (name: string) => string;
+  quickAction: (action: string, name: string) => string;
+  detailsOf: (name: string) => string;
+  closeDetails: string;
+  type: string;
+  contents: string;
+  createdAt: string;
+  location: string;
+  manageAccess: string;
+  quickActionsColumn: string;
+  viewLabel: string;
+  listView: string;
+  gridView: string;
   sectionsLabel: string;
   openSections: string;
   search: string;
@@ -45,6 +78,14 @@ export type Messages = {
   clearSelection: string;
   tooManySelected: (limit: number) => string;
   selectionActionsLabel: string;
+  placeActionsLabel: string;
+  selectAll: string;
+  trashedCount: (count: number) => string;
+  undo: string;
+  cutCount: (count: number) => string;
+  paste: string;
+  pasteHere: string;
+  linkCopied: string;
   newFolder: string;
   nameNotAllowed: string;
   groupTitle: (count: number) => string;
@@ -54,6 +95,8 @@ export type Messages = {
   upload: string;
   uploadFiles: string;
   uploadFolder: string;
+  uploadFilesHere: string;
+  uploadFolderHere: string;
   uploadsLabel: string;
   uploadsRunning: (count: number) => string;
   uploadsPaused: (count: number) => string;
@@ -144,6 +187,10 @@ export type Messages = {
 
   /** Core decides how long items stay, so do not name a number of days. */
   trashNote: string;
+  restoreAll: string;
+  emptyTrash: string;
+  emptyTrashTitle: string;
+  emptyTrashExplanation: string;
   deleteTitle: (count: number) => string;
   deleteExplanation: string;
   remove: string;

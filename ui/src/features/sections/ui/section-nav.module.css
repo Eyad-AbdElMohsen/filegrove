@@ -5,6 +5,14 @@
   list-style: none;
 }
 
+/* The trash and the storage are about the drive, not places with files. */
+.sections > li:nth-child(5) {
+  border-block-start: 1px solid
+    color-mix(in srgb, currentcolor 14%, transparent);
+  margin-block-start: 0.625rem;
+  padding-block-start: 0.625rem;
+}
+
 .section {
   align-items: center;
   border-radius: var(--_radius);
@@ -18,14 +26,22 @@
 }
 
 .section[data-hovered] {
-  background: var(--_hover);
+  background: color-mix(in srgb, currentcolor 7%, transparent);
 }
 
-/* Like the tab of a folder, it is one with the page that it opens. */
 .section[aria-current] {
-  background: var(--_background);
-  color: var(--_text);
+  background: color-mix(in srgb, var(--_accent) 16%, transparent);
   font-weight: 600;
+}
+
+/* A block of the brand marks where the user is. */
+.section[aria-current]::after {
+  background: var(--_shoot);
+  block-size: 0.5rem;
+  border-radius: 2px;
+  content: '';
+  inline-size: 0.5rem;
+  margin-inline-start: auto;
 }
 
 .section[data-focus-visible] {
@@ -33,21 +49,19 @@
   outline-offset: -2px;
 }
 
-.section[aria-current][data-focus-visible] {
-  outline-color: var(--_text);
-}
-
-/* It reaches the page beside the sidebar. */
-@container filegrove (inline-size >= 56rem) {
-  .section[aria-current] {
-    border-end-end-radius: 0;
-    border-start-end-radius: 0;
-    inline-size: calc(100% + 0.75rem);
-  }
-}
-
 .icon {
   block-size: 1.125rem;
   flex: none;
   inline-size: 1.125rem;
+  opacity: 0.7;
+}
+
+.section[aria-current] > .icon {
+  color: var(--_accent);
+  opacity: 1;
+}
+
+/* The chevron of the folder tree is at the end of the row of My files. */
+.sections > li:first-child .section[aria-current]::after {
+  margin-inline-end: 1.5rem;
 }

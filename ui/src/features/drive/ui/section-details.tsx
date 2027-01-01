@@ -3,6 +3,7 @@ import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
 import type { Section } from '../../../shared/types.js';
 import { Offers } from '../../ownership/index.js';
 import { StorageSummary } from '../../storage/index.js';
+import { TrashActions } from '../../trash/index.js';
 import styles from './section-details.module.css';
 
 type SectionDetailsProps = {
@@ -23,7 +24,12 @@ export function SectionDetails({
       return <Offers direction="received" />;
 
     case 'trash':
-      return <p className={styles.note}>{messages.trashNote}</p>;
+      return (
+        <>
+          <p className={styles.note}>{messages.trashNote}</p>
+          <TrashActions />
+        </>
+      );
 
     case 'storage':
       return <StorageSummary />;

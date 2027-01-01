@@ -37,28 +37,33 @@ test/
 
 [RULES.md](RULES.md) says how code in `src/` is written: what belongs in which folder, what may import what, how files are named and how long they get. Read it before you add a file. ESLint checks most of it.
 
-| Feature         | What the user does with it                                            |
-| --------------- | --------------------------------------------------------------------- |
-| `drive`         | Uses the whole drive. Puts the other features together on one page    |
-| `items`         | Nothing by itself: what an item is, how it is loaded, shown, changed  |
-| `file-list`     | Sees the items of a place, selects them and opens their menu          |
-| `folder-path`   | Sees where they are, and goes back to a folder above                  |
-| `sections`      | Goes to another section                                               |
-| `search`        | Finds items by name                                                   |
-| `drag-drop`     | Drags items into a folder, and files from the computer into the drive |
-| `create-folder` | Creates a folder, also around items that are selected                 |
-| `rename`        | Renames an item                                                       |
-| `move`          | Moves items without dragging                                          |
-| `star`          | Stars an item                                                         |
-| `trash`         | Moves items to the trash and back, deletes them, leaves them          |
-| `uploads`       | Uploads files and folders, and replaces a file                        |
-| `downloads`     | Downloads a file, or several items as a zip                           |
-| `preview`       | Looks at files without downloading them                               |
-| `sharing`       | Shares an item with people, or with everyone who has its link         |
-| `share-links`   | Creates links with a password or a last day                           |
-| `ownership`     | Gives an item to someone else                                         |
-| `storage`       | Sees how much space is used                                           |
-| `visiting`      | Opens a link without an account                                       |
+| Feature          | What the user does with it                                            |
+| ---------------- | --------------------------------------------------------------------- |
+| `drive`          | Uses the whole drive. Puts the other features together on one page    |
+| `items`          | Nothing by itself: what an item is, how it is loaded, shown, changed  |
+| `file-list`      | Sees the items of a place, selects them and opens their menu          |
+| `arranging`      | Sorts the items of a place, and shows only one type of them           |
+| `clipboard`      | Cuts items, and pastes them into another folder                       |
+| `details`        | Reads about one item in a drawer beside the list                      |
+| `folder-tree`    | Opens folders from the sidebar, and drops items on them               |
+| `shortcuts-help` | Sees what the keyboard can do                                         |
+| `folder-path`    | Sees where they are, and goes back to a folder above                  |
+| `sections`       | Goes to another section                                               |
+| `search`         | Finds items by name                                                   |
+| `drag-drop`      | Drags items into a folder, and files from the computer into the drive |
+| `create-folder`  | Creates a folder, also around items that are selected                 |
+| `rename`         | Renames an item                                                       |
+| `move`           | Moves items without dragging                                          |
+| `star`           | Stars an item                                                         |
+| `trash`          | Moves items to the trash and back, deletes them, leaves them          |
+| `uploads`        | Uploads files and folders, and replaces a file                        |
+| `downloads`      | Downloads a file, or several items as a zip                           |
+| `preview`        | Looks at files without downloading them                               |
+| `sharing`        | Shares an item with people, or with everyone who has its link         |
+| `share-links`    | Creates links with a password or a last day                           |
+| `ownership`      | Gives an item to someone else                                         |
+| `storage`        | Sees how much space is used                                           |
+| `visiting`       | Opens a link without an account                                       |
 
 ## Types
 
@@ -86,6 +91,8 @@ test/
 - Send changes of items through `useNodeChange`, which does the next rule for you and tells the app through `onChange`. Only stars have a hook of their own.
 - What the app is told has ids and codes only. Never add names, passwords, tokens or links to `onChange` or `onError`.
 - Uploads go on without a component, so `UploadQueue` holds them outside of React. `useUploadItems` reads them, and `useUploadQueue` changes them.
+- Core has no order or filter for lists. `useArrangedNodes` loads the whole list for them, so it only does that when the user asks for one.
+- `useKeptChoice` keeps small choices in the browser, such as the grid. Names, tokens and links never go there.
 - After a change, invalidate every list it may touch. A list too many is better than old data.
 - Every request goes through [the SDK](../sdk/README.md): `useDrive` for users, and `VisitorClient` for links. It holds the token, tries again when that makes sense, and throws `FilegroveError`. So queries here never retry. If the SDK lacks something, add it there.
 - A client belongs to one user. When someone else signs in, `ConnectedDrive` starts again with a new one, so nothing of the last user stays.
@@ -98,7 +105,7 @@ test/
 - `filegrove-frame.module.css` undoes what an app does to plain elements. Set margins, borders and fonts in the class of the component.
 - Use the variables of `filegrove-frame.module.css`. No fixed colours in other files.
 - An app can set the `--fg-*` variables. Their names and meaning are public. Ours start with `--_`.
-- The look comes from the name: the deep sidebar in `band.module.css`, the trees of `Grove`, and the leaf corners of the main button. It follows `--fg-accent`, so an app changes it with one colour.
+- The look comes from the name: the deep sidebar in `band.module.css`, and the blocks and leaves of `Grove`. Without `--fg-accent` it wears the brand: cobalt, soil and lime. With one, it follows that colour.
 - Items have solid pictures of our own, in `node-pictures.ts` of `items`. Line icons are for actions and sections. Leave out tinted tiles, lines between rows and outlines that say nothing.
 - Use logical properties: `margin-inline-start`, never `margin-left`. Stylelint enforces it.
 - The layout follows the width of the drive with `@container filegrove`, never the window with `@media`.

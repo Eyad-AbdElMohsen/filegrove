@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useConnection } from '../../../shared/hooks/use-connection.js';
 import type { FilegroveLocation } from '../../../shared/types.js';
 import type { NodeDrag } from '../../drag-drop/index.js';
 import { useMoveNodes } from '../../move/index.js';
@@ -20,8 +20,9 @@ export function usePlaceDrag({
   const addDroppedFiles = useAddDroppedFiles();
 
   return {
-    // Browsers change types to lower case.
-    dragType: `filegrove-${useId()}`.toLowerCase(),
+    // The sidebar and the list take part in the same drag. Browsers change types
+    // to lower case.
+    dragType: `filegrove-${String(useConnection().id)}`.toLowerCase(),
     moveNodes: (nodeIds, destinationId) => {
       if (nodeIds.length > 0) {
         onChange(moveNodes.mutateAsync({ nodeIds, destinationId }));

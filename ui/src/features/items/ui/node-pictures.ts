@@ -1,47 +1,96 @@
 import type { NodeKind } from '../types.js';
 
-/** The paths of a picture of 24 by 24, from the back to the front. */
+/** What stands on the sheet of a file, in paths of 48 by 48. */
 export type NodePicture = {
-  shade?: string;
-  body: string;
-  detail?: string;
+  fill?: string;
+  line?: string;
+  accentFill?: string;
+  accentLine?: string;
 };
 
-const SHEET =
-  'M5 3.5A1.5 1.5 0 0 1 6.5 2H14l5.5 5.5v13A1.5 1.5 0 0 1 18 22H6.5A1.5 1.5 0 0 1 5 20.5Z';
-const FOLD = 'M14 2l5.5 5.5H15a1 1 0 0 1-1-1Z';
+/** A folder has a shape of its own. */
+export const FOLDER_PICTURE = {
+  back: 'M4 11a4 4 0 0 1 4-4h9.5a4 4 0 0 1 3.2 1.6L23.5 12H40a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z',
+  /** Only a folder with something inside has the two sheets and the leaf. */
+  sheetBehind:
+    'M11 12h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V14a2 2 0 0 1 2-2Z',
+  sheet:
+    'M15 15h18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z',
+  leaf: 'M31 20v-8c0-5 4-9 9-9v8c0 5-4 9-9 9Z',
+  front:
+    'M4 22a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z',
+};
 
-/** Each kind has an outline of its own, so the colour is never the only sign. */
-export const NODE_PICTURES: Record<NodeKind, NodePicture> = {
-  folder: {
-    shade:
-      'M2 6a2 2 0 0 1 2-2h4.6a2 2 0 0 1 1.4.6L11.4 6H19a2 2 0 0 1 2 2v9H2Z',
-    body: 'M3.8 9.5A1.5 1.5 0 0 1 5.3 8.4H22a1 1 0 0 1 1 1.3l-2.4 9.2A1.5 1.5 0 0 1 19.1 20H3.5A1.5 1.5 0 0 1 2 18.5V16Z',
+/** Every file is this sheet, with a leaf for its folded corner. */
+export const SHEET_PICTURE = {
+  body: 'M12 4h16c6.6 0 12 5.4 12 12v24a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Z',
+  leaf: 'M28 4c6.6 0 12 5.4 12 12-6.6 0-12-5.4-12-12Z',
+};
+
+/** Each kind has a glyph of its own, so the colour is never the only sign. */
+export const NODE_PICTURES: Record<Exclude<NodeKind, 'folder'>, NodePicture> = {
+  text: {
+    line: 'M15 24h18M15 30h18M15 36h11',
   },
-  image: {
-    body: 'M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5Z',
-    detail:
-      'M7.5 7a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8ZM4 18l4-4.5 2.5 2.300L15 10l5 6.5V18Z',
-  },
-  video: {
-    body: 'M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5Z',
-    detail:
-      'M10 8.5v7l5.5-3.5ZM4 6h1.8v2H4ZM4 11h1.8v2H4ZM4 16h1.8v2H4ZM18.2 6H20v2h-1.8ZM18.2 11H20v2h-1.8ZM18.2 16H20v2h-1.8Z',
-  },
-  audio: {
-    body: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Z',
-    detail:
-      'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM12 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z',
+  pdf: {
+    line: 'M15 24h18M15 30h8',
+    fill: 'M26 28h7v11l-3.5-3-3.5 3Z',
   },
   document: {
-    body: SHEET,
-    shade: FOLD,
-    detail: 'M8 11h8.5v1.5H8ZM8 14h8.5v1.5H8ZM8 17h5v1.5H8Z',
+    line: 'M15 31h18M15 37h13',
+    fill: 'M16.2 22h15.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-15.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2Z',
+  },
+  spreadsheet: {
+    fill: 'M16.2 23h2.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-2.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2ZM22.7 23h2.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-2.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2ZM29.2 23h2.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-2.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2ZM16.2 29h2.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-2.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2ZM22.7 29h2.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-2.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2ZM29.2 29h2.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-2.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2ZM16.2 35h2.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-2.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2ZM22.7 35h2.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-2.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2ZM29.2 35h2.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-2.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2Z',
+  },
+  presentation: {
+    line: 'M15 23h18v12H15ZM24 35v4M19 39h10',
+    fill: 'M22.2 26h3.6q1.2 0 1.2 1.2v3.6q0 1.2-1.2 1.2h-3.6q-1.2 0-1.2-1.2v-3.6q0-1.2 1.2-1.2Z',
+  },
+  image: {
+    fill: 'M14 39l7-10 5 6 3-4 5 8ZM29 21a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z',
+  },
+  design: {
+    line: 'M24 22l8 10-4 7h-8l-4-7ZM24 22v10',
+    fill: 'M24 30.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z',
+  },
+  video: {
+    fill: 'M19 23l14 8-14 8Z',
+  },
+  audio: {
+    line: 'M15 29v4M19.5 25v12M24 22v18M28.5 26v10M33 29v4',
   },
   archive: {
-    shade: 'M3.5 8h17v11a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19Z',
-    body: 'M2 5a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v3.5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z',
-    detail: 'M9 12h6v2H9Z',
+    fill: 'M21.2 21h1.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-1.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2ZM25.2 25h1.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-1.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2ZM21.2 29h1.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-1.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2ZM25.2 33h1.6q1.2 0 1.2 1.2v1.6q0 1.2-1.2 1.2h-1.6q-1.2 0-1.2-1.2v-1.6q0-1.2 1.2-1.2ZM21.2 37h5.6q1.2 0 1.2 1.2v0.6q0 1.2-1.2 1.2h-5.6q-1.2 0-1.2-1.2v-0.6q0-1.2 1.2-1.2Z',
   },
-  other: { body: SHEET, shade: FOLD },
+  code: {
+    line: 'M26 23l-4 16',
+    accentLine: 'M19 25l-6 6 6 6M29 25l6 6-6 6',
+  },
+  data: {
+    line: 'M15 25c0-2 4-3.5 9-3.5s9 1.5 9 3.5-4 3.5-9 3.5-9-1.5-9-3.5v12c0 2 4 3.5 9 3.5s9-1.5 9-3.5V25M15 31c0 2 4 3.5 9 3.5s9-1.5 9-3.5',
+  },
+  font: {
+    line: 'M16 39l8-18 8 18M19 33h10',
+  },
+  app: {
+    fill: 'M16.2 22h5.6q1.2 0 1.2 1.2v5.6q0 1.2-1.2 1.2h-5.6q-1.2 0-1.2-1.2v-5.6q0-1.2 1.2-1.2ZM26.2 22h5.6q1.2 0 1.2 1.2v5.6q0 1.2-1.2 1.2h-5.6q-1.2 0-1.2-1.2v-5.6q0-1.2 1.2-1.2ZM16.2 32h5.6q1.2 0 1.2 1.2v5.6q0 1.2-1.2 1.2h-5.6q-1.2 0-1.2-1.2v-5.6q0-1.2 1.2-1.2ZM26.2 32h5.6q1.2 0 1.2 1.2v5.6q0 1.2-1.2 1.2h-5.6q-1.2 0-1.2-1.2v-5.6q0-1.2 1.2-1.2Z',
+  },
+  ebook: {
+    line: 'M24 25c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V23c-3-1-7-1-10 2v15',
+  },
+  email: {
+    line: 'M14 24h20v14H14ZM14 25l10 8 10-8',
+  },
+  calendar: {
+    line: 'M15 25h18v14H15ZM15 30h18M20 22v5M28 22v5',
+    fill: 'M28.2 33h0.6q1.2 0 1.2 1.2v0.6q0 1.2-1.2 1.2h-0.6q-1.2 0-1.2-1.2v-0.6q0-1.2 1.2-1.2Z',
+  },
+  model: {
+    line: 'M24 21l9 5v11l-9 5-9-5V26ZM15 26l9 5 9-5M24 31v11',
+  },
+  other: {
+    fill: 'M17.2 24h3.6q1.2 0 1.2 1.2v3.6q0 1.2-1.2 1.2h-3.6q-1.2 0-1.2-1.2v-3.6q0-1.2 1.2-1.2ZM26.2 24h3.6q1.2 0 1.2 1.2v3.6q0 1.2-1.2 1.2h-3.6q-1.2 0-1.2-1.2v-3.6q0-1.2 1.2-1.2ZM17.2 33h3.6q1.2 0 1.2 1.2v3.6q0 1.2-1.2 1.2h-3.6q-1.2 0-1.2-1.2v-3.6q0-1.2 1.2-1.2Z',
+    accentFill: 'M25 39v-2c0-2.5 2-4.5 4.5-4.5H31v2c0 2.5-2 4.5-4.5 4.5Z',
+  },
 };

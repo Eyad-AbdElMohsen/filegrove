@@ -25,10 +25,6 @@
 .primary {
   background: var(--_accent);
   border-color: var(--_accent);
-  border-end-end-radius: var(--_leaf);
-  border-end-start-radius: var(--_leaf-tip);
-  border-start-end-radius: var(--_leaf-tip);
-  border-start-start-radius: var(--_leaf);
   color: var(--_on-accent);
   font-weight: 600;
   padding-inline: 0.875rem;

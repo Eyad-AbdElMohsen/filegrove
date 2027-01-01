@@ -1,3 +1,22 @@
 /** What a picture tells apart. */
 export type NodeKind =
-  'folder' | 'image' | 'video' | 'audio' | 'document' | 'archive' | 'other';
+  | 'folder'
+  | 'text'
+  | 'pdf'
+  | 'document'
+  | 'spreadsheet'
+  | 'presentation'
+  | 'image'
+  | 'design'
+  | 'video'
+  | 'audio'
+  | 'archive'
+  | 'code'
+  | 'data'
+  | 'font'
+  | 'app'
+  | 'ebook'
+  | 'email'
+  | 'calendar'
+  | 'model'
+  | 'other';

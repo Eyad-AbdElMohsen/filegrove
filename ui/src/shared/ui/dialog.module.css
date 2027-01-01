@@ -39,3 +39,58 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+.overlay[data-drawer] {
+  /* Where the drawer comes from: past the end of the page. */
+  --_away: 110%;
+
+  align-items: stretch;
+  justify-content: end;
+  padding: 0.75rem;
+}
+
+.overlay[data-drawer] > .modal {
+  border-radius: calc(var(--_radius) * 2);
+}
+
+.overlay[data-drawer]:dir(rtl) {
+  --_away: -110%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /*
+   * Animations, not @starting-style: React Aria puts the modal on the page in a
+   * way that never gets a starting style.
+   */
+  .overlay[data-drawer] {
+    animation: drawer-fade 240ms ease;
+    transition: opacity 180ms ease;
+  }
+
+  .overlay[data-drawer] > .modal {
+    animation: drawer-slide 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 180ms ease-in;
+  }
+
+  .overlay[data-drawer][data-closing] {
+    opacity: 0;
+  }
+
+  .overlay[data-drawer][data-closing] > .modal {
+    transform: translateX(var(--_away));
+  }
+}
+
+/* stylelint-disable selector-disallowed-list -- the steps of an animation */
+@keyframes drawer-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-slide {
+  from {
+    transform: translateX(var(--_away));
+  }
+}
+/* stylelint-enable selector-disallowed-list */

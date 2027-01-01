@@ -84,6 +84,7 @@ for (const locale of ['en', 'ar'] as const) {
     await page.goto(`/?user=${userName}&locale=${locale}`);
     await page
       .locator('input[multiple]')
+      .first()
       .setInputFiles(path.join(folder, 'plan.txt'));
     await expect(plan).toBeVisible();
 

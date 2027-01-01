@@ -135,12 +135,15 @@ describe('Drive', () => {
     const items = within(menu).getAllByRole('menuitem');
     expect(items.map(({ textContent }) => textContent)).toEqual([
       'Open',
+      'Details',
       'Download',
       'Share',
+      'Copy link',
       'Change owner',
       'Add star',
       'Rename',
       'Move',
+      'Cut',
       'New folder with selection',
       'Move to trash',
     ]);

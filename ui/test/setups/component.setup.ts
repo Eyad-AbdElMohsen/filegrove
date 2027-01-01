@@ -21,6 +21,10 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   mockCore.resetHandlers();
+  // The choices of one test must not change the next.
+  if (typeof localStorage !== 'undefined') {
+    localStorage.clear();
+  }
 });
 
 afterAll(() => {

@@ -14,13 +14,13 @@ Set any of these on an element around it:
 }
 ```
 
-Often `--fg-accent` is enough: the sidebar takes a deep shade of it, and the text on it turns black or white, whichever is easier to read. A deep colour can look dull in dark mode, so you can give one for each: `--fg-accent: light-dark(#0f766e, #5eead4)`.
+Often `--fg-accent` is enough: buttons, folders and the selection follow it, and the text on it turns black or white, whichever is easier to read. A deep colour can look dull in dark mode, so you can give one for each: `--fg-accent: light-dark(#0f766e, #5eead4)`.
 
 The whole list: `--fg-background`, `--fg-surface`, `--fg-sidebar`, `--fg-text`, `--fg-text-muted`, `--fg-border`, `--fg-accent`, `--fg-on-accent`, `--fg-hover`, `--fg-selected`, `--fg-danger`, `--fg-radius`, `--fg-font`.
 
-`--fg-sidebar` is the background of the sidebar, of the top bar on narrow screens, and of the header of the page for links. The text on it turns light or dark by itself, so give it a real colour and not `transparent`. Firefox before version 128 ignores it, and shows a dark shade of `--fg-accent` instead. `--fg-radius` is `8px` by default.
+`--fg-sidebar` is the background around the page of files, where the sidebar is, and of the header of the page for links. The text on it turns light or dark by itself, so give it a real colour and not `transparent`. Firefox before version 128 ignores it, and keeps our colors there. `--fg-radius` is `6px` by default. The drive is set in IBM Plex Sans if your page has loaded it, and in the font of the system if not.
 
-The drive follows the light or dark mode of the computer. To choose one, set `theme`.
+The drive follows the light or dark mode of the computer. To choose one, set `theme`. The user can switch in the drive too: keep their choice with `onThemeChange`, and give it back as `theme`.
 
 ## Change the language or the words
 
@@ -111,6 +111,7 @@ The second argument takes the settings below. `drive.update(settings)` replaces 
 | `locale`           | `en` (default) or `ar`                                                                                             |
 | `messages`         | Your own words for single texts                                                                                    |
 | `theme`            | `system` (default), `light` or `dark`                                                                              |
+| `onThemeChange`    | Called when the user switches between light and dark                                                               |
 | `location`         | The place to show, if your app [keeps it in its address](#remember-the-open-folder)                                |
 | `onLocationChange` | Gets the new place when the user opens a section, folder or search                                                 |
 | `onChange`         | Gets `{ action, nodeIds }` after a change is saved, such as `{ action: 'upload', nodeIds: ['0198…'] }`             |
@@ -122,6 +123,8 @@ The second argument takes the settings below. `drive.update(settings)` replaces 
 ## Good to know
 
 **Uploads end when the component leaves the page.** They go on while the user opens other folders, but not on another page of your app. If that matters, keep the component mounted.
+
+**The browser remembers small choices.** The list or the grid, the order of each section and whether the folders in the sidebar are open stay in `localStorage`, under names that start with `filegrove:`. Names of files, tokens and links are never kept there.
 
 **If your app has a Content Security Policy, add to it.** Here Filegrove is at `files.example.com`, and the storage at `storage.example.com`:
 

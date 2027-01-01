@@ -35,6 +35,7 @@ async function openDrive(
     .waitFor();
   await page
     .locator('input[multiple]')
+    .first()
     .setInputFiles(names.map((name) => path.join(folder, name)));
   await page.getByRole('button', { name: TEXTS[locale].closeUploads }).click();
   await expect(page.locator('[role="row"]')).toHaveCount(names.length + 1);
@@ -90,6 +91,7 @@ test('downloads a file, and does not ask about unfinished uploads', async ({
   const folder = await createLocalFiles({ 'slow.txt': 'slow' });
   await page
     .locator('input[multiple]')
+    .first()
     .setInputFiles(path.join(folder, 'slow.txt'));
   await expect(page.getByText(ENGLISH.uploadsRunning(1))).toBeVisible();
   let hasAsked = false;

@@ -29,7 +29,7 @@ export function SharedRow({
           onOpen(node);
         }}
       >
-        <NodeIcon mimeType={node.mimeType} type={node.type} />
+        <NodeIcon mimeType={node.mimeType} name={node.name} type={node.type} />
         <span className={styles.lines}>
           <bdi className={styles.name}>{node.name}</bdi>
           <span className={styles.details}>

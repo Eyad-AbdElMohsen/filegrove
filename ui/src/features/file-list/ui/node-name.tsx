@@ -2,7 +2,7 @@ import type { NodeView } from '@filegrove/sdk';
 import { Star } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { useFilegrove } from '../../../shared/hooks/use-filegrove.js';
-import { NodeIcon, NodeProperty } from '../../items/index.js';
+import { ItemIcon, NodeProperty } from '../../items/index.js';
 import styles from './node-name.module.css';
 
 type NodeNameProps = {
@@ -15,7 +15,7 @@ export function NodeName({ hasDetails, node }: NodeNameProps): ReactElement {
 
   return (
     <div className={styles.name}>
-      <NodeIcon mimeType={node.mimeType} type={node.type} />
+      <ItemIcon node={node} />
       <div className={styles.lines}>
         <bdi className={styles.text} title={node.name}>
           {node.name}

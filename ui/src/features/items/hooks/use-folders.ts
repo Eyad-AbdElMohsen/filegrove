@@ -2,7 +2,7 @@ import type { NodeView } from '@filegrove/sdk';
 import type { UseInfiniteQueryResult } from '@tanstack/react-query';
 import type { FilegroveLocation } from '../../../shared/types.js';
 import { isAccessLost } from '../../../shared/utils/is-access-lost.js';
-import { useLocationNodes } from '../../items/index.js';
+import { useLocationNodes } from './use-location-nodes.js';
 
 type Folders = {
   canHaveMore: boolean;

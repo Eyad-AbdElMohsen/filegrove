@@ -25,7 +25,7 @@ export function OfferRow({
 
   return (
     <li className={styles.row} ref={focusKeeperRef}>
-      <NodeIcon mimeType={node.mimeType} type={node.type} />
+      <NodeIcon mimeType={node.mimeType} name={node.name} type={node.type} />
       <div className={styles.lines}>
         <bdi className={styles.name}>{node.name}</bdi>
         <span className={styles.details}>
