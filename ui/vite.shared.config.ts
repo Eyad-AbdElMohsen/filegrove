@@ -15,6 +15,8 @@ export default defineConfig({
     // The rules of core for this page allow no inline content.
     assetsInlineLimit: 0,
     emptyOutDir: true,
+    // The licences of the packages inside ask to come along with their code.
+    license: true,
     modulePreload: { polyfill: false },
     outDir: path.join(import.meta.dirname, 'dist-shared'),
     target: BROWSER_TARGET,

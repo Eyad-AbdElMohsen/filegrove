@@ -8,6 +8,8 @@ export default defineConfig({
   // Browsers do not have it, and React asks for it.
   define: { 'process.env.NODE_ENV': '"production"' },
   build: {
+    // The licences of the packages inside ask to come along with their code.
+    license: { fileName: 'filegrove-mount-licenses.md' },
     target: BROWSER_TARGET,
     lib: {
       entry: 'src/mount.ts',

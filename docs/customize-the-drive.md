@@ -86,7 +86,7 @@ With a backend at another address, its CORS settings have to allow the header `A
 
 ## Without React
 
-`mount` is one script with React inside, for Vue, Angular, or a page without a build. Copy `filegrove-mount.js` and `filegrove.css` from the `dist` folder of the package to your site, or import `@filegrove/react/mount` and `@filegrove/react/styles.css` if you have a build.
+`mount` is one script with React inside, for Vue, Angular, or a page without a build. Copy `filegrove-mount.js`, `filegrove-mount-licenses.md` and `filegrove.css` from the `dist` folder of the package to your site, or import `@filegrove/react/mount` and `@filegrove/react/styles.css` if you have a build.
 
 ```html
 <link rel="stylesheet" href="/filegrove/filegrove.css" />
