@@ -34,6 +34,14 @@ docs/      the documentation: a page for each question, and one file for AI assi
 - Each page in `docs/` answers one question, in plain words and with a real example first. Add what is new to the page that has its question, not to a README. READMEs only say what a part is and where to read more.
 - Update `docs/filegrove-for-ai.md` in the same change when a route, field, error code or setting of core changes, and `docs/connect-route.md` when the route changes. AI assistants and other languages work from them alone, so they must match the code.
 
+## Releases
+
+Only the owner decides to release.
+
+- The image: set the version in `core/package.json` and `docs/compose.yaml`, commit, and push the tag `core-v<version>`. The workflow tests the image with the compose file, and then pushes it for amd64 and arm64.
+- After the first image, make it public once in its settings on GitHub. GitHub starts it as private.
+- The packages: `sdk` first, because `ui` uses it. `npm publish` builds them.
+
 ## Readability
 
 - A function does one thing, and its name says what. Return early instead of nesting.

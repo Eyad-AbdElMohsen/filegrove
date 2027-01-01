@@ -1,0 +1,79 @@
+name: Release the image
+
+# A tag such as core-v0.1.0 releases the version that core/package.json has.
+on:
+  push:
+    tags: ['core-v*']
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/eyad-abdelmohsen/filegrove
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # All commits, to see if the tag is on main.
+          fetch-depth: 0
+      - run: echo "VERSION=${GITHUB_REF_NAME#core-v}" >> "$GITHUB_ENV"
+      - name: Check that the tag is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Check that the tag, core and the compose file have the same version
+        run: |
+          test "$(jq -r .version core/package.json)" = "$VERSION"
+          grep -q "$IMAGE:$VERSION\$" docs/compose.yaml
+      - uses: docker/setup-buildx-action@v4
+      # Developers run this compose file, so the image has to work with it.
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: core/Dockerfile
+          load: true
+          tags: ${{ env.IMAGE }}:${{ env.VERSION }}
+          cache-to: type=gha,mode=max
+      - run: docker compose -f docs/compose.yaml up --wait
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci && npm run test:e2e
+        working-directory: sdk
+
+  # Apart from the tests, so that only this job can write packages.
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "VERSION=${GITHUB_REF_NAME#core-v}" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check that this version is new
+        run: '! docker manifest inspect "$IMAGE:$VERSION"'
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: core/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ env.VERSION }}
+            ${{ env.IMAGE }}:latest
+          # GitHub reads these from the index, because there are two platforms.
+          annotations: |
+            index:org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            index:org.opencontainers.image.description=The server of Filegrove, a self-hosted file manager for your app, like Google Drive
+            index:org.opencontainers.image.licenses=MIT
+            index:org.opencontainers.image.version=${{ env.VERSION }}
+          cache-from: type=gha
