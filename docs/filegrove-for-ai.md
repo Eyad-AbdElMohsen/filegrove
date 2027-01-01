@@ -70,9 +70,9 @@ It uses the ports 3000, 5432 and 8333. If one is taken, set only that one in `co
 
 ```bash
 # In the backend:
-npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz
+npm install ../filegrove/sdk/filegrove-sdk-0.1.0.tgz
 # In the frontend, or in an app that is both:
-npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz ../filegrove/ui/filegrove-react-0.0.0.tgz
+npm install ../filegrove/sdk/filegrove-sdk-0.1.0.tgz ../filegrove/ui/filegrove-react-0.1.0.tgz
 ```
 
 Add this to the environment of the backend:

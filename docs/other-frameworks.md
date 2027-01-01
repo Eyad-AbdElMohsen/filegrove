@@ -66,7 +66,7 @@ npm pack --silent
 Install both in your app, with the path from there to this repository:
 
 ```bash
-npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz ../filegrove/ui/filegrove-react-0.0.0.tgz
+npm install ../filegrove/sdk/filegrove-sdk-0.1.0.tgz ../filegrove/ui/filegrove-react-0.1.0.tgz
 ```
 
 And add these to `.env.local`. This key is only for your computer. It must never reach a browser, so never call it `NEXT_PUBLIC_…`.

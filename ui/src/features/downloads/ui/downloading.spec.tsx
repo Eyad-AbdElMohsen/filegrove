@@ -128,10 +128,11 @@ describe('Downloading', () => {
 
   it('saves nothing after the drive has gone away', async () => {
     const onRequest = vi.fn();
+    let canAnswer = false;
     mockCore.use(
       http.get(`${API_URL}/v1/nodes/plan/download`, async () => {
         onRequest();
-        await delay(50);
+        await vi.waitUntil(() => canAnswer);
 
         return HttpResponse.json({
           url: FILE_URL,
@@ -144,6 +145,7 @@ describe('Downloading', () => {
     await expect.poll(() => onRequest).toHaveBeenCalled();
 
     unmount();
+    canAnswer = true;
     await delay(150);
 
     expect(saveUrl).not.toHaveBeenCalled();

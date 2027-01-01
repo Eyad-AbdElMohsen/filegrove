@@ -160,6 +160,7 @@ describe('Drive', () => {
 
   it('shows a star before core answers', async () => {
     let isStarred = false;
+    let canAnswer = false;
     mockCore.use(
       http.get(NODES_URL, () =>
         HttpResponse.json({
@@ -168,7 +169,7 @@ describe('Drive', () => {
         }),
       ),
       http.put(`${NODES_URL}/work/star`, async () => {
-        await delay(100);
+        await vi.waitUntil(() => canAnswer);
         isStarred = true;
 
         return new HttpResponse(null, { status: 204 });
@@ -183,6 +184,7 @@ describe('Drive', () => {
 
     expect(await screen.findByRole('img', { name: 'Starred' })).toBeVisible();
     expect(isStarred).toBe(false);
+    canAnswer = true;
     await waitFor(() => {
       expect(isStarred).toBe(true);
     });
