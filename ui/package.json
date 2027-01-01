@@ -1,12 +1,39 @@
 {
   "name": "@filegrove/react",
-  "version": "0.0.0",
-  "description": "The Filegrove file drive as a React component",
+  "version": "0.1.0",
+  "description": "React file manager component, like Google Drive inside your app: folders, uploads, sharing, links, search and trash. Needs a self-hosted Filegrove server",
+  "keywords": [
+    "filegrove",
+    "react",
+    "react-component",
+    "react-file-manager",
+    "file-explorer",
+    "file-browser",
+    "file-manager",
+    "file-drive",
+    "google-drive-alternative",
+    "google-drive-clone",
+    "file-upload",
+    "file-sharing",
+    "file-storage",
+    "self-hosted",
+    "s3",
+    "typescript"
+  ],
+  "homepage": "https://github.com/Eyad-AbdElMohsen/filegrove/tree/main/ui#readme",
+  "bugs": "https://github.com/Eyad-AbdElMohsen/filegrove/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Eyad-AbdElMohsen/filegrove.git",
+    "directory": "ui"
+  },
   "license": "MIT",
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": ">=22"
   },
   "files": [
     "dist",
@@ -32,6 +59,7 @@
   "scripts": {
     "dev": "vite --config playground/vite.config.ts",
     "build": "vite build --config vite.mount.config.ts && vite build && tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build",
     "build:shared": "vite build --config vite.shared.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -44,7 +72,7 @@
     "test:package": "npm run build && npm run build:shared && npm run test:package:install && tsc -p test/host && playwright test --project package"
   },
   "peerDependencies": {
-    "@filegrove/sdk": "^0.0.0",
+    "@filegrove/sdk": "^0.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

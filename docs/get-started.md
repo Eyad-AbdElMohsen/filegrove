@@ -52,7 +52,7 @@ npm pack --silent
 Then install the SDK. Do this in the folder of **your backend**. The examples expect this repository beside it, in a folder called `filegrove`, so change the path if yours is elsewhere. From a folder such as `my-app/backend`, it starts with `../../filegrove`:
 
 ```bash
-npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz
+npm install ../filegrove/sdk/filegrove-sdk-0.1.0.tgz
 ```
 
 And add these to the environment of your backend, such as its `.env` file:
@@ -106,7 +106,7 @@ In Windows PowerShell, write `curl.exe` instead of `curl`. The answer `{"error":
 In the folder of **your frontend**, with the same path as in step 2:
 
 ```bash
-npm install ../filegrove/sdk/filegrove-sdk-0.0.0.tgz ../filegrove/ui/filegrove-react-0.0.0.tgz
+npm install ../filegrove/sdk/filegrove-sdk-0.1.0.tgz ../filegrove/ui/filegrove-react-0.1.0.tgz
 ```
 
 ```tsx

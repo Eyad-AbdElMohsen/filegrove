@@ -1,6 +1,6 @@
 {
   "name": "filegrove",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A self-hosted file drive for your app",
   "license": "MIT",
   "private": true,

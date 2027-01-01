@@ -1,9 +1,36 @@
 {
   "name": "@filegrove/sdk",
-  "version": "0.0.0",
-  "description": "Connects an app to the Filegrove file drive",
+  "version": "0.1.0",
+  "description": "TypeScript client for Filegrove, a self-hosted file manager for your app, like Google Drive: folders, uploads, sharing and links",
+  "keywords": [
+    "filegrove",
+    "file-manager",
+    "file-drive",
+    "google-drive-alternative",
+    "google-drive-clone",
+    "file-upload",
+    "file-sharing",
+    "file-storage",
+    "self-hosted",
+    "s3",
+    "typescript",
+    "sdk",
+    "nodejs",
+    "express",
+    "nextjs",
+    "nestjs"
+  ],
+  "homepage": "https://github.com/Eyad-AbdElMohsen/filegrove/tree/main/sdk#readme",
+  "bugs": "https://github.com/Eyad-AbdElMohsen/filegrove/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Eyad-AbdElMohsen/filegrove.git",
+    "directory": "sdk"
+  },
   "license": "MIT",
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -28,6 +55,7 @@
   },
   "scripts": {
     "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build",
     "api:types": "openapi-typescript ../openapi/filegrove.json -o src/api/generated/filegrove-api.type.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
