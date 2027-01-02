@@ -1,10 +1,16 @@
-# <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg"><img alt="Filegrove" src="docs/images/logo.svg" height="44"></picture>
+# Filegrove
 
-**An open source, self-hosted file manager for your app, like Google Drive: a React component, a TypeScript SDK and a server.**
+**A TypeScript SDK and a React component that add a file manager, like Google Drive, to your app.**
+
+```bash
+npm install @filegrove/sdk @filegrove/react
+```
+
+They work with a server that you run yourself, from a Docker image. All of it is open source.
 
 ![The drive inside an app: folders and files with their owner, date and size](docs/images/drive.png)
 
-Your users get folders, uploads, sharing and links inside your app. You add one route to your backend and one component to your frontend.
+Your users get folders, uploads, sharing and links inside your app. You add one route to your backend and one component to your frontend. The component [takes your colours, words and language](docs/customize-the-drive.md), or you [build your own screens](docs/your-own-screens.md) with the SDK alone.
 
 - **Folders and uploads**: drag files in, also very large ones
 - **Sharing**: with other users, as viewers or editors
@@ -97,7 +103,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. You are Eyad. Upload a file, share it with Ali, and then choose Ali at the top of the page to see what was shared.
+Open http://localhost:5173. You are Eyad. Upload a file, share it with Ali, and then press Ctrl and the period key and choose Ali to see what was shared.
 
 ![Sharing the folder Invoices: Ali can edit, and Sara can view](docs/images/share.png)
 
